@@ -1,0 +1,94 @@
+# Stack technique
+
+## Vue d'ensemble
+
+Application **Flutter** (Android + iOS), **local-first** : une base SQLite sur l'appareil est la source de vérité de l'interface ; Google Drive sert de stockage distant pour la sauvegarde et la synchronisation entre appareils. **Aucun backend propre.**
+
+```
+┌──────────── Appareil ─────────────┐          ┌──── Google Drive de l'utilisateur ────┐
+│ UI Flutter (widgets)               │          │                                        │
+│   ↕ Riverpod (état, providers)     │          │  appDataFolder (caché à l'utilisateur) │
+│ Repositories (domaine)             │  sync    │    └─ spendings-snapshot.json          │
+│   ↕ Drift (SQLite local)  ─────────┼─────────▶│                                        │
+│ Google Sign-In (OAuth)             │◀─────────┼                                        │
+└────────────────────────────────────┘          └────────────────────────────────────────┘
+```
+
+## Choix principaux
+
+| Besoin | Choix | Raison |
+|---|---|---|
+| Framework | **Flutter** (stable, Dart 3) | Un seul code pour Android et iOS |
+| Gestion d'état | **Riverpod** (`flutter_riverpod` + `riverpod_generator`) | Testable, pas de dépendance au `BuildContext`, bon support asynchrone |
+| Base locale | **Drift** (SQLite) | Typé, requêtes réactives (`watch`), migrations versionnées |
+| Navigation | **go_router** | Routage déclaratif, deep links |
+| Modèles | **freezed** + **json_serializable** | Immutabilité, égalité, (dé)sérialisation JSON pour la synchro |
+| Authentification | **google_sign_in** | Connexion Google native sur Android et iOS |
+| API Drive | **googleapis** (`drive/v3`) + **extension_google_sign_in_as_googleapis_auth** | Client officiel de l'API Drive |
+| i18n | **flutter_localizations** + **intl** (fichiers ARB) | Français d'abord, formats de dates et montants localisés |
+| Formats monétaires | **intl** `NumberFormat.currency` | Affichage par devise et par locale |
+| Identifiants | **uuid** (v4) | IDs générés hors-ligne, sans collision entre appareils |
+| Préférences | **shared_preferences** | Devise par défaut, thème, date de dernière synchro |
+| Connectivité | **connectivity_plus** | Déclencher la synchro au retour du réseau |
+| Graphiques | **fl_chart** | Répartition des dépenses, évolution mensuelle |
+
+## Stockage Google Drive
+
+- **Scope OAuth unique : `https://www.googleapis.com/auth/drive.appdata`.** L'application ne voit que son propre dossier caché `appDataFolder`, jamais les autres fichiers de l'utilisateur. Ce scope évite l'audit de sécurité imposé par Google aux scopes « restreints », ce qui simplifie la publication.
+- Les données sont invisibles dans l'interface Drive, mais l'utilisateur peut les supprimer depuis *Drive → Paramètres → Gérer les applications*.
+- Format distant : un fichier **`spendings-snapshot.json`** contenant toutes les entités, avec un champ `schemaVersion`.
+
+## Stratégie de synchronisation
+
+1. Chaque enregistrement porte : `id` (UUID), `updatedAt` (UTC), `deletedAt` (suppression logique, *tombstone*), `deviceId`.
+2. Synchro = **télécharger** le snapshot distant → **fusionner** enregistrement par enregistrement (*last-writer-wins* sur `updatedAt`) → **écrire** en local → **téléverser** le snapshot fusionné.
+3. Le téléversement utilise la révision du fichier (`headRevisionId` / `modifiedTime`) : si le fichier distant a changé entre-temps, on recommence la fusion (verrou optimiste).
+4. Déclencheurs : ouverture de l'app, retour de connectivité, action manuelle « Synchroniser », et après modification (avec temporisation).
+5. Les *tombstones* sont purgés après 90 jours.
+
+Cette approche suffit pour un utilisateur sur quelques appareils ; un journal d'opérations pourra la remplacer plus tard si nécessaire.
+
+## Modèle de données (première version)
+
+| Table | Champs clés |
+|---|---|
+| `categories` | id, nom, type (`expense`/`income`), icône, couleur |
+| `transactions` | id, type (`expense`/`income`), montant, devise, date, categoryId, note |
+| `people` | id, nom, téléphone (optionnel) |
+| `debts` | id, direction (`i_owe`/`owed_to_me`), personId, montant, devise, date, échéance, note |
+| `repayments` | id, debtId, montant, date, note |
+
+- **Montants : entiers en unités mineures** (`int`, ex. centimes ; 0 décimale pour XOF). Jamais de `double`.
+- **Statut d'une dette : calculé, jamais stocké** — `reste = montant − Σ remboursements` → *soldé* si `reste ≤ 0`, *partiellement remboursé* si des remboursements existent, *en retard* si échéance dépassée et `reste > 0`, sinon *en cours*.
+- Tous les champs de synchro (`updatedAt`, `deletedAt`, `deviceId`) sont présents sur chaque table.
+
+## Architecture du code
+
+Organisation par fonctionnalité, en couches :
+
+```
+lib/
+  app/            # MaterialApp, router, thème
+  core/           # money (Money, Currency), date utils, erreurs
+  data/           # base Drift, DAOs, client Drive, moteur de synchro
+  features/
+    transactions/ # domain / data / presentation
+    debts/
+    people/
+    dashboard/
+    settings/
+  l10n/           # fichiers ARB
+```
+
+## Qualité et outillage
+
+- **Lint** : `flutter_lints` (ou `very_good_analysis`), `dart format`.
+- **Tests** : tests unitaires (calcul des statuts, fusion de synchro, `Money`), tests de widgets pour les écrans clés, tests Drift sur base en mémoire.
+- **Génération de code** : `build_runner` (Drift, Riverpod, freezed).
+- **CI** : GitHub Actions — `flutter analyze`, `flutter test`, build Android ; build iOS sur runner macOS.
+
+## Plateformes et configuration
+
+- **Android** : minSdk 23 ; client OAuth Android (empreinte SHA-1) dans Google Cloud Console.
+- **iOS** : iOS 13+ ; client OAuth iOS, `REVERSED_CLIENT_ID` dans `Info.plist`.
+- **Google Cloud** : projet avec l'API Drive activée, écran de consentement OAuth publié avec le seul scope `drive.appdata`, politique de confidentialité publique (requise par les stores et Google).

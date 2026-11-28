@@ -1,0 +1,12 @@
+{
+  "@@locale": "en",
+  "appTitle": "Spendings",
+  "navDashboard": "Home",
+  "navTransactions": "Transactions",
+  "navDebts": "Debts",
+  "navSettings": "Settings",
+  "dashboardEmpty": "Your monthly summary will appear here.",
+  "transactionsEmpty": "No expenses or income yet.",
+  "debtsEmpty": "What you owe and what you are owed will appear here.",
+  "settingsEmpty": "Currency, Google account and sync are coming here."
+}

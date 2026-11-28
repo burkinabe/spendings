@@ -1,0 +1,39 @@
+{
+  "@@locale": "fr",
+  "appTitle": "Spendings",
+  "@appTitle": {
+    "description": "Nom de l'application."
+  },
+  "navDashboard": "Accueil",
+  "@navDashboard": {
+    "description": "Onglet et titre de l'écran d'accueil (tableau de bord)."
+  },
+  "navTransactions": "Transactions",
+  "@navTransactions": {
+    "description": "Onglet et titre de l'écran des dépenses et revenus."
+  },
+  "navDebts": "Dettes",
+  "@navDebts": {
+    "description": "Onglet et titre de l'écran des dettes et créances."
+  },
+  "navSettings": "Réglages",
+  "@navSettings": {
+    "description": "Onglet et titre de l'écran des réglages."
+  },
+  "dashboardEmpty": "Votre résumé du mois apparaîtra ici.",
+  "@dashboardEmpty": {
+    "description": "Message affiché sur l'accueil tant qu'il n'y a aucune donnée."
+  },
+  "transactionsEmpty": "Aucune dépense ni rentrée d'argent pour le moment.",
+  "@transactionsEmpty": {
+    "description": "Message affiché quand la liste des transactions est vide."
+  },
+  "debtsEmpty": "Ce que vous devez et ce qu'on vous doit apparaîtra ici.",
+  "@debtsEmpty": {
+    "description": "Message affiché quand il n'y a aucune dette ni créance."
+  },
+  "settingsEmpty": "Devise, compte Google et synchronisation arriveront ici.",
+  "@settingsEmpty": {
+    "description": "Message provisoire de l'écran des réglages."
+  }
+}
