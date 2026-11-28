@@ -21,13 +21,7 @@ void main() {
       ('Réglages', Icons.settings_outlined),
       ('Accueil', Icons.dashboard_outlined),
     ]) {
-      await tester.tap(
-        find.descendant(
-          of: find.byType(NavigationBar),
-          matching: find.byIcon(icon),
-        ),
-      );
-      await tester.pumpAndSettle();
+      await tapTab(tester, icon);
 
       expect(appBarTitle(label), findsOneWidget, reason: 'onglet $label');
     }

@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../features/categories/presentation/categories_screen.dart';
 import '../features/dashboard/presentation/dashboard_screen.dart';
 import '../features/debts/presentation/debts_screen.dart';
 import '../features/settings/presentation/settings_screen.dart';
@@ -13,6 +14,9 @@ abstract final class AppRoutes {
   static const transactions = '/transactions';
   static const debts = '/debts';
   static const settings = '/settings';
+
+  static const categoriesSegment = 'categories';
+  static const categories = '$settings/$categoriesSegment';
 }
 
 final routerProvider = Provider<GoRouter>((ref) {
@@ -52,6 +56,12 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: AppRoutes.settings,
                 builder: (context, state) => const SettingsScreen(),
+                routes: [
+                  GoRoute(
+                    path: AppRoutes.categoriesSegment,
+                    builder: (context, state) => const CategoriesScreen(),
+                  ),
+                ],
               ),
             ],
           ),

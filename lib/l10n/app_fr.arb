@@ -32,8 +32,37 @@
   "@debtsEmpty": {
     "description": "Message affiché quand il n'y a aucune dette ni créance."
   },
-  "settingsEmpty": "Devise, compte Google et synchronisation arriveront ici.",
-  "@settingsEmpty": {
-    "description": "Message provisoire de l'écran des réglages."
+  "settingsCategories": "Catégories",
+  "@settingsCategories": {
+    "description": "Entrée des réglages qui ouvre la liste des catégories."
+  },
+  "settingsCategoriesSubtitle": "Dépenses et revenus",
+  "@settingsCategoriesSubtitle": {
+    "description": "Sous-titre de l'entrée Catégories dans les réglages."
+  },
+  "categoriesTitle": "Catégories",
+  "@categoriesTitle": {
+    "description": "Titre de l'écran listant les catégories."
+  },
+  "categoriesExpenses": "Dépenses",
+  "@categoriesExpenses": {
+    "description": "En-tête de la section des catégories de dépenses."
+  },
+  "categoriesIncome": "Revenus",
+  "@categoriesIncome": {
+    "description": "En-tête de la section des catégories de revenus."
+  },
+  "categoriesLoadError": "Impossible de charger les catégories.",
+  "@categoriesLoadError": {
+    "description": "Message affiché si la lecture des catégories échoue."
+  },
+  "categoryDefaultName": "{key, select, food{Alimentation} transport{Transport} housing{Logement} utilities{Factures (eau, électricité)} phone_internet{Téléphone et Internet} health{Santé} education{Éducation} shopping{Achats} leisure{Loisirs} family_gifts{Famille et dons} other_expense{Autres dépenses} salary{Salaire} business{Ventes et activité} gift_received{Cadeaux reçus} other_income{Autres revenus} other{Catégorie}}",
+  "@categoryDefaultName": {
+    "description": "Nom traduit d'une catégorie par défaut, selon sa clé stable.",
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
   }
 }

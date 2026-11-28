@@ -1,21 +1,36 @@
+import 'package:drift/drift.dart' show DatabaseConnection;
+import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:spendings/app/app.dart';
 import 'package:spendings/core/clock.dart';
+import 'package:spendings/data/database/app_database.dart';
+import 'package:spendings/data/database/database_providers.dart';
 
 /// Date fixe utilisée par les tests : samedi 28 novembre 2026, 10 h.
 final testNow = DateTime(2026, 11, 28, 10);
 
-/// Lance l'application complète, en français par défaut, à la date [testNow].
+/// Base en mémoire adaptée aux tests de widgets (flux fermés sans minuterie).
+AppDatabase memoryDatabase() => AppDatabase(
+  DatabaseConnection(NativeDatabase.memory(), closeStreamsSynchronously: true),
+);
+
+/// Lance l'application complète, en français par défaut, à la date [testNow],
+/// sur une base en mémoire neuve (fermée à la fin du test).
 Future<void> pumpApp(
   WidgetTester tester, {
   Locale locale = const Locale('fr'),
 }) async {
+  final db = memoryDatabase();
+  addTearDown(db.close);
   await tester.pumpWidget(
     ProviderScope(
-      overrides: [clockProvider.overrideWithValue(() => testNow)],
+      overrides: [
+        clockProvider.overrideWithValue(() => testNow),
+        appDatabaseProvider.overrideWithValue(db),
+      ],
       child: SpendingsApp(locale: locale),
     ),
   );
@@ -23,3 +38,14 @@ Future<void> pumpApp(
 }
 
 Finder appBarTitle(String title) => find.widgetWithText(AppBar, title);
+
+/// Appuie sur l'onglet dont l'icône (non sélectionnée) est [icon].
+Future<void> tapTab(WidgetTester tester, IconData icon) async {
+  await tester.tap(
+    find.descendant(
+      of: find.byType(NavigationBar),
+      matching: find.byIcon(icon),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
