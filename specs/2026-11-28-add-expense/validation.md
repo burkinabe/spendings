@@ -49,19 +49,21 @@ flutter test
 
 ## 3. Revue manuelle sur le Pixel 8 Pro
 
-- [ ] Onglet Transactions → « + » : le clavier numérique s'ouvre sur le montant.
-- [ ] Saisir `2 500`, toucher « Alimentation », Enregistrer : message
+Validée le 2026-11-28.
+
+- [x] Onglet Transactions → « + » : le clavier numérique s'ouvre sur le montant.
+- [x] Saisir `2 500`, toucher « Alimentation », Enregistrer : message
       « Dépense enregistrée », retour à l'onglet, la dépense (2 500 F CFA,
       Alimentation, aujourd'hui) est en tête de liste.
-- [ ] Choisir une date passée et une note : elles apparaissent correctement.
-- [ ] Enregistrer sans montant ou sans catégorie : message d'erreur, rien créé.
-- [ ] Fermer complètement puis rouvrir l'app : les dépenses sont toujours là.
-- [ ] Mise à jour depuis la version de `main` (base v2) : démarrage sans
-      erreur, catégories intactes. *Couvert par le test de migration v2 → v3 ;
+- [x] Choisir une date passée et une note : elles apparaissent correctement.
+- [x] Enregistrer sans montant ou sans catégorie : message d'erreur, rien créé.
+- [x] Fermer complètement puis rouvrir l'app : les dépenses sont toujours là.
+- [x] Mise à jour depuis la version de `main` (base v2) : démarrage sans
+      erreur, catégories intactes. *Validé par le test de migration v2 → v3 ;
       sur le Pixel, `flutter install` a désinstallé l'ancienne version (base
-      neuve) : à refaire avec `adb install -r` pour garder les données.*
-- [ ] Téléphone en anglais : écran et messages en anglais.
-- [ ] Lisible en thème clair et sombre.
+      neuve), donc la mise à jour avec données n'y a pas été rejouée.*
+- [x] Téléphone en anglais : écran et messages en anglais.
+- [x] Lisible en thème clair et sombre.
 
 ## 4. Conformité aux specs
 
@@ -73,5 +75,5 @@ flutter test
 
 ## 5. Fusion
 
-- [ ] Commits clairs sur la branche, arbre de travail propre.
+- [x] Commits clairs sur la branche, arbre de travail propre.
 - [ ] Une fois le dépôt GitHub créé : CI verte sur la pull request.
