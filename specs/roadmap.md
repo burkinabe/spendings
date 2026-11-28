@@ -17,7 +17,7 @@ L'ordre suit le choix : **dépenses/revenus d'abord** (en local), puis **dettes/
 
 ## Étape 1 — Dépenses et revenus (local)
 
-- **1.1 Catégories par défaut** — table `categories` pré-remplie (alimentation, transport, salaire…).
+- **1.1 Catégories par défaut** ✅ — table `categories` pré-remplie (alimentation, transport, salaire…). Spec : [2026-11-28-default-categories](2026-11-28-default-categories/).
 - **1.2 Ajouter une dépense** — formulaire montant / date / catégorie / note, enregistrement en local.
 - **1.3 Liste des transactions** — liste réactive triée par date, groupée par jour.
 - **1.4 Ajouter un revenu** — même formulaire avec type `income`, couleurs distinctes.

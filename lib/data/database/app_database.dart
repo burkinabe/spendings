@@ -2,7 +2,11 @@ import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../features/categories/data/default_categories.dart';
+import '../../features/categories/domain/category.dart';
+import 'app_database.steps.dart';
 import 'tables/app_meta.dart';
+import 'tables/categories.dart';
 
 part 'app_database.g.dart';
 
@@ -11,7 +15,7 @@ part 'app_database.g.dart';
 /// Pour changer le schéma : modifier les tables, incrémenter [schemaVersion],
 /// lancer `dart run drift_dev make-migrations`, puis écrire l'étape dans
 /// [migration] (voir `docs/database.md`).
-@DriftDatabase(tables: [AppMeta])
+@DriftDatabase(tables: [AppMeta, Categories])
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
@@ -23,17 +27,45 @@ class AppDatabase extends _$AppDatabase {
   static const _deviceIdKey = 'device_id';
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (m) => m.createAll(),
-    // Aucune migration pour l'instant : la v1 est le premier schéma.
-    // Les étapes futures iront ici via `stepByStep` (database.steps.dart).
+    onUpgrade: stepByStep(
+      from1To2: (m, schema) async {
+        await m.createTable(schema.categories);
+      },
+    ),
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');
+      // Après toute migration, donc toujours sur le schéma courant : ajoute
+      // les catégories par défaut manquantes (base neuve, mise à jour, ou
+      // nouvelle catégorie par défaut dans une version future).
+      await seedDefaultCategories();
     },
   );
+
+  /// Insère les catégories par défaut absentes, sans rien modifier d'autre.
+  ///
+  /// `INSERT OR IGNORE` sur l'id (déterministe) : idempotent, ne remplace
+  /// jamais une catégorie renommée et ne recrée jamais une catégorie
+  /// supprimée par l'utilisateur (sa ligne *tombstone* existe toujours).
+  Future<void> seedDefaultCategories() => batch((batch) {
+    batch.insertAll(categories, [
+      for (final category in defaultCategories)
+        CategoriesCompanion.insert(
+          id: category.id,
+          key: Value(category.key),
+          type: category.type,
+          icon: category.icon,
+          color: category.color,
+          sortOrder: category.sortOrder,
+          updatedAt: seedUpdatedAt,
+          deviceId: seedDeviceId,
+        ),
+    ], mode: InsertMode.insertOrIgnore);
+  });
 
   /// Lit une valeur locale, ou `null` si absente.
   Future<String?> readMeta(String key) async {

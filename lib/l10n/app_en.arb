@@ -8,5 +8,11 @@
   "dashboardEmpty": "Your monthly summary will appear here.",
   "transactionsEmpty": "No expenses or income yet.",
   "debtsEmpty": "What you owe and what you are owed will appear here.",
-  "settingsEmpty": "Currency, Google account and sync are coming here."
+  "settingsCategories": "Categories",
+  "settingsCategoriesSubtitle": "Expenses and income",
+  "categoriesTitle": "Categories",
+  "categoriesExpenses": "Expenses",
+  "categoriesIncome": "Income",
+  "categoriesLoadError": "Could not load categories.",
+  "categoryDefaultName": "{key, select, food{Food} transport{Transport} housing{Housing} utilities{Utilities} phone_internet{Phone & Internet} health{Health} education{Education} shopping{Shopping} leisure{Leisure} family_gifts{Family & gifts} other_expense{Other expenses} salary{Salary} business{Business} gift_received{Gifts received} other_income{Other income} other{Category}}"
 }

@@ -11,6 +11,30 @@ La base SQLite locale est la source de vérité de l'interface. Code : `lib/data
 - Les dates sont stockées en texte ISO-8601 (`build.yaml`), en UTC.
 - `app_meta` contient les valeurs propres à l'appareil, jamais synchronisées.
 
+## Tables
+
+| Table | Version | Synchronisée | Rôle |
+|---|---|---|---|
+| `app_meta` | v1 | non | Valeurs propres à l'appareil (`device_id`…) |
+| `categories` | v2 | oui | Catégories de dépenses et de revenus |
+
+## Données pré-remplies
+
+Les catégories par défaut (`lib/features/categories/data/default_categories.dart`)
+sont insérées dans `beforeOpen`, à **chaque ouverture**, après les migrations :
+
+- `INSERT OR IGNORE` sur un id **déterministe** (UUID v5 de la clé) : idempotent,
+  mêmes IDs sur tous les appareils, jamais de doublon à la synchronisation ;
+- une catégorie renommée garde son nom, une catégorie supprimée (tombstone)
+  n'est jamais recréée ;
+- `updatedAt` = 2000-01-01Z et `deviceId` = `seed` : toute vraie modification
+  l'emporte au *last-writer-wins*.
+
+Ne jamais pré-remplir dans une étape de migration (`fromXToY`) : ce code
+s'exécute avec les classes de tables **actuelles** et casserait dès qu'une
+version suivante modifie la table. Pour livrer une nouvelle catégorie par
+défaut, il suffit de l'ajouter à la liste (avec une nouvelle clé).
+
 ## Générer le code
 
 ```powershell
