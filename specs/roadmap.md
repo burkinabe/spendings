@@ -2,7 +2,7 @@
 
 Ordre d'implémentation en **très petites phases**. Chaque phase se termine par une application qui compile, des tests qui passent, et quelque chose de vérifiable à l'écran.
 
-L'ordre suit le choix : **dépenses/revenus d'abord** (en local), puis **dettes/créances**, puis **synchronisation Google Drive**, puis la publication.
+L'ordre suit le choix : **dépenses/revenus d'abord** (en local), puis **dettes/créances**, le **tableau de bord**, le **suivi Mobile Money par SMS** (Android), puis la **synchronisation Google Drive**, puis la publication.
 
 ---
 
@@ -44,37 +44,49 @@ L'ordre suit le choix : **dépenses/revenus d'abord** (en local), puis **dettes/
 - **3.3 Graphique par catégorie** — répartition des dépenses du mois.
 - **3.4 Évolution mensuelle** — revenus vs dépenses sur 6 mois.
 
-## Étape 4 — Connexion Google
+## Étape 4 — Mobile Money par SMS (Android)
 
-- **4.1 Projet Google Cloud** — API Drive activée, clients OAuth Android et iOS, scope `drive.appdata`.
-- **4.2 Se connecter / se déconnecter** — Google Sign-In dans l'écran Réglages, affichage du compte connecté.
-- **4.3 Mode sans compte** — l'app reste utilisable sans connexion Google (données uniquement locales).
+- **4.1 Transactions avec source** — colonnes `source` (`manual`/`sms`) et `externalRef` sur `transactions`, catégorie par défaut « Frais Mobile Money ».
+- **4.2 Parseur Orange Money** — fonction pure SMS → transaction détectée (sens, montant, frais, contrepartie, référence) ; tests sur fixtures anonymisées.
+- **4.3 Parseurs Moov Money, Wave, MTN MoMo** — un parseur par opérateur, mêmes tests.
+- **4.4 Table `sms_imports` et dédoublonnage** — stockage local non synchronisé, référence opérateur ou empreinte ; tests.
+- **4.5 Boîte « À valider »** — liste des transactions détectées, validation en un geste (catégorie suggérée), ignorer ; frais en dépense séparée.
+- **4.6 Activation et permissions** — écran d'explication, demande `RECEIVE_SMS` / `READ_SMS`, réglage pour désactiver ; masqué sur iOS.
+- **4.7 Réception en temps réel** — canal natif Kotlin (`BroadcastReceiver`), file d'attente quand l'app est fermée, traitement à l'ouverture.
+- **4.8 Import ponctuel** — lecture des anciens SMS sur une période choisie, sans doublon.
 
-## Étape 5 — Sauvegarde et synchronisation Google Drive
+## Étape 5 — Connexion Google
 
-- **5.1 Client Drive** — lire, créer et mettre à jour un fichier dans `appDataFolder`.
-- **5.2 Export snapshot** — sérialiser toute la base en `spendings-snapshot.json` (avec `schemaVersion`) ; tests.
-- **5.3 Sauvegarde manuelle** — bouton « Sauvegarder maintenant » qui téléverse le snapshot.
-- **5.4 Restauration** — à la connexion sur un nouvel appareil, proposer de restaurer depuis Drive.
-- **5.5 Fusion** — fusion par enregistrement (*last-writer-wins* sur `updatedAt`, *tombstones*) ; tests unitaires des cas de conflit.
-- **5.6 Synchro avec verrou optimiste** — télécharger → fusionner → téléverser, avec nouvelle tentative si le fichier distant a changé.
-- **5.7 Synchro automatique** — au démarrage, au retour du réseau, et après modification (temporisée).
-- **5.8 État de synchro** — indicateur « Synchronisé il y a X min » / erreur / hors-ligne.
-- **5.9 Purge des tombstones** — suppression des enregistrements supprimés depuis plus de 90 jours.
+- **5.1 Projet Google Cloud** — API Drive activée, clients OAuth Android et iOS, scope `drive.appdata`.
+- **5.2 Se connecter / se déconnecter** — Google Sign-In dans l'écran Réglages, affichage du compte connecté.
+- **5.3 Mode sans compte** — l'app reste utilisable sans connexion Google (données uniquement locales).
 
-## Étape 6 — Confort d'usage
+## Étape 6 — Sauvegarde et synchronisation Google Drive
 
-- **6.1 Recherche** — recherche texte dans les notes, personnes, catégories.
-- **6.2 Rappels d'échéance** — notifications locales avant l'échéance d'une dette/créance.
-- **6.3 Export CSV** — export des transactions et des dettes, partage via le système.
-- **6.4 Multi-devises** — totaux séparés par devise dans le tableau de bord.
-- **6.5 Verrouillage** — code ou biométrie à l'ouverture (optionnel).
-- **6.6 Thème sombre** — et respect du réglage système.
+- **6.1 Client Drive** — lire, créer et mettre à jour un fichier dans `appDataFolder`.
+- **6.2 Export snapshot** — sérialiser toute la base en `spendings-snapshot.json` (avec `schemaVersion`) ; tests.
+- **6.3 Sauvegarde manuelle** — bouton « Sauvegarder maintenant » qui téléverse le snapshot.
+- **6.4 Restauration** — à la connexion sur un nouvel appareil, proposer de restaurer depuis Drive.
+- **6.5 Fusion** — fusion par enregistrement (*last-writer-wins* sur `updatedAt`, *tombstones*) ; tests unitaires des cas de conflit.
+- **6.6 Synchro avec verrou optimiste** — télécharger → fusionner → téléverser, avec nouvelle tentative si le fichier distant a changé.
+- **6.7 Synchro automatique** — au démarrage, au retour du réseau, et après modification (temporisée).
+- **6.8 État de synchro** — indicateur « Synchronisé il y a X min » / erreur / hors-ligne.
+- **6.9 Purge des tombstones** — suppression des enregistrements supprimés depuis plus de 90 jours.
 
-## Étape 7 — Publication
+## Étape 7 — Confort d'usage
 
-- **7.1 Politique de confidentialité** — page publique expliquant le stockage dans le Drive de l'utilisateur.
-- **7.2 Écran de consentement OAuth** — vérification Google de l'application.
-- **7.3 Identité visuelle** — icône, écran de démarrage, captures d'écran des stores.
-- **7.4 Bêta fermée** — Google Play (test interne) et TestFlight.
-- **7.5 Publication** — mise en ligne sur le Play Store et l'App Store.
+- **7.1 Recherche** — recherche texte dans les notes, personnes, catégories.
+- **7.2 Rappels d'échéance** — notifications locales avant l'échéance d'une dette/créance.
+- **7.3 Export CSV** — export des transactions et des dettes, partage via le système.
+- **7.4 Multi-devises** — totaux séparés par devise dans le tableau de bord.
+- **7.5 Verrouillage** — code ou biométrie à l'ouverture (optionnel).
+- **7.6 Thème sombre** — et respect du réglage système.
+
+## Étape 8 — Publication
+
+- **8.1 Politique de confidentialité** — page publique expliquant le stockage dans le Drive de l'utilisateur et le traitement local des SMS Mobile Money.
+- **8.2 Déclaration des permissions SMS** — formulaire Play Console (exception « gestion de l'argent basée sur les SMS »), vidéo de démonstration.
+- **8.3 Écran de consentement OAuth** — vérification Google de l'application.
+- **8.4 Identité visuelle** — icône, écran de démarrage, captures d'écran des stores.
+- **8.5 Bêta fermée** — Google Play (test interne) et TestFlight.
+- **8.6 Publication** — mise en ligne sur le Play Store et l'App Store.

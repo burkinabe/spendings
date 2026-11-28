@@ -10,7 +10,7 @@ mission impose une saisie rapide (≤ 3 interactions), donc l'utilisateur doit
 trouver des catégories prêtes dès le premier lancement, sans configuration.
 
 Les catégories font partie des données synchronisées avec Google Drive
-(étape 5) : elles utilisent les colonnes `SyncColumns` (`id`, `updatedAt`,
+(étape 6) : elles utilisent les colonnes `SyncColumns` (`id`, `updatedAt`,
 `deletedAt`, `deviceId`) posées à la phase 0.5.
 
 ## Périmètre
@@ -30,7 +30,7 @@ Les catégories font partie des données synchronisées avec Google Drive
 
 - Créer, renommer, recolorer, archiver une catégorie → phase 1.7.
 - Choisir une catégorie dans un formulaire → phase 1.2.
-- Synchronisation Drive → étape 5 (mais le modèle doit déjà s'y prêter).
+- Synchronisation Drive → étape 6 (mais le modèle doit déjà s'y prêter).
 
 ## Décisions
 
