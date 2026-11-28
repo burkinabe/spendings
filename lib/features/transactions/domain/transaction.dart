@@ -1,0 +1,60 @@
+import '../../../core/local_date.dart';
+import '../../../core/money/money.dart';
+
+/// Sens d'une transaction.
+///
+/// Stocké en texte (`expense` / `income`) : ne pas renommer les valeurs.
+enum TransactionType { expense, income }
+
+/// Origine d'une transaction.
+///
+/// Stockée en texte (`manual` / `sms`) : ne pas renommer les valeurs.
+enum TransactionSource { manual, sms }
+
+/// Devise des nouvelles saisies, en attendant le réglage de l'étape 1.8.
+const defaultCurrency = Currency.xof;
+
+/// Montant maximal accepté, en unités mineures.
+const maxAmountMinorUnits = 999999999999;
+
+/// Une dépense ou une rentrée d'argent.
+final class Transaction {
+  Transaction({
+    required this.id,
+    required this.type,
+    required this.amount,
+    required this.date,
+    required this.categoryId,
+    this.note,
+    this.source = TransactionSource.manual,
+    this.externalRef,
+  }) {
+    if (!amount.isPositive || amount.minorUnits > maxAmountMinorUnits) {
+      throw ArgumentError.value(
+        amount.minorUnits,
+        'amount',
+        'Le montant doit être positif et au plus $maxAmountMinorUnits',
+      );
+    }
+  }
+
+  final String id;
+  final TransactionType type;
+
+  /// Toujours positif : le sens vient de [type].
+  final Money amount;
+
+  final LocalDate date;
+  final String categoryId;
+  final String? note;
+  final TransactionSource source;
+
+  /// Référence de l'opérateur Mobile Money, si la transaction vient d'un SMS.
+  final String? externalRef;
+}
+
+/// Note nettoyée : espaces en trop retirés, vide → `null`.
+String? normalizeNote(String? note) {
+  final trimmed = note?.trim();
+  return (trimmed == null || trimmed.isEmpty) ? null : trimmed;
+}

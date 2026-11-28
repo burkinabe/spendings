@@ -14,5 +14,21 @@
   "categoriesExpenses": "Expenses",
   "categoriesIncome": "Income",
   "categoriesLoadError": "Could not load categories.",
-  "categoryDefaultName": "{key, select, food{Food} transport{Transport} housing{Housing} utilities{Utilities} phone_internet{Phone & Internet} health{Health} education{Education} shopping{Shopping} leisure{Leisure} family_gifts{Family & gifts} other_expense{Other expenses} salary{Salary} business{Business} gift_received{Gifts received} other_income{Other income} other{Category}}"
+  "categoryDefaultName": "{key, select, food{Food} transport{Transport} housing{Housing} utilities{Utilities} phone_internet{Phone & Internet} health{Health} education{Education} shopping{Shopping} leisure{Leisure} family_gifts{Family & gifts} other_expense{Other expenses} salary{Salary} business{Business} gift_received{Gifts received} other_income{Other income} other{Category}}",
+  "transactionsAddExpense": "Add expense",
+  "transactionsLoadError": "Could not load transactions.",
+  "addExpenseTitle": "New expense",
+  "addExpenseSave": "Save",
+  "addExpenseAmount": "Amount",
+  "addExpenseAmountRequired": "Enter an amount.",
+  "addExpenseAmountInvalid": "Invalid amount.",
+  "addExpenseAmountNotPositive": "The amount must be greater than zero.",
+  "addExpenseAmountTooLarge": "Amount too large.",
+  "addExpenseCategory": "Category",
+  "addExpenseCategoryRequired": "Choose a category.",
+  "addExpenseDate": "Date",
+  "addExpenseToday": "Today",
+  "addExpenseNote": "Note (optional)",
+  "addExpenseSaved": "Expense saved",
+  "addExpenseSaveError": "Could not save the expense."
 }

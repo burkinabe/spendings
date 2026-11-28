@@ -21,10 +21,11 @@ class CategoryRepository {
         (t) => OrderingTerm.asc(t.sortOrder),
         (t) => OrderingTerm.asc(t.name),
       ]);
-    return query.watch().map((rows) => rows.map(_toDomain).toList());
+    return query.watch().map((rows) => rows.map(toDomain).toList());
   }
 
-  static Category _toDomain(CategoryRow row) => Category(
+  /// Convertit une ligne de la base en [Category].
+  static Category toDomain(CategoryRow row) => Category(
     id: row.id,
     key: row.key,
     name: row.name,

@@ -18,8 +18,8 @@ AppDatabase memoryDatabase() => AppDatabase(
 );
 
 /// Lance l'application complète, en français par défaut, à la date [testNow],
-/// sur une base en mémoire neuve (fermée à la fin du test).
-Future<void> pumpApp(
+/// sur une base en mémoire neuve (fermée à la fin du test), et la renvoie.
+Future<AppDatabase> pumpApp(
   WidgetTester tester, {
   Locale locale = const Locale('fr'),
 }) async {
@@ -35,6 +35,7 @@ Future<void> pumpApp(
     ),
   );
   await tester.pumpAndSettle();
+  return db;
 }
 
 Finder appBarTitle(String title) => find.widgetWithText(AppBar, title);
