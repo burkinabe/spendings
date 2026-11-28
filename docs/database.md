@@ -8,7 +8,13 @@ La base SQLite locale est la source de vérité de l'interface. Code : `lib/data
   (`id` UUID, `updatedAt`, `deletedAt`, `deviceId`). On ne supprime jamais une
   ligne synchronisée : on remplit `deletedAt`.
 - Les montants sont des entiers en unités mineures + un code devise (voir `Money`).
-- Les dates sont stockées en texte ISO-8601 (`build.yaml`), en UTC.
+- Les horodatages (`updatedAt`…) sont stockés en texte ISO-8601 (`build.yaml`), en UTC.
+- Un **jour civil** (date d'une transaction) est stocké en texte `YYYY-MM-DD`
+  via `LocalDate`, sans heure ni fuseau : il ne change pas de jour selon le
+  fuseau de l'appareil qui le lit.
+- Les références entre tables synchronisées (`transactions.category_id`) n'ont
+  **pas de clé étrangère SQL** : à la synchronisation, les enregistrements
+  arrivent dans n'importe quel ordre.
 - `app_meta` contient les valeurs propres à l'appareil, jamais synchronisées.
 
 ## Tables
@@ -17,6 +23,7 @@ La base SQLite locale est la source de vérité de l'interface. Code : `lib/data
 |---|---|---|---|
 | `app_meta` | v1 | non | Valeurs propres à l'appareil (`device_id`…) |
 | `categories` | v2 | oui | Catégories de dépenses et de revenus |
+| `transactions` | v3 | oui | Dépenses et revenus : montant positif (`amount_minor > 0`, le sens vient de `type`), devise, jour, catégorie, note, `source` (`manual`/`sms`), `external_ref` |
 
 ## Données pré-remplies
 

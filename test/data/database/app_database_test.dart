@@ -12,14 +12,14 @@ void main() {
 
   tearDown(() => db.close());
 
-  test('le schéma est en version 2 et crée ses tables', () async {
-    expect(db.schemaVersion, 2);
+  test('le schéma est en version 3 et crée ses tables', () async {
+    expect(db.schemaVersion, 3);
 
     final tables = await db
         .customSelect("SELECT name FROM sqlite_master WHERE type = 'table'")
         .map((row) => row.read<String>('name'))
         .get();
-    expect(tables, containsAll(['app_meta', 'categories']));
+    expect(tables, containsAll(['app_meta', 'categories', 'transactions']));
   });
 
   test('les clés étrangères sont activées à l\'ouverture', () async {

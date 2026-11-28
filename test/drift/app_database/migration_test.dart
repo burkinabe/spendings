@@ -10,6 +10,7 @@ import 'generated/schema.dart';
 
 import 'generated/schema_v1.dart' as v1;
 import 'generated/schema_v2.dart' as v2;
+import 'generated/schema_v3.dart' as v3;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -71,4 +72,49 @@ void main() {
       );
     },
   );
+
+  test('v2 → v3 conserve catégories et app_meta, crée transactions', () async {
+    const deviceId = '0b1c2d3e-4f50-4a6b-8c7d-9e0f1a2b3c4d';
+    final food = defaultCategories.first;
+    final renamedAt = DateTime.utc(2026, 11, 20);
+
+    await verifier.testWithDataIntegrity(
+      oldVersion: 2,
+      newVersion: 3,
+      createOld: v2.DatabaseAtV2.new,
+      createNew: v3.DatabaseAtV3.new,
+      openTestedDatabase: AppDatabase.new,
+      createItems: (batch, oldDb) {
+        batch.insert(
+          oldDb.appMeta,
+          const v2.AppMetaData(key: 'device_id', value: deviceId),
+        );
+        batch.insert(
+          oldDb.categories,
+          v2.CategoriesCompanion.insert(
+            id: food.id,
+            updatedAt: renamedAt.toIso8601String(),
+            deviceId: deviceId,
+            key: Value(food.key),
+            name: const Value('Courses'),
+            type: food.type.name,
+            icon: food.icon,
+            color: food.color,
+            sortOrder: food.sortOrder,
+          ),
+        );
+      },
+      validateItems: (newDb) async {
+        expect(await newDb.select(newDb.appMeta).get(), [
+          const v3.AppMetaData(key: 'device_id', value: deviceId),
+        ]);
+        final categories = await newDb.select(newDb.categories).get();
+        expect(categories, hasLength(defaultCategories.length));
+        final renamed = categories.singleWhere((c) => c.id == food.id);
+        expect(renamed.name, 'Courses');
+        expect(renamed.deviceId, deviceId);
+        expect(await newDb.select(newDb.transactions).get(), isEmpty);
+      },
+    );
+  });
 }

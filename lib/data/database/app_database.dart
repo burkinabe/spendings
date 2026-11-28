@@ -2,11 +2,14 @@ import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../core/local_date.dart';
 import '../../features/categories/data/default_categories.dart';
 import '../../features/categories/domain/category.dart';
+import '../../features/transactions/domain/transaction.dart';
 import 'app_database.steps.dart';
 import 'tables/app_meta.dart';
 import 'tables/categories.dart';
+import 'tables/transactions.dart';
 
 part 'app_database.g.dart';
 
@@ -15,7 +18,7 @@ part 'app_database.g.dart';
 /// Pour changer le schéma : modifier les tables, incrémenter [schemaVersion],
 /// lancer `dart run drift_dev make-migrations`, puis écrire l'étape dans
 /// [migration] (voir `docs/database.md`).
-@DriftDatabase(tables: [AppMeta, Categories])
+@DriftDatabase(tables: [AppMeta, Categories, Transactions])
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
@@ -27,7 +30,7 @@ class AppDatabase extends _$AppDatabase {
   static const _deviceIdKey = 'device_id';
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -35,6 +38,10 @@ class AppDatabase extends _$AppDatabase {
     onUpgrade: stepByStep(
       from1To2: (m, schema) async {
         await m.createTable(schema.categories);
+      },
+      from2To3: (m, schema) async {
+        await m.createTable(schema.transactions);
+        await m.createIndex(schema.transactionsDeletedAtDate);
       },
     ),
     beforeOpen: (details) async {

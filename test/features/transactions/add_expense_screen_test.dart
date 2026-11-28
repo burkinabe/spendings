@@ -1,0 +1,193 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'package:spendings/core/local_date.dart';
+import 'package:spendings/core/money/money.dart';
+import 'package:spendings/data/database/app_database.dart';
+import 'package:spendings/features/categories/data/default_categories.dart';
+import 'package:spendings/features/transactions/domain/transaction.dart';
+import 'package:spendings/features/transactions/presentation/add_expense_screen.dart';
+
+import '../../helpers.dart';
+
+const _amountField = Key('amountField');
+const _noteField = Key('noteField');
+
+Future<void> openForm(WidgetTester tester) async {
+  await tapTab(tester, Icons.receipt_long_outlined);
+  await tester.tap(find.byType(FloatingActionButton));
+  await tester.pumpAndSettle();
+}
+
+Future<void> tapVisible(WidgetTester tester, Finder finder) async {
+  await tester.ensureVisible(finder);
+  await tester.pumpAndSettle();
+  await tester.tap(finder);
+  await tester.pumpAndSettle();
+}
+
+Future<void> save(WidgetTester tester) async {
+  await tester.tap(find.text('Enregistrer'));
+  await tester.pumpAndSettle();
+}
+
+Future<List<TransactionRow>> rows(AppDatabase db) =>
+    db.select(db.transactions).get();
+
+void main() {
+  group('parseExpenseAmount', () {
+    AmountError? errorOf(String text) =>
+        parseExpenseAmount(text, Currency.xof).error;
+
+    test('accepte un montant valide', () {
+      expect(
+        parseExpenseAmount('2 500', Currency.xof).amount?.minorUnits,
+        2500,
+      );
+      expect(errorOf('1.500'), isNull);
+    });
+
+    test('refuse les montants vides, invalides, nuls ou trop grands', () {
+      expect(errorOf(''), AmountError.required);
+      expect(errorOf('   '), AmountError.required);
+      expect(errorOf('abc'), AmountError.invalid);
+      expect(errorOf('12,5'), AmountError.invalid);
+      expect(errorOf('0'), AmountError.notPositive);
+      expect(errorOf('-3'), AmountError.notPositive);
+      expect(errorOf('1000000000000'), AmountError.tooLarge);
+    });
+  });
+
+  testWidgets('le bouton + ouvre le formulaire plein écran, montant actif', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    await openForm(tester);
+
+    expect(appBarTitle('Nouvelle dépense'), findsOneWidget);
+    expect(find.byType(NavigationBar), findsNothing);
+    final editable = tester.widget<EditableText>(
+      find.descendant(
+        of: find.byKey(_amountField),
+        matching: find.byType(EditableText),
+      ),
+    );
+    expect(editable.focusNode.hasFocus, isTrue);
+    expect(find.text('Aujourd\'hui'), findsOneWidget);
+  });
+
+  testWidgets('saisie en 3 interactions : montant, catégorie, Enregistrer', (
+    tester,
+  ) async {
+    final db = await pumpApp(tester);
+    await openForm(tester);
+
+    await tester.enterText(find.byKey(_amountField), '2 500');
+    await tester.tap(find.text('Alimentation'));
+    await tester.pumpAndSettle();
+    await save(tester);
+
+    final saved = (await rows(db)).single;
+    expect(saved.amountMinor, 2500);
+    expect(saved.currency, 'XOF');
+    expect(saved.categoryId, defaultCategoryId('food'));
+    expect(saved.date, LocalDate(2026, 11, 28));
+    expect(saved.note, isNull);
+    expect(saved.type, TransactionType.expense);
+
+    expect(find.text('Dépense enregistrée'), findsOneWidget);
+    expect(appBarTitle('Transactions'), findsOneWidget);
+    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(
+      find.text('−${Money(2500, Currency.xof).format('fr')}'),
+      findsOneWidget,
+    );
+    expect(find.widgetWithText(ListTile, 'Alimentation'), findsOneWidget);
+  });
+
+  testWidgets('erreurs de saisie : rien n\'est enregistré', (tester) async {
+    final db = await pumpApp(tester);
+    await openForm(tester);
+
+    await save(tester);
+    expect(find.text('Saisissez un montant.'), findsOneWidget);
+    expect(find.text('Choisissez une catégorie.'), findsOneWidget);
+
+    await tester.tap(find.text('Transport'));
+    await tester.pumpAndSettle();
+    expect(find.text('Choisissez une catégorie.'), findsNothing);
+
+    for (final (input, message) in [
+      ('abc', 'Montant invalide.'),
+      ('0', 'Le montant doit être supérieur à zéro.'),
+      ('1000000000000', 'Montant trop élevé.'),
+    ]) {
+      await tester.enterText(find.byKey(_amountField), input);
+      await save(tester);
+      expect(find.text(message), findsOneWidget, reason: input);
+    }
+
+    expect(await rows(db), isEmpty);
+    expect(appBarTitle('Nouvelle dépense'), findsOneWidget);
+  });
+
+  testWidgets('date passée et note sont enregistrées', (tester) async {
+    final db = await pumpApp(tester);
+    await openForm(tester);
+
+    await tester.enterText(find.byKey(_amountField), '700');
+    await tester.tap(find.text('Transport'));
+    await tester.pumpAndSettle();
+
+    await tapVisible(tester, find.text('Date'));
+    await tester.tap(find.text('20'));
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    expect(find.text('Aujourd\'hui'), findsNothing);
+
+    await tester.ensureVisible(find.byKey(_noteField));
+    await tester.enterText(find.byKey(_noteField), '  taxi moto  ');
+    await save(tester);
+
+    final saved = (await rows(db)).single;
+    expect(saved.date, LocalDate(2026, 11, 20));
+    expect(saved.note, 'taxi moto');
+    expect(find.textContaining('taxi moto'), findsOneWidget);
+  });
+
+  testWidgets('la dernière dépense apparaît en tête de liste', (tester) async {
+    await pumpApp(tester);
+    await tapTab(tester, Icons.receipt_long_outlined);
+
+    for (final (amount, category) in [('100', 'Transport'), ('200', 'Santé')]) {
+      await tester.tap(find.byType(FloatingActionButton));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(_amountField), amount);
+      await tapVisible(tester, find.text(category));
+      await save(tester);
+    }
+
+    // Le message « Dépense enregistrée » ne recouvre pas le bouton « + ».
+    final fab = tester.getRect(find.byType(FloatingActionButton));
+    final snackBar = tester.getRect(find.byType(SnackBar));
+    expect(fab.bottom, lessThanOrEqualTo(snackBar.top));
+
+    final titles = tester
+        .widgetList<ListTile>(find.byType(ListTile))
+        .map((tile) => (tile.title! as Text).data)
+        .toList();
+    expect(titles, ['Santé', 'Transport']);
+  });
+
+  testWidgets('le formulaire est traduit en anglais', (tester) async {
+    await pumpApp(tester, locale: const Locale('en'));
+    await openForm(tester);
+
+    expect(appBarTitle('New expense'), findsOneWidget);
+    expect(find.text('Food'), findsOneWidget);
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(find.text('Enter an amount.'), findsOneWidget);
+    expect(find.text('Choose a category.'), findsOneWidget);
+  });
+}

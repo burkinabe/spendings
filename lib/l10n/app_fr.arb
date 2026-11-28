@@ -64,5 +64,69 @@
         "type": "String"
       }
     }
+  },
+  "transactionsAddExpense": "Ajouter une dépense",
+  "@transactionsAddExpense": {
+    "description": "Bulle d'aide du bouton + de l'onglet Transactions."
+  },
+  "transactionsLoadError": "Impossible de charger les transactions.",
+  "@transactionsLoadError": {
+    "description": "Message affiché si la lecture des transactions échoue."
+  },
+  "addExpenseTitle": "Nouvelle dépense",
+  "@addExpenseTitle": {
+    "description": "Titre de l'écran de saisie d'une dépense."
+  },
+  "addExpenseSave": "Enregistrer",
+  "@addExpenseSave": {
+    "description": "Bouton qui enregistre la dépense."
+  },
+  "addExpenseAmount": "Montant",
+  "@addExpenseAmount": {
+    "description": "Libellé du champ montant."
+  },
+  "addExpenseAmountRequired": "Saisissez un montant.",
+  "@addExpenseAmountRequired": {
+    "description": "Erreur : montant vide."
+  },
+  "addExpenseAmountInvalid": "Montant invalide.",
+  "@addExpenseAmountInvalid": {
+    "description": "Erreur : montant illisible."
+  },
+  "addExpenseAmountNotPositive": "Le montant doit être supérieur à zéro.",
+  "@addExpenseAmountNotPositive": {
+    "description": "Erreur : montant nul ou négatif."
+  },
+  "addExpenseAmountTooLarge": "Montant trop élevé.",
+  "@addExpenseAmountTooLarge": {
+    "description": "Erreur : montant au-delà du maximum accepté."
+  },
+  "addExpenseCategory": "Catégorie",
+  "@addExpenseCategory": {
+    "description": "En-tête de la grille des catégories."
+  },
+  "addExpenseCategoryRequired": "Choisissez une catégorie.",
+  "@addExpenseCategoryRequired": {
+    "description": "Erreur : aucune catégorie choisie."
+  },
+  "addExpenseDate": "Date",
+  "@addExpenseDate": {
+    "description": "Libellé du sélecteur de date."
+  },
+  "addExpenseToday": "Aujourd'hui",
+  "@addExpenseToday": {
+    "description": "Date affichée quand la dépense est datée du jour."
+  },
+  "addExpenseNote": "Note (facultatif)",
+  "@addExpenseNote": {
+    "description": "Libellé du champ note."
+  },
+  "addExpenseSaved": "Dépense enregistrée",
+  "@addExpenseSaved": {
+    "description": "Message affiché après l'enregistrement."
+  },
+  "addExpenseSaveError": "Impossible d'enregistrer la dépense.",
+  "@addExpenseSaveError": {
+    "description": "Message affiché si l'enregistrement échoue."
   }
 }
