@@ -27,19 +27,20 @@ flutter analyze
 flutter test
 ```
 
-- [ ] Formatage conforme, analyse sans aucun problème.
-- [ ] Tous les tests passent, y compris les 335 tests existants.
+- [x] Formatage conforme, analyse sans aucun problème.
+- [x] Tous les tests passent, y compris les 335 tests existants.
+      → 361 tests verts sur copie propre le 2026-11-29.
 
 ## 2. Couverture attendue par les tests
 
-- [ ] **Calcul** : aucune dette → quitte ; créance seule ; dette et
+- [x] **Calcul** : aucune dette → quitte ; créance seule ; dette et
       créance qui s'annulent ; remboursements partiels ; dette soldée
       comptée 0 ; trop-perçu plafonné à 0 ; deux devises jamais
       additionnées ; dettes et remboursements supprimés exclus ;
       personnes isolées les unes des autres.
-- [ ] **Liste Personnes** : phrase et couleur justes (me doit / je lui
+- [x] **Liste Personnes** : phrase et couleur justes (me doit / je lui
       dois / quitte / plusieurs devises) ; toucher ouvre le détail.
-- [ ] **Détail** : en-tête et solde ; sections « Je dois » / « On me
+- [x] **Détail** : en-tête et solde ; sections « Je dois » / « On me
       doit » ; section vide masquée ; aucune dette ; ouvrir une dette ;
       solde mis à jour en direct ; « Modifier » ; personne introuvable ;
       anglais.
@@ -64,13 +65,13 @@ Installer avec `adb install -r` (données conservées).
 
 ## 4. Conformité aux specs
 
-- [ ] Aucune migration ; aucun solde ni statut stocké ; aucune addition
+- [x] Aucune migration ; aucun solde ni statut stocké ; aucune addition
       entre devises.
-- [ ] Décisions D1–D9 de [requirements.md](requirements.md) respectées (ou
+- [x] Décisions D1–D9 de [requirements.md](requirements.md) respectées (ou
       modification notée dans ce dossier).
-- [ ] `specs/roadmap.md` à jour (2.7 cochée, lien vers ce dossier).
+- [x] `specs/roadmap.md` à jour (2.7 cochée, lien vers ce dossier).
 
 ## 5. Fusion
 
-- [ ] Commits clairs sur la branche, arbre de travail propre.
+- [x] Commits clairs sur la branche, arbre de travail propre.
 - [ ] Une fois le dépôt GitHub créé : CI verte sur la pull request.
