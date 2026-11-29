@@ -510,5 +510,85 @@
   "peopleLoadError": "Impossible de charger les personnes.",
   "@peopleLoadError": {
     "description": "Erreur de chargement de la liste des personnes."
+  },
+  "debtsAdd": "Ajouter une dette ou une créance",
+  "@debtsAdd": {
+    "description": "Bouton + et bouton de l'onglet Dettes vide."
+  },
+  "debtsSavedDebt": "Dette enregistrée",
+  "@debtsSavedDebt": {
+    "description": "Message après l'enregistrement d'une dette (je dois)."
+  },
+  "debtsSavedLoan": "Créance enregistrée",
+  "@debtsSavedLoan": {
+    "description": "Message après l'enregistrement d'une créance (on me doit)."
+  },
+  "debtsUnknownPerson": "Personne inconnue",
+  "@debtsUnknownPerson": {
+    "description": "Personne d'une dette introuvable ou supprimée."
+  },
+  "debtsRowDue": "{direction} · échéance {date}",
+  "@debtsRowDue": {
+    "description": "Sous-titre d'une ligne de dette avec échéance.",
+    "placeholders": {
+      "direction": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "debtDirectionIOwe": "Je dois",
+  "@debtDirectionIOwe": {
+    "description": "Sens d'une dette : je dois de l'argent."
+  },
+  "debtDirectionOwedToMe": "On me doit",
+  "@debtDirectionOwedToMe": {
+    "description": "Sens d'une créance : on me doit de l'argent."
+  },
+  "debtFormTitle": "Nouvelle dette ou créance",
+  "@debtFormTitle": {
+    "description": "Titre du formulaire de dette."
+  },
+  "debtFormPerson": "Personne",
+  "@debtFormPerson": {
+    "description": "Libellé du champ personne d'une dette."
+  },
+  "debtFormChoosePerson": "Choisir une personne",
+  "@debtFormChoosePerson": {
+    "description": "Champ personne vide et titre de la feuille de choix."
+  },
+  "debtFormPersonRequired": "Choisissez une personne.",
+  "@debtFormPersonRequired": {
+    "description": "Erreur : aucune personne choisie."
+  },
+  "debtFormDueDate": "Échéance",
+  "@debtFormDueDate": {
+    "description": "Libellé de l'échéance d'une dette."
+  },
+  "debtFormAddDueDate": "Ajouter une échéance",
+  "@debtFormAddDueDate": {
+    "description": "Bouton qui ouvre le choix de l'échéance."
+  },
+  "debtFormRemoveDueDate": "Retirer l'échéance",
+  "@debtFormRemoveDueDate": {
+    "description": "Bulle d'aide du bouton qui efface l'échéance."
+  },
+  "debtFormDueBeforeDate": "L'échéance doit être le même jour ou après la date.",
+  "@debtFormDueBeforeDate": {
+    "description": "Erreur : échéance avant la date."
+  },
+  "debtFormSaveError": "Impossible d'enregistrer.",
+  "@debtFormSaveError": {
+    "description": "Erreur à l'enregistrement d'une dette."
+  },
+  "personDeleteBlocked": "Impossible de supprimer : cette personne a des dettes ou créances.",
+  "@personDeleteBlocked": {
+    "description": "Suppression refusée d'une personne liée à des dettes."
+  },
+  "debtsLoadError": "Impossible de charger les dettes.",
+  "@debtsLoadError": {
+    "description": "Erreur de chargement de la liste des dettes."
   }
 }
