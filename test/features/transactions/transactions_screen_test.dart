@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:spendings/app/theme.dart';
 import 'package:spendings/core/local_date.dart';
 import 'package:spendings/core/money/money.dart';
 import 'package:spendings/data/database/app_database.dart';
@@ -21,6 +22,7 @@ Future<void> insertExpenses(
   List<(LocalDate, int)> expenses, {
   String? categoryId,
   String? note,
+  TransactionType type = TransactionType.expense,
 }) => db.batch((batch) {
   batch.insertAll(db.transactions, [
     for (final (date, amount) in expenses)
@@ -28,7 +30,7 @@ Future<void> insertExpenses(
         id: 'tx-${(_next++).toString().padLeft(33, '0')}',
         updatedAt: testNow.toUtc().add(Duration(seconds: _next)),
         deviceId: 'device',
-        type: TransactionType.expense,
+        type: type,
         amountMinor: amount,
         currency: 'XOF',
         date: date,
@@ -81,6 +83,48 @@ void main() {
     expect(find.text(xof(-1000)), findsNWidgets(2));
     expect(find.text(xof(-700)), findsNWidgets(2));
     expect(find.byType(TransactionTile), findsNWidgets(4));
+  });
+
+  testWidgets('couleurs : revenu et total positif en vert, dépense neutre', (
+    tester,
+  ) async {
+    await openTransactions(
+      tester,
+      seed: (db) async {
+        await insertExpenses(
+          db,
+          [(today, 10000)],
+          categoryId: defaultCategoryId('salary'),
+          type: TransactionType.income,
+        );
+        await insertExpenses(db, [(yesterday, 1000)]);
+      },
+    );
+    final green = AppColors.light.income;
+
+    Color? tileColor(String amount) => tester
+        .widget<Text>(
+          find.descendant(
+            of: find.byType(TransactionTile),
+            matching: find.text(amount),
+          ),
+        )
+        .style
+        ?.color;
+    Color? headerColor(String amount) {
+      // L'en-tête est le seul texte enrichi (un fragment par devise).
+      final header = tester
+          .widgetList<Text>(find.text(amount))
+          .singleWhere((text) => text.textSpan != null);
+      final span = header.textSpan! as TextSpan;
+      return (span.children!.single as TextSpan).style?.color;
+    }
+
+    expect(xof(10000), startsWith('+'));
+    expect(tileColor(xof(10000)), green);
+    expect(headerColor(xof(10000)), green);
+    expect(tileColor(xof(-1000)), isNot(green));
+    expect(headerColor(xof(-1000)), isNull);
   });
 
   testWidgets('catégorie introuvable et note', (tester) async {

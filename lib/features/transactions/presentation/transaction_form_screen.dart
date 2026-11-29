@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/theme.dart';
 import '../../../core/clock.dart';
 import '../../../core/format/date_format.dart';
 import '../../../core/l10n/l10n.dart';
@@ -18,7 +19,7 @@ import '../domain/transaction.dart';
 enum AmountError { required, invalid, notPositive, tooLarge }
 
 /// Lit le montant saisi : un [Money] valide, ou l'erreur à afficher.
-({Money? amount, AmountError? error}) parseExpenseAmount(
+({Money? amount, AmountError? error}) parseAmount(
   String text,
   Currency currency,
 ) {
@@ -34,23 +35,31 @@ enum AmountError { required, invalid, notPositive, tooLarge }
   return (amount: amount, error: null);
 }
 
-/// Écran plein « Nouvelle dépense » : montant, catégorie, date, note.
+/// Écran plein « Nouvelle dépense » / « Nouveau revenu » : type, montant,
+/// catégorie, date, note.
 ///
-/// Se ferme avec le résultat `true` quand la dépense est enregistrée.
+/// Se ferme avec le type enregistré quand la transaction est enregistrée.
 ///
-/// Saisie en 3 interactions : montant (focus automatique), catégorie,
-/// Enregistrer.
-class AddExpenseScreen extends ConsumerStatefulWidget {
-  const AddExpenseScreen({super.key});
+/// Dépense en 3 interactions : montant (focus automatique), catégorie,
+/// Enregistrer ; un revenu demande en plus de choisir le type.
+class TransactionFormScreen extends ConsumerStatefulWidget {
+  const TransactionFormScreen({
+    super.key,
+    this.initialType = TransactionType.expense,
+  });
+
+  final TransactionType initialType;
 
   @override
-  ConsumerState<AddExpenseScreen> createState() => _AddExpenseScreenState();
+  ConsumerState<TransactionFormScreen> createState() =>
+      _TransactionFormScreenState();
 }
 
-class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
+class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
   final _amountController = TextEditingController();
   final _noteController = TextEditingController();
 
+  late TransactionType _type = widget.initialType;
   late LocalDate _date = _today;
   String? _categoryId;
   AmountError? _amountError;
@@ -80,7 +89,7 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
 
   Future<void> _save() async {
     if (_saving) return;
-    final parsed = parseExpenseAmount(_amountController.text, defaultCurrency);
+    final parsed = parseAmount(_amountController.text, defaultCurrency);
     setState(() {
       _amountError = parsed.error;
       _categoryMissing = _categoryId == null;
@@ -90,12 +99,17 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
     if (amount == null || categoryId == null) return;
 
     setState(() => _saving = true);
-    final l10n = context.l10n;
+    final type = _type;
+    final errorText = switch (type) {
+      TransactionType.expense => context.l10n.transactionFormExpenseSaveError,
+      TransactionType.income => context.l10n.transactionFormIncomeSaveError,
+    };
     final messenger = ScaffoldMessenger.of(context);
     try {
       await ref
           .read(transactionRepositoryProvider)
-          .addExpense(
+          .addTransaction(
+            type: type,
             amount: amount,
             date: _date,
             categoryId: categoryId,
@@ -104,18 +118,29 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
     } on Object {
       if (!mounted) return;
       setState(() => _saving = false);
-      messenger.showSnackBar(SnackBar(content: Text(l10n.addExpenseSaveError)));
+      messenger.showSnackBar(SnackBar(content: Text(errorText)));
       return;
     }
     if (!mounted) return;
-    context.pop(true);
+    context.pop(type);
+  }
+
+  /// Change de type : garde montant, date et note, efface la catégorie
+  /// (D2 de la phase 1.4).
+  void _setType(TransactionType type) {
+    if (type == _type) return;
+    setState(() {
+      _type = type;
+      _categoryId = null;
+      _categoryMissing = false;
+    });
   }
 
   String? _amountErrorText(AppLocalizations l10n) => switch (_amountError) {
-    AmountError.required => l10n.addExpenseAmountRequired,
-    AmountError.invalid => l10n.addExpenseAmountInvalid,
-    AmountError.notPositive => l10n.addExpenseAmountNotPositive,
-    AmountError.tooLarge => l10n.addExpenseAmountTooLarge,
+    AmountError.required => l10n.transactionFormAmountRequired,
+    AmountError.invalid => l10n.transactionFormAmountInvalid,
+    AmountError.notPositive => l10n.transactionFormAmountNotPositive,
+    AmountError.tooLarge => l10n.transactionFormAmountTooLarge,
     null => null,
   };
 
@@ -131,11 +156,14 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(l10n.addExpenseTitle),
+        title: Text(switch (_type) {
+          TransactionType.expense => l10n.transactionFormExpenseTitle,
+          TransactionType.income => l10n.transactionFormIncomeTitle,
+        }),
         actions: [
           TextButton(
             onPressed: _saving ? null : _save,
-            child: Text(l10n.addExpenseSave),
+            child: Text(l10n.transactionFormSave),
           ),
           const SizedBox(width: 8),
         ],
@@ -143,6 +171,25 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
         children: [
+          SegmentedButton<TransactionType>(
+            key: const Key('typeSelector'),
+            showSelectedIcon: false,
+            segments: [
+              ButtonSegment(
+                value: TransactionType.expense,
+                icon: const Icon(Icons.remove),
+                label: Text(l10n.transactionFormTypeExpense),
+              ),
+              ButtonSegment(
+                value: TransactionType.income,
+                icon: const Icon(Icons.add),
+                label: Text(l10n.transactionFormTypeIncome),
+              ),
+            ],
+            selected: {_type},
+            onSelectionChanged: (selection) => _setType(selection.single),
+          ),
+          const SizedBox(height: 16),
           TextField(
             key: const Key('amountField'),
             controller: _amountController,
@@ -151,9 +198,13 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
               decimal: defaultCurrency.decimalDigits > 0,
             ),
             textInputAction: TextInputAction.done,
-            style: theme.textTheme.headlineMedium,
+            style: theme.textTheme.headlineMedium?.copyWith(
+              color: _type == TransactionType.income
+                  ? AppColors.of(context).income
+                  : null,
+            ),
             decoration: InputDecoration(
-              labelText: l10n.addExpenseAmount,
+              labelText: l10n.transactionFormAmount,
               suffixText: currencySymbol,
               errorText: _amountErrorText(l10n),
               border: const OutlineInputBorder(),
@@ -166,7 +217,7 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
           Semantics(
             header: true,
             child: Text(
-              l10n.addExpenseCategory,
+              l10n.transactionFormCategory,
               style: theme.textTheme.titleSmall?.copyWith(
                 color: theme.colorScheme.primary,
               ),
@@ -174,6 +225,7 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
           ),
           const SizedBox(height: 8),
           _CategoryGrid(
+            type: _type,
             selectedId: _categoryId,
             onSelected: (id) => setState(() {
               _categoryId = id;
@@ -184,7 +236,7 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
             Padding(
               padding: const EdgeInsets.only(top: 8),
               child: Text(
-                l10n.addExpenseCategoryRequired,
+                l10n.transactionFormCategoryRequired,
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: theme.colorScheme.error,
                 ),
@@ -194,10 +246,10 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
           ListTile(
             contentPadding: EdgeInsets.zero,
             leading: const Icon(Icons.calendar_today_outlined),
-            title: Text(l10n.addExpenseDate),
+            title: Text(l10n.transactionFormDate),
             subtitle: Text(
               _date == _today
-                  ? l10n.addExpenseToday
+                  ? l10n.transactionFormToday
                   : AppDateFormat.day(context, _date.toDateTime()),
             ),
             onTap: _pickDate,
@@ -209,7 +261,7 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
             maxLength: 200,
             textCapitalization: TextCapitalization.sentences,
             decoration: InputDecoration(
-              labelText: l10n.addExpenseNote,
+              labelText: l10n.transactionFormNote,
               border: const OutlineInputBorder(),
             ),
           ),
@@ -219,17 +271,25 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
   }
 }
 
-/// Grille des catégories de dépense : une touche pour choisir.
+/// Grille des catégories du type choisi : une touche pour choisir.
 class _CategoryGrid extends ConsumerWidget {
-  const _CategoryGrid({required this.selectedId, required this.onSelected});
+  const _CategoryGrid({
+    required this.type,
+    required this.selectedId,
+    required this.onSelected,
+  });
 
+  final TransactionType type;
   final String? selectedId;
   final ValueChanged<String> onSelected;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final categories = ref.watch(
-      categoriesByTypeProvider(CategoryType.expense),
+      categoriesByTypeProvider(switch (type) {
+        TransactionType.expense => CategoryType.expense,
+        TransactionType.income => CategoryType.income,
+      }),
     );
     return switch (categories) {
       AsyncData(:final value) => Wrap(

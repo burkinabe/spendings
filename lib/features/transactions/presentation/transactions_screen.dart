@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router.dart';
+import '../../../app/theme.dart';
 import '../../../core/clock.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/local_date.dart';
@@ -36,8 +37,8 @@ class TransactionsScreen extends ConsumerWidget {
         appBar: AppBar(title: Text(l10n.navTransactions)),
         floatingActionButton: Builder(
           builder: (context) => FloatingActionButton(
-            tooltip: l10n.transactionsAddExpense,
-            onPressed: () => _addExpense(context),
+            tooltip: l10n.transactionsAdd,
+            onPressed: () => _addTransaction(context),
             child: const Icon(Icons.add),
           ),
         ),
@@ -59,12 +60,17 @@ class TransactionsScreen extends ConsumerWidget {
     );
   }
 
-  Future<void> _addExpense(BuildContext context) async {
+  Future<void> _addTransaction(BuildContext context) async {
     final messenger = ScaffoldMessenger.of(context);
-    final savedMessage = context.l10n.addExpenseSaved;
-    final saved = await context.push<bool>(AppRoutes.newExpense);
-    if (saved ?? false) {
-      messenger.showSnackBar(SnackBar(content: Text(savedMessage)));
+    final l10n = context.l10n;
+    final saved = await context.push<TransactionType>(AppRoutes.newTransaction);
+    final message = switch (saved) {
+      TransactionType.expense => l10n.transactionFormExpenseSaved,
+      TransactionType.income => l10n.transactionFormIncomeSaved,
+      null => null,
+    };
+    if (message != null) {
+      messenger.showSnackBar(SnackBar(content: Text(message)));
     }
   }
 }
@@ -151,8 +157,22 @@ class _DayHeader extends StatelessWidget {
                   style: style,
                 ),
               ),
-              Text(
-                group.totals.map((t) => formatSigned(t, locale)).join(' · '),
+              Text.rich(
+                TextSpan(
+                  children: [
+                    for (final (i, total) in group.totals.indexed) ...[
+                      if (i > 0) const TextSpan(text: ' · '),
+                      TextSpan(
+                        text: formatSigned(total, locale),
+                        // Total positif en vert, sinon couleur de l'en-tête
+                        // (D6 de la phase 1.4).
+                        style: total.isPositive
+                            ? TextStyle(color: AppColors.of(context).income)
+                            : null,
+                      ),
+                    ],
+                  ],
+                ),
                 style: style,
               ),
             ],
@@ -194,7 +214,12 @@ class TransactionTile extends StatelessWidget {
           : Text(note, maxLines: 1, overflow: TextOverflow.ellipsis),
       trailing: Text(
         formatSigned(signedAmount(transaction), locale),
-        style: Theme.of(context).textTheme.titleMedium,
+        style: Theme.of(context).textTheme.titleMedium?.copyWith(
+          // Revenus en vert ; dépenses en couleur de texte (D6 de 1.4).
+          color: transaction.type == TransactionType.income
+              ? AppColors.of(context).income
+              : null,
+        ),
       ),
     );
   }

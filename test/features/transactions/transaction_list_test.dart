@@ -12,6 +12,7 @@ import 'package:spendings/data/database/database_providers.dart';
 import 'package:spendings/features/categories/data/default_categories.dart';
 import 'package:spendings/features/transactions/data/transaction_list.dart';
 import 'package:spendings/features/transactions/data/transaction_repository.dart';
+import 'package:spendings/features/transactions/domain/transaction.dart';
 
 void main() {
   late AppDatabase db;
@@ -36,7 +37,8 @@ void main() {
   Future<void> seed(int count) async {
     final repository = container.read(transactionRepositoryProvider);
     for (var i = 0; i < count; i++) {
-      await repository.addExpense(
+      await repository.addTransaction(
+        type: TransactionType.expense,
         amount: Money(100, Currency.xof),
         date: LocalDate(2026, 11, 28 - i % 20),
         categoryId: defaultCategoryId('food'),

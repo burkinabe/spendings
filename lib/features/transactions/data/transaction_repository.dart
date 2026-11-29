@@ -17,8 +17,13 @@ class TransactionRepository {
   final AppDatabase _db;
   final DateTime Function() _now;
 
-  /// Enregistre une dépense saisie à la main et renvoie la transaction créée.
-  Future<Transaction> addExpense({
+  /// Enregistre une transaction ([type] : dépense ou revenu) saisie à la
+  /// main et renvoie la transaction créée.
+  ///
+  /// Le type de la catégorie n'est pas vérifié ici : c'est le rôle du
+  /// formulaire (D4 de la phase 1.4).
+  Future<Transaction> addTransaction({
+    required TransactionType type,
     required Money amount,
     required LocalDate date,
     required String categoryId,
@@ -26,7 +31,7 @@ class TransactionRepository {
   }) async {
     final transaction = Transaction(
       id: const Uuid().v4(),
-      type: TransactionType.expense,
+      type: type,
       amount: amount,
       date: date,
       categoryId: categoryId,
