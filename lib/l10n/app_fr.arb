@@ -438,5 +438,77 @@
   "transactionFormCurrency": "Devise de cette transaction",
   "@transactionFormCurrency": {
     "description": "Bulle d'aide du bouton devise du formulaire et titre de sa feuille."
+  },
+  "peopleTitle": "Personnes",
+  "@peopleTitle": {
+    "description": "Titre de l'écran des personnes, bulle d'aide et bouton de l'onglet Dettes."
+  },
+  "peopleAdd": "Ajouter une personne",
+  "@peopleAdd": {
+    "description": "Bouton + et bouton de la liste vide des personnes."
+  },
+  "peopleEmpty": "Aucune personne pour le moment.",
+  "@peopleEmpty": {
+    "description": "Liste des personnes vide."
+  },
+  "peopleAdded": "Personne ajoutée",
+  "@peopleAdded": {
+    "description": "Message après l'ajout d'une personne."
+  },
+  "peopleUpdated": "Personne modifiée",
+  "@peopleUpdated": {
+    "description": "Message après la modification d'une personne."
+  },
+  "peopleDeleted": "Personne supprimée",
+  "@peopleDeleted": {
+    "description": "Message après la suppression d'une personne."
+  },
+  "peopleUndo": "Annuler",
+  "@peopleUndo": {
+    "description": "Action du message de suppression : restaure la personne."
+  },
+  "peopleGone": "Cette personne n'existe plus.",
+  "@peopleGone": {
+    "description": "Personne introuvable (supprimée ou lien périmé)."
+  },
+  "personFormNewTitle": "Nouvelle personne",
+  "@personFormNewTitle": {
+    "description": "Titre du formulaire d'ajout d'une personne."
+  },
+  "personFormEditTitle": "Modifier la personne",
+  "@personFormEditTitle": {
+    "description": "Titre du formulaire de modification d'une personne."
+  },
+  "personFormSave": "Enregistrer",
+  "@personFormSave": {
+    "description": "Bouton d'enregistrement d'une personne."
+  },
+  "personFormName": "Nom",
+  "@personFormName": {
+    "description": "Libellé du champ nom d'une personne."
+  },
+  "personFormNameRequired": "Saisissez un nom.",
+  "@personFormNameRequired": {
+    "description": "Erreur : nom de personne vide."
+  },
+  "personFormHomonym": "Une autre personne porte ce nom : ajoutez un téléphone pour les distinguer.",
+  "@personFormHomonym": {
+    "description": "Aide (pas une erreur) quand le nom est déjà utilisé."
+  },
+  "personFormPhone": "Téléphone (facultatif)",
+  "@personFormPhone": {
+    "description": "Libellé du champ téléphone d'une personne."
+  },
+  "personFormPhoneInvalid": "Numéro de téléphone invalide.",
+  "@personFormPhoneInvalid": {
+    "description": "Erreur : téléphone mal saisi."
+  },
+  "personFormSaveError": "Impossible d'enregistrer la personne.",
+  "@personFormSaveError": {
+    "description": "Erreur à l'enregistrement d'une personne."
+  },
+  "peopleLoadError": "Impossible de charger les personnes.",
+  "@peopleLoadError": {
+    "description": "Erreur de chargement de la liste des personnes."
   }
 }

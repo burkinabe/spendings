@@ -28,7 +28,7 @@ L'ordre suit le choix : **dépenses/revenus d'abord** (en local), puis **dettes/
 
 ## Étape 2 — Dettes et créances (local)
 
-- **2.1 Personnes** — table `people`, ajout/édition d'une personne.
+- **2.1 Personnes** ✅ — table `people`, ajout/édition d'une personne. Spec : [2026-11-29-people](2026-11-29-people/).
 - **2.2 Enregistrer une dette ou une créance** — direction (je dois / on me doit), personne, montant, date, échéance optionnelle.
 - **2.3 Listes « Je dois » / « On me doit »** — deux onglets avec le reste à payer pour chacune.
 - **2.4 Ajouter un remboursement** — remboursement partiel ou total sur une dette/créance.
