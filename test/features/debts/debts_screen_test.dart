@@ -44,8 +44,30 @@ Future<AppDatabase> openDebts(
   return db;
 }
 
+/// Ajoute une dette de [minor] à [personId] le [day] novembre 2026.
+Future<Debt> addDebt(
+  AppDatabase db,
+  String personId,
+  DebtDirection direction,
+  int minor, {
+  Currency currency = Currency.xof,
+  int day = 20,
+  LocalDate? dueDate,
+}) => debtsOf(db).add(
+  direction: direction,
+  personId: personId,
+  amount: Money(minor, currency),
+  date: LocalDate(2026, 11, day),
+  dueDate: dueDate,
+);
+
 Future<void> openForm(WidgetTester tester) =>
     tap(tester, find.byTooltip('Ajouter une dette ou une créance'));
+
+Finder subTab(String label) => find.widgetWithText(Tab, label);
+
+Future<void> showOwedToMe(WidgetTester tester) =>
+    tap(tester, subTab('On me doit'));
 
 Future<void> choosePerson(WidgetTester tester, String name) async {
   await tap(tester, find.byKey(const Key('personField')));
@@ -63,29 +85,169 @@ Future<void> pickDay(WidgetTester tester, int day) async {
 
 Future<void> save(WidgetTester tester) => tap(tester, find.text('Enregistrer'));
 
+Finder inTiles(String text) =>
+    find.descendant(of: find.byType(DebtTile), matching: find.text(text));
+
+Finder totalsOf(DebtDirection direction) =>
+    find.byKey(Key('debtTotals:${direction.sqlName}'));
+
+Finder inTotals(DebtDirection direction, String text) =>
+    find.descendant(of: totalsOf(direction), matching: find.text(text));
+
+/// Montants des lignes affichées, dans l'ordre.
+List<int> listedAmounts(WidgetTester tester) => tester
+    .widgetList<DebtTile>(find.byType(DebtTile))
+    .map((t) => t.entry.debt.amount.minorUnits)
+    .toList();
+
+DebtDirection selectedDirection(WidgetTester tester) => tester
+    .widget<SegmentedButton<DebtDirection>>(
+      find.byKey(const Key('directionSelector')),
+    )
+    .selected
+    .single;
+
 void main() {
-  testWidgets('onglet vide : ajouter et Personnes', (tester) async {
+  testWidgets('listes vides : message et bouton de chaque sens', (
+    tester,
+  ) async {
     await openDebts(tester);
 
+    expect(find.text('Vous ne devez rien pour le moment.'), findsOneWidget);
+    await tap(tester, find.widgetWithText(FilledButton, 'Ajouter une dette'));
+    expect(appBarTitle('Nouvelle dette ou créance'), findsOneWidget);
+    expect(selectedDirection(tester), DebtDirection.iOwe);
+    await tap(tester, find.byType(BackButton));
+
+    await showOwedToMe(tester);
     expect(
-      find.text("Ce que vous devez et ce qu'on vous doit apparaîtra ici."),
+      find.text('Personne ne vous doit rien pour le moment.'),
       findsOneWidget,
     );
-    await tap(
-      tester,
-      find.widgetWithText(FilledButton, 'Ajouter une dette ou une créance'),
-    );
-    expect(appBarTitle('Nouvelle dette ou créance'), findsOneWidget);
+    await tap(tester, find.widgetWithText(FilledButton, 'Ajouter une créance'));
+    expect(selectedDirection(tester), DebtDirection.owedToMe);
   });
 
-  testWidgets('créance en XOF avec échéance', (tester) async {
+  testWidgets("séparation par sens, la plus récente d'abord", (tester) async {
+    await openDebts(
+      tester,
+      seed: (db) async {
+        final ali = await peopleOf(db).add(name: 'Ali');
+        await addDebt(db, ali.id, DebtDirection.iOwe, 1000, day: 1);
+        await addDebt(db, ali.id, DebtDirection.owedToMe, 5000, day: 10);
+        await addDebt(db, ali.id, DebtDirection.iOwe, 2000, day: 15);
+      },
+    );
+
+    expect(listedAmounts(tester), [2000, 1000]);
+    expect(inTiles(fr(-2000, Currency.xof)), findsOneWidget);
+
+    await showOwedToMe(tester);
+    expect(listedAmounts(tester), [5000]);
+    final amount = tester.widget<Text>(inTiles(fr(5000, Currency.xof)));
+    expect(amount.style?.color, AppTheme.light.extension<AppColors>()!.income);
+  });
+
+  testWidgets('totaux par devise, jamais additionnés, et nombre', (
+    tester,
+  ) async {
+    await openDebts(
+      tester,
+      seed: (db) async {
+        final ali = await peopleOf(db).add(name: 'Ali');
+        await addDebt(db, ali.id, DebtDirection.iOwe, 1000);
+        await addDebt(db, ali.id, DebtDirection.iOwe, 2500);
+        await addDebt(
+          db,
+          ali.id,
+          DebtDirection.iOwe,
+          2050,
+          currency: Currency.eur,
+        );
+        await addDebt(db, ali.id, DebtDirection.owedToMe, 7000);
+      },
+    );
+
+    expect(inTotals(DebtDirection.iOwe, 'Reste à payer'), findsOneWidget);
+    expect(inTotals(DebtDirection.iOwe, '3 dettes'), findsOneWidget);
+    expect(
+      inTotals(DebtDirection.iOwe, fr(-3500, Currency.xof)),
+      findsOneWidget,
+    );
+    expect(
+      inTotals(DebtDirection.iOwe, fr(-2050, Currency.eur)),
+      findsOneWidget,
+    );
+
+    await showOwedToMe(tester);
+    expect(
+      inTotals(DebtDirection.owedToMe, 'Reste à recevoir'),
+      findsOneWidget,
+    );
+    expect(inTotals(DebtDirection.owedToMe, '1 créance'), findsOneWidget);
+    expect(
+      inTotals(DebtDirection.owedToMe, fr(7000, Currency.xof)),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('ligne : date et échéance ; personne inconnue', (tester) async {
+    await openDebts(
+      tester,
+      seed: (db) async {
+        final ali = await peopleOf(db).add(name: 'Ali');
+        final gone = await peopleOf(db).add(name: 'Partie');
+        await addDebt(
+          db,
+          ali.id,
+          DebtDirection.iOwe,
+          1000,
+          dueDate: LocalDate(2026, 12, 15),
+        );
+        await addDebt(db, gone.id, DebtDirection.iOwe, 500, day: 2);
+        // Supprimée hors de l'application (autre appareil, par exemple).
+        await (db.update(db.people)..where((t) => t.id.equals(gone.id))).write(
+          PeopleCompanion(deletedAt: Value(DateTime.utc(2026))),
+        );
+      },
+    );
+
+    expect(find.text('20 nov. 2026 · échéance 15 déc. 2026'), findsOneWidget);
+    expect(find.text('2 nov. 2026'), findsOneWidget);
+    expect(find.text('Personne inconnue'), findsOneWidget);
+  });
+
+  testWidgets('glisser change de liste ; le choix tient entre les onglets', (
+    tester,
+  ) async {
+    await openDebts(
+      tester,
+      seed: (db) async {
+        final ali = await peopleOf(db).add(name: 'Ali');
+        await addDebt(db, ali.id, DebtDirection.owedToMe, 5000);
+      },
+    );
+
+    await tester.fling(find.byType(TabBarView), const Offset(-400, 0), 1000);
+    await tester.pumpAndSettle();
+    expect(inTotals(DebtDirection.owedToMe, '1 créance'), findsOneWidget);
+
+    await tapTab(tester, Icons.settings_outlined);
+    await tapTab(tester, Icons.handshake_outlined);
+    expect(inTotals(DebtDirection.owedToMe, '1 créance'), findsOneWidget);
+  });
+
+  testWidgets('« + » depuis On me doit : créance en XOF avec échéance', (
+    tester,
+  ) async {
     final db = await openDebts(
       tester,
       seed: (db) => peopleOf(db).add(name: 'Ali'),
     );
+    await showOwedToMe(tester);
     await openForm(tester);
+    expect(selectedDirection(tester), DebtDirection.owedToMe);
 
-    await tap(tester, find.text('On me doit'));
     await choosePerson(tester, 'Ali');
     await tester.enterText(find.byKey(_amountField), '15 000');
     await tap(tester, find.byKey(const Key('addDueDate')));
@@ -101,10 +263,25 @@ void main() {
     expect(row.date, LocalDate(2026, 11, 28));
     expect(row.dueDate, LocalDate(2026, 11, 30));
     expect(row.note, 'Moto');
+    expect(inTiles(fr(15000, Currency.xof)), findsOneWidget);
+    expect(find.text('28 nov. 2026 · échéance 30 nov. 2026'), findsOneWidget);
+  });
 
-    final amount = tester.widget<Text>(find.text(fr(15000, Currency.xof)));
-    expect(amount.style?.color, AppTheme.light.extension<AppColors>()!.income);
-    expect(find.text('On me doit · échéance 30 nov. 2026'), findsOneWidget);
+  testWidgets('sens changé dans le formulaire : retour sur sa liste', (
+    tester,
+  ) async {
+    await openDebts(tester, seed: (db) => peopleOf(db).add(name: 'Ali'));
+    await showOwedToMe(tester);
+    await openForm(tester);
+
+    await tap(tester, find.text('Je dois'));
+    await choosePerson(tester, 'Ali');
+    await tester.enterText(find.byKey(_amountField), '500');
+    await save(tester);
+
+    expect(find.text('Dette enregistrée'), findsOneWidget);
+    expect(inTotals(DebtDirection.iOwe, '1 dette'), findsOneWidget);
+    expect(inTiles(fr(-500, Currency.xof)), findsOneWidget);
   });
 
   testWidgets('dette en EUR envers une personne créée sur place', (
@@ -140,9 +317,8 @@ void main() {
     expect(row.amountMinor, 2000);
     expect(row.currency, 'EUR');
     expect(row.dueDate, isNull);
-    expect(find.text(fr(-2000, Currency.eur)), findsOneWidget);
-    expect(find.text('Awa'), findsOneWidget);
-    expect(find.text('Je dois'), findsOneWidget);
+    expect(inTiles(fr(-2000, Currency.eur)), findsOneWidget);
+    expect(inTiles('Awa'), findsOneWidget);
   });
 
   testWidgets('personne manquante, montant invalide : refusés', (tester) async {
@@ -185,42 +361,6 @@ void main() {
     expect(row.dueDate, isNull);
   });
 
-  testWidgets('liste : la plus récente d\'abord, personne inconnue', (
-    tester,
-  ) async {
-    await openDebts(
-      tester,
-      seed: (db) async {
-        final ali = await peopleOf(db).add(name: 'Ali');
-        final gone = await peopleOf(db).add(name: 'Partie');
-        await debtsOf(db).add(
-          direction: DebtDirection.iOwe,
-          personId: ali.id,
-          amount: Money(1000, Currency.xof),
-          date: LocalDate(2026, 11, 1),
-        );
-        await debtsOf(db).add(
-          direction: DebtDirection.owedToMe,
-          personId: gone.id,
-          amount: Money(3000, Currency.xof),
-          date: LocalDate(2026, 11, 20),
-        );
-        // Supprimée hors de l'application (autre appareil, par exemple).
-        await (db.update(db.people)..where((t) => t.id.equals(gone.id))).write(
-          PeopleCompanion(deletedAt: Value(DateTime.utc(2026))),
-        );
-      },
-    );
-
-    final tiles = tester
-        .widgetList<DebtTile>(find.byType(DebtTile))
-        .map((t) => t.entry.debt.amount.minorUnits)
-        .toList();
-    expect(tiles, [3000, 1000]);
-    expect(find.text('Personne inconnue'), findsOneWidget);
-    expect(find.text(fr(-1000, Currency.xof)), findsOneWidget);
-  });
-
   testWidgets('une personne liée à une dette ne se supprime pas', (
     tester,
   ) async {
@@ -229,12 +369,7 @@ void main() {
       seed: (db) async {
         final ali = await peopleOf(db).add(name: 'Ali');
         await peopleOf(db).add(name: 'Awa');
-        await debtsOf(db).add(
-          direction: DebtDirection.iOwe,
-          personId: ali.id,
-          amount: Money(1000, Currency.xof),
-          date: LocalDate(2026, 11, 1),
-        );
+        await addDebt(db, ali.id, DebtDirection.iOwe, 1000, day: 1);
       },
     );
     await tap(tester, find.byTooltip('Personnes'));
@@ -264,20 +399,24 @@ void main() {
       locale: const Locale('en'),
       seed: (db) async {
         final ali = await peopleOf(db).add(name: 'Ali');
-        await debtsOf(db).add(
-          direction: DebtDirection.owedToMe,
-          personId: ali.id,
-          amount: Money(1000, Currency.xof),
-          date: LocalDate(2026, 11, 1),
+        await addDebt(
+          db,
+          ali.id,
+          DebtDirection.owedToMe,
+          1000,
+          day: 1,
           dueDate: LocalDate(2026, 12, 15),
         );
       },
     );
 
-    expect(find.text('Owed to me · due Dec 15, 2026'), findsOneWidget);
+    expect(subTab('I owe'), findsOneWidget);
+    expect(find.text("You don't owe anything right now."), findsOneWidget);
+    await tap(tester, subTab('Owed to me'));
+    expect(find.text('Nov 1, 2026 · due Dec 15, 2026'), findsOneWidget);
+    expect(inTotals(DebtDirection.owedToMe, 'Left to receive'), findsOneWidget);
+    expect(inTotals(DebtDirection.owedToMe, '1 loan'), findsOneWidget);
     await tap(tester, find.byTooltip('Add a debt or loan'));
     expect(appBarTitle('New debt or loan'), findsOneWidget);
-    expect(find.text('I owe'), findsOneWidget);
-    expect(find.text('Add a due date'), findsOneWidget);
   });
 }

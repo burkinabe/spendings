@@ -33,7 +33,10 @@ final class DebtAdded {
 ///
 /// Se ferme avec un [DebtAdded], ou sans résultat.
 class DebtFormScreen extends ConsumerStatefulWidget {
-  const DebtFormScreen({super.key});
+  const DebtFormScreen({super.key, this.initialDirection = DebtDirection.iOwe});
+
+  /// Sens préselectionné (celui de la liste affichée, D8 de la phase 2.3).
+  final DebtDirection initialDirection;
 
   @override
   ConsumerState<DebtFormScreen> createState() => _DebtFormScreenState();
@@ -43,7 +46,7 @@ class _DebtFormScreenState extends ConsumerState<DebtFormScreen> {
   final _amountController = TextEditingController();
   final _noteController = TextEditingController();
 
-  DebtDirection _direction = DebtDirection.iOwe;
+  late DebtDirection _direction = widget.initialDirection;
   String? _personId;
   Currency? _chosenCurrency;
   late LocalDate _date = _today;

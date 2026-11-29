@@ -6,6 +6,7 @@ import '../features/categories/domain/category.dart';
 import '../features/categories/presentation/categories_screen.dart';
 import '../features/categories/presentation/category_form_screen.dart';
 import '../features/dashboard/presentation/dashboard_screen.dart';
+import '../features/debts/domain/debt.dart';
 import '../features/debts/presentation/debt_form_screen.dart';
 import '../features/debts/presentation/debts_screen.dart';
 import '../features/people/presentation/people_screen.dart';
@@ -36,6 +37,11 @@ abstract final class AppRoutes {
 
   /// Nouvelle dette ou créance (D4 de la phase 2.2).
   static const newDebt = '$debts/new';
+
+  /// Nouvelle dette avec le sens [direction] préselectionné (D8 de la
+  /// phase 2.3).
+  static String newDebtWith(DebtDirection direction) =>
+      '$newDebt?direction=${direction.sqlName}';
 
   static const peopleSegment = 'people';
   static const people = '$debts/$peopleSegment';
@@ -114,7 +120,14 @@ final routerProvider = Provider<GoRouter>((ref) {
                   GoRoute(
                     path: 'new',
                     parentNavigatorKey: rootNavigatorKey,
-                    builder: (context, state) => const DebtFormScreen(),
+                    builder: (context, state) => DebtFormScreen(
+                      // Sens inconnu ou absent : « Je dois ».
+                      initialDirection:
+                          state.uri.queryParameters['direction'] ==
+                              DebtDirection.owedToMe.sqlName
+                          ? DebtDirection.owedToMe
+                          : DebtDirection.iOwe,
+                    ),
                   ),
                   GoRoute(
                     path: AppRoutes.peopleSegment,

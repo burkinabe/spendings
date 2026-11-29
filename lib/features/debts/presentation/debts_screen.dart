@@ -6,16 +6,18 @@ import '../../../app/router.dart';
 import '../../../app/theme.dart';
 import '../../../core/format/date_format.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/money/money.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../people/domain/person.dart';
 import '../../people/presentation/people_screen.dart';
 import '../../transactions/presentation/amount_format.dart';
 import '../data/debt_repository.dart';
 import '../domain/debt.dart';
+import '../domain/debt_totals.dart';
 import 'debt_form_screen.dart';
 
-/// Onglet Dettes : toutes les dettes et créances, la plus récente d'abord
-/// (D2 et D3 de la phase 2.2 ; remplacé par deux listes à l'étape 2.3).
+/// Onglet Dettes : listes « Je dois » et « On me doit », chacune avec son
+/// total (D1 à D8 de la phase 2.3).
 class DebtsScreen extends ConsumerStatefulWidget {
   const DebtsScreen({super.key});
 
@@ -23,14 +25,39 @@ class DebtsScreen extends ConsumerStatefulWidget {
   ConsumerState<DebtsScreen> createState() => _DebtsScreenState();
 }
 
-class _DebtsScreenState extends ConsumerState<DebtsScreen> {
+class _DebtsScreenState extends ConsumerState<DebtsScreen>
+    with SingleTickerProviderStateMixin {
   final _messengerKey = GlobalKey<ScaffoldMessengerState>();
+
+  late final TabController _tabs = TabController(
+    length: DebtDirection.values.length,
+    // Sous-onglet gardé en mémoire (D2).
+    initialIndex: ref.read(debtTabProvider).index,
+    vsync: this,
+  )..addListener(_onTabChanged);
+
+  @override
+  void dispose() {
+    _tabs.dispose();
+    super.dispose();
+  }
+
+  void _onTabChanged() {
+    ref
+        .read(debtTabProvider.notifier)
+        .select(DebtDirection.values[_tabs.index]);
+  }
 
   void _openPeople() => context.go(AppRoutes.people);
 
-  Future<void> _add() async {
-    final result = await context.push<DebtAdded>(AppRoutes.newDebt);
+  /// Ouvre le formulaire avec le sens [direction] ; affiche ensuite la liste
+  /// du sens enregistré et le message (D8).
+  Future<void> _add(DebtDirection direction) async {
+    final result = await context.push<DebtAdded>(
+      AppRoutes.newDebtWith(direction),
+    );
     if (!mounted || result == null) return;
+    _tabs.animateTo(result.direction.index);
     final l10n = context.l10n;
     _messengerKey.currentState
       ?..hideCurrentSnackBar()
@@ -47,7 +74,6 @@ class _DebtsScreenState extends ConsumerState<DebtsScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final debts = ref.watch(debtsProvider);
     return ScaffoldMessenger(
       key: _messengerKey,
       child: Scaffold(
@@ -61,47 +87,136 @@ class _DebtsScreenState extends ConsumerState<DebtsScreen> {
               icon: const Icon(Icons.people_outline),
             ),
           ],
+          bottom: TabBar(
+            controller: _tabs,
+            tabs: [
+              Tab(text: l10n.debtDirectionIOwe),
+              Tab(text: l10n.debtDirectionOwedToMe),
+            ],
+          ),
         ),
         floatingActionButton: FloatingActionButton(
           tooltip: l10n.debtsAdd,
-          onPressed: _add,
+          onPressed: () => _add(DebtDirection.values[_tabs.index]),
           child: const Icon(Icons.add),
         ),
-        body: switch (debts) {
-          AsyncData(value: []) => EmptyState(
-            icon: Icons.handshake_outlined,
-            message: l10n.debtsEmpty,
-            action: Wrap(
-              alignment: WrapAlignment.center,
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                FilledButton.icon(
-                  onPressed: _add,
-                  icon: const Icon(Icons.add),
-                  label: Text(l10n.debtsAdd),
-                ),
-                OutlinedButton.icon(
-                  onPressed: _openPeople,
-                  icon: const Icon(Icons.people_outline),
-                  label: Text(l10n.peopleTitle),
-                ),
-              ],
-            ),
-          ),
-          AsyncData(:final value) => ListView(
-            padding: const EdgeInsets.only(bottom: 88),
-            children: [for (final entry in value) DebtTile(entry)],
-          ),
-          AsyncError() => Center(child: Text(l10n.debtsLoadError)),
-          _ => const Center(child: CircularProgressIndicator()),
-        },
+        body: TabBarView(
+          controller: _tabs,
+          children: [
+            for (final direction in DebtDirection.values)
+              _DebtList(direction: direction, onAdd: () => _add(direction)),
+          ],
+        ),
       ),
     );
   }
 }
 
-/// Ligne d'une dette : personne, sens et échéance, montant signé (D2).
+/// Une liste : carte de total puis lignes, ou état vide (D4, D7).
+class _DebtList extends ConsumerWidget {
+  const _DebtList({required this.direction, required this.onAdd});
+
+  final DebtDirection direction;
+  final VoidCallback onAdd;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final iOwe = direction == DebtDirection.iOwe;
+    return switch (ref.watch(debtsByDirectionProvider(direction))) {
+      AsyncData(value: []) => EmptyState(
+        icon: iOwe ? Icons.call_made : Icons.call_received,
+        message: iOwe ? l10n.debtsEmptyIOwe : l10n.debtsEmptyOwedToMe,
+        action: FilledButton.icon(
+          onPressed: onAdd,
+          icon: const Icon(Icons.add),
+          label: Text(iOwe ? l10n.debtsAddDebt : l10n.debtsAddLoan),
+        ),
+      ),
+      AsyncData(:final value) => ListView(
+        key: PageStorageKey(direction),
+        padding: const EdgeInsets.only(bottom: 88),
+        children: [
+          DebtTotalsCard(
+            direction: direction,
+            totals: DebtTotals.of(value.map((e) => e.debt)),
+          ),
+          for (final entry in value) DebtTile(entry),
+        ],
+      ),
+      AsyncError() => Center(child: Text(l10n.debtsLoadError)),
+      _ => const Center(child: CircularProgressIndicator()),
+    };
+  }
+}
+
+/// Montant signé selon le sens : positif pour « on me doit ».
+Money _signed(DebtDirection direction, Money amount) =>
+    direction == DebtDirection.owedToMe ? amount : -amount;
+
+/// Carte de total d'une liste : reste par devise et nombre de lignes (D4).
+class DebtTotalsCard extends StatelessWidget {
+  const DebtTotalsCard({
+    required this.direction,
+    required this.totals,
+    super.key,
+  });
+
+  final DebtDirection direction;
+  final DebtTotals totals;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final iOwe = direction == DebtDirection.iOwe;
+    return Card(
+      key: Key('debtTotals:${direction.sqlName}'),
+      margin: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    iOwe ? l10n.debtsTotalToPay : l10n.debtsTotalToReceive,
+                    style: theme.textTheme.labelLarge,
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    iOwe
+                        ? l10n.debtsCountDebts(totals.count)
+                        : l10n.debtsCountLoans(totals.count),
+                    style: theme.textTheme.bodySmall,
+                  ),
+                ],
+              ),
+            ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                for (final total in totals.byCurrency)
+                  Text(
+                    formatSigned(_signed(direction, total), locale),
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      color: iOwe ? null : AppColors.of(context).income,
+                    ),
+                  ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Ligne d'une dette : personne, date et échéance, reste signé (D6).
 class DebtTile extends StatelessWidget {
   const DebtTile(this.entry, {super.key});
 
@@ -114,11 +229,8 @@ class DebtTile extends StatelessWidget {
     final locale = Localizations.localeOf(context).toLanguageTag();
     final debt = entry.debt;
     final person = entry.person;
-    final direction = switch (debt.direction) {
-      DebtDirection.iOwe => l10n.debtDirectionIOwe,
-      DebtDirection.owedToMe => l10n.debtDirectionOwedToMe,
-    };
-    final signed = debt.signedAmount;
+    final date = AppDateFormat.day(context, debt.date.toDateTime());
+    final rest = _signed(debt.direction, remaining(debt));
     return ListTile(
       leading: ExcludeSemantics(
         child: person == null
@@ -136,15 +248,15 @@ class DebtTile extends StatelessWidget {
       title: Text(person?.name ?? l10n.debtsUnknownPerson),
       subtitle: Text(switch (debt.dueDate) {
         final due? => l10n.debtsRowDue(
-          direction,
+          date,
           AppDateFormat.day(context, due.toDateTime()),
         ),
-        null => direction,
+        null => date,
       }),
       trailing: Text(
-        formatSigned(signed, locale),
+        formatSigned(rest, locale),
         style: theme.textTheme.titleMedium?.copyWith(
-          color: signed.isPositive ? AppColors.of(context).income : null,
+          color: rest.isPositive ? AppColors.of(context).income : null,
         ),
       ),
     );

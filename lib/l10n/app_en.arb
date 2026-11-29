@@ -7,7 +7,6 @@
   "navSettings": "Settings",
   "dashboardEmpty": "Your monthly summary will appear here.",
   "transactionsEmpty": "No expenses or income yet.",
-  "debtsEmpty": "What you owe and what you are owed will appear here.",
   "settingsCategories": "Categories",
   "settingsCategoriesSubtitle": "Expenses and income",
   "categoriesTitle": "Categories",
@@ -121,7 +120,7 @@
   "debtsSavedDebt": "Debt saved",
   "debtsSavedLoan": "Loan saved",
   "debtsUnknownPerson": "Unknown person",
-  "debtsRowDue": "{direction} · due {date}",
+  "debtsRowDue": "{date} · due {due}",
   "debtDirectionIOwe": "I owe",
   "debtDirectionOwedToMe": "Owed to me",
   "debtFormTitle": "New debt or loan",
@@ -134,5 +133,13 @@
   "debtFormDueBeforeDate": "The due date must be on or after the date.",
   "debtFormSaveError": "Couldn't save.",
   "personDeleteBlocked": "Can't delete: this person has debts or loans.",
-  "debtsLoadError": "Couldn't load debts."
+  "debtsLoadError": "Couldn't load debts.",
+  "debtsTotalToPay": "Left to pay",
+  "debtsTotalToReceive": "Left to receive",
+  "debtsCountDebts": "{count, plural, =1{1 debt} other{{count} debts}}",
+  "debtsCountLoans": "{count, plural, =1{1 loan} other{{count} loans}}",
+  "debtsEmptyIOwe": "You don't owe anything right now.",
+  "debtsEmptyOwedToMe": "Nobody owes you anything right now.",
+  "debtsAddDebt": "Add a debt",
+  "debtsAddLoan": "Add a loan"
 }

@@ -28,10 +28,6 @@
   "@transactionsEmpty": {
     "description": "Message affiché quand la liste des transactions est vide."
   },
-  "debtsEmpty": "Ce que vous devez et ce qu'on vous doit apparaîtra ici.",
-  "@debtsEmpty": {
-    "description": "Message affiché quand il n'y a aucune dette ni créance."
-  },
   "settingsCategories": "Catégories",
   "@settingsCategories": {
     "description": "Entrée des réglages qui ouvre la liste des catégories."
@@ -527,14 +523,14 @@
   "@debtsUnknownPerson": {
     "description": "Personne d'une dette introuvable ou supprimée."
   },
-  "debtsRowDue": "{direction} · échéance {date}",
+  "debtsRowDue": "{date} · échéance {due}",
   "@debtsRowDue": {
-    "description": "Sous-titre d'une ligne de dette avec échéance.",
+    "description": "Sous-titre d'une ligne de dette avec échéance : date de la dette puis échéance.",
     "placeholders": {
-      "direction": {
+      "date": {
         "type": "String"
       },
-      "date": {
+      "due": {
         "type": "String"
       }
     }
@@ -590,5 +586,47 @@
   "debtsLoadError": "Impossible de charger les dettes.",
   "@debtsLoadError": {
     "description": "Erreur de chargement de la liste des dettes."
+  },
+  "debtsTotalToPay": "Reste à payer",
+  "@debtsTotalToPay": {
+    "description": "Titre de la carte de total de la liste Je dois."
+  },
+  "debtsTotalToReceive": "Reste à recevoir",
+  "@debtsTotalToReceive": {
+    "description": "Titre de la carte de total de la liste On me doit."
+  },
+  "debtsCountDebts": "{count, plural, =1{1 dette} other{{count} dettes}}",
+  "@debtsCountDebts": {
+    "description": "Nombre de dettes de la liste Je dois.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "debtsCountLoans": "{count, plural, =1{1 créance} other{{count} créances}}",
+  "@debtsCountLoans": {
+    "description": "Nombre de créances de la liste On me doit.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "debtsEmptyIOwe": "Vous ne devez rien pour le moment.",
+  "@debtsEmptyIOwe": {
+    "description": "Liste Je dois vide."
+  },
+  "debtsEmptyOwedToMe": "Personne ne vous doit rien pour le moment.",
+  "@debtsEmptyOwedToMe": {
+    "description": "Liste On me doit vide."
+  },
+  "debtsAddDebt": "Ajouter une dette",
+  "@debtsAddDebt": {
+    "description": "Bouton de la liste Je dois vide."
+  },
+  "debtsAddLoan": "Ajouter une créance",
+  "@debtsAddLoan": {
+    "description": "Bouton de la liste On me doit vide."
   }
 }
