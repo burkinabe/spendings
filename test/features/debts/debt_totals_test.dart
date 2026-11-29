@@ -43,9 +43,9 @@ void main() {
   group('totaux', () {
     test('par devise, jamais additionnées, dans l\'ordre d\'apparition', () {
       final totals = DebtTotals.of([
-        remaining(debt(1000)),
-        remaining(debt(2050, Currency.eur)),
-        remaining(debt(3000)),
+        (rest: remaining(debt(1000)), overdue: false),
+        (rest: remaining(debt(2050, Currency.eur)), overdue: true),
+        (rest: remaining(debt(3000)), overdue: true),
       ]);
 
       expect(totals.byCurrency, [
@@ -53,12 +53,14 @@ void main() {
         Money(2050, Currency.eur),
       ]);
       expect(totals.count, 3);
+      expect(totals.overdue, 2);
       expect(totals.isEmpty, isFalse);
     });
 
     test('liste vide', () {
       final totals = DebtTotals.of(const []);
       expect(totals.byCurrency, isEmpty);
+      expect(totals.overdue, 0);
       expect(totals.isEmpty, isTrue);
     });
   });

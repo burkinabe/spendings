@@ -7,7 +7,6 @@ import 'package:spendings/data/database/app_database.dart';
 import 'package:spendings/features/debts/data/debt_repository.dart';
 import 'package:spendings/features/debts/data/repayment_repository.dart';
 import 'package:spendings/features/debts/domain/debt.dart';
-import 'package:spendings/features/debts/domain/debt_totals.dart';
 
 void main() {
   late AppDatabase db;
@@ -150,16 +149,12 @@ void main() {
     );
 
     var list = await debts.watchAll().first;
-    expect(DebtTotals.of(list.map((e) => e.rest)).byCurrency, [
-      Money(12000, Currency.xof),
-    ]);
+    expect(totalsOf(list, today).byCurrency, [Money(12000, Currency.xof)]);
 
     expect(await repayments.delete(r.id), isTrue);
     expect(await repayments.delete(r.id), isFalse);
     expect(await restOf(a.id), Money(15000, Currency.xof));
     list = await debts.watchAll().first;
-    expect(DebtTotals.of(list.map((e) => e.rest)).byCurrency, [
-      Money(17000, Currency.xof),
-    ]);
+    expect(totalsOf(list, today).byCurrency, [Money(17000, Currency.xof)]);
   });
 }
