@@ -144,7 +144,8 @@ void main() {
     expect(find.byKey(const Key('settledLabel')), findsOneWidget);
     expect(find.byKey(const Key('addRepayment')), findsNothing);
     await backToList(tester);
-    expect(inTiles(fr(0, Currency.xof)), findsOneWidget);
+    // Soldée : masquée de la liste par défaut (D1 et D7 de la phase 2.8).
+    expect(find.byType(DebtTile), findsNothing);
   });
 
   testWidgets('« Annuler » supprime le remboursement', (tester) async {

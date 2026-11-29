@@ -9,8 +9,10 @@ import '../../../data/database/app_database.dart';
 import '../../../data/database/database_providers.dart';
 import '../../people/data/person_repository.dart';
 import '../../people/domain/person.dart';
+import '../../settings/data/settings_repository.dart';
 import '../../transactions/domain/transaction.dart' show normalizeNote;
 import '../domain/debt.dart';
+import '../domain/debt_arrangement.dart';
 import '../domain/debt_status.dart';
 import '../domain/debt_totals.dart';
 import '../domain/person_balance.dart';
@@ -381,8 +383,9 @@ final debtByIdProvider = StreamProvider.family<DebtWithPerson?, String>(
   (ref, id) => ref.watch(debtRepositoryProvider).watchById(id),
 );
 
-/// Dettes d'un sens, dans l'ordre de [debtsProvider] (D5 de la phase 2.3).
-final debtsByDirectionProvider =
+/// Toutes les dettes d'un sens, soldées comprises, dans l'ordre de
+/// [debtsProvider] (D5 de la phase 2.3).
+final allDebtsByDirectionProvider =
     Provider.family<AsyncValue<List<DebtWithPerson>>, DebtDirection>(
       (ref, direction) => ref
           .watch(debtsProvider)
@@ -393,6 +396,39 @@ final debtsByDirectionProvider =
             ],
           ),
     );
+
+/// Dettes d'un sens à afficher : soldées masquées ou non, triées selon le
+/// réglage (D1, D3 à D5 de la phase 2.8). En chargement tant que les
+/// réglages ne sont pas lus, pour ne pas afficher un instant le mauvais
+/// ordre.
+final debtsByDirectionProvider =
+    Provider.family<AsyncValue<List<DebtWithPerson>>, DebtDirection>((
+      ref,
+      direction,
+    ) {
+      final debts = ref.watch(allDebtsByDirectionProvider(direction));
+      final showSettled = ref.watch(debtsShowSettledProvider);
+      final sort = ref.watch(debtsSortProvider);
+      final today = LocalDate.fromDateTime(ref.watch(clockProvider)());
+      for (final setting in [showSettled, sort]) {
+        if (setting case AsyncError(:final error, :final stackTrace)) {
+          return AsyncError(error, stackTrace);
+        }
+      }
+      if ((showSettled.value, sort.value) case (final show?, final order?)) {
+        return debts.whenData(
+          (entries) => arrangeDebts(
+            entries,
+            debtOf: (e) => e.debt,
+            repaidOf: (e) => e.repaid,
+            sort: order,
+            showSettled: show,
+            today: today,
+          ),
+        );
+      }
+      return const AsyncLoading();
+    });
 
 /// Soldes nets de toutes les personnes par `personId`, en direct (D5 et D8
 /// de la phase 2.7). Une personne absente de la table est quitte.
