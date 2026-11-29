@@ -6,6 +6,7 @@ import '../features/categories/domain/category.dart';
 import '../features/categories/presentation/categories_screen.dart';
 import '../features/categories/presentation/category_form_screen.dart';
 import '../features/dashboard/presentation/dashboard_screen.dart';
+import '../features/debts/presentation/debt_form_screen.dart';
 import '../features/debts/presentation/debts_screen.dart';
 import '../features/people/presentation/people_screen.dart';
 import '../features/people/presentation/person_form_screen.dart';
@@ -32,6 +33,9 @@ abstract final class AppRoutes {
 
   /// Modification de la transaction [id] (D1 de la phase 1.5).
   static String editTransaction(String id) => '$transactions/$id/edit';
+
+  /// Nouvelle dette ou créance (D4 de la phase 2.2).
+  static const newDebt = '$debts/new';
 
   static const peopleSegment = 'people';
   static const people = '$debts/$peopleSegment';
@@ -107,6 +111,11 @@ final routerProvider = Provider<GoRouter>((ref) {
                 path: AppRoutes.debts,
                 builder: (context, state) => const DebtsScreen(),
                 routes: [
+                  GoRoute(
+                    path: 'new',
+                    parentNavigatorKey: rootNavigatorKey,
+                    builder: (context, state) => const DebtFormScreen(),
+                  ),
                   GoRoute(
                     path: AppRoutes.peopleSegment,
                     builder: (context, state) => const PeopleScreen(),

@@ -13,6 +13,7 @@ import 'generated/schema_v2.dart' as v2;
 import 'generated/schema_v3.dart' as v3;
 import 'generated/schema_v4.dart' as v4;
 import 'generated/schema_v5.dart' as v5;
+import 'generated/schema_v6.dart' as v6;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -232,6 +233,55 @@ void main() {
         expect(transactions.single.amountMinor, 1250);
         expect(transactions.single.currency, 'EUR');
         expect(await newDb.select(newDb.people).get(), isEmpty);
+      },
+    );
+  });
+
+  test('v5 → v6 conserve transactions et personnes, crée debts', () async {
+    const deviceId = '0b1c2d3e-4f50-4a6b-8c7d-9e0f1a2b3c4d';
+    const transactionId = '1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d';
+    const personId = '2b3c4d5e-6f70-4a8b-9c0d-1e2f3a4b5c6d';
+    final food = defaultCategories.first;
+    final at = DateTime.utc(2026, 11, 20);
+
+    await verifier.testWithDataIntegrity(
+      oldVersion: 5,
+      newVersion: 6,
+      createOld: v5.DatabaseAtV5.new,
+      createNew: v6.DatabaseAtV6.new,
+      openTestedDatabase: AppDatabase.new,
+      createItems: (batch, oldDb) {
+        batch.insert(
+          oldDb.transactions,
+          v5.TransactionsCompanion.insert(
+            id: transactionId,
+            updatedAt: at,
+            deviceId: deviceId,
+            type: 'expense',
+            amountMinor: 1500,
+            currency: 'XOF',
+            date: '2026-11-20',
+            categoryId: food.id,
+          ),
+        );
+        batch.insert(
+          oldDb.people,
+          v5.PeopleCompanion.insert(
+            id: personId,
+            updatedAt: at,
+            deviceId: deviceId,
+            name: 'Ali',
+            phone: const Value('70 12 34 56'),
+          ),
+        );
+      },
+      validateItems: (newDb) async {
+        final transactions = await newDb.select(newDb.transactions).get();
+        expect(transactions.single.amountMinor, 1500);
+        final people = await newDb.select(newDb.people).get();
+        expect(people.single.name, 'Ali');
+        expect(people.single.phone, '70 12 34 56');
+        expect(await newDb.select(newDb.debts).get(), isEmpty);
       },
     );
   });

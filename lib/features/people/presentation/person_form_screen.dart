@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/widgets/empty_state.dart';
+import '../../debts/data/debt_repository.dart';
 import '../data/person_repository.dart';
 import '../domain/person.dart';
 
@@ -14,8 +15,12 @@ sealed class PersonFormResult {
   const PersonFormResult();
 }
 
+/// La personne [id] a été ajoutée (choisie au retour dans le formulaire
+/// de dette, D11 de la phase 2.2).
 final class PersonAdded extends PersonFormResult {
-  const PersonAdded();
+  const PersonAdded(this.id);
+
+  final String id;
 }
 
 final class PersonUpdated extends PersonFormResult {
@@ -118,8 +123,8 @@ class _PersonFormScreenState extends ConsumerState<PersonFormScreen> {
     final PersonFormResult result;
     try {
       if (original == null) {
-        await repository.add(name: name, phone: phone.phone);
-        result = const PersonAdded();
+        final added = await repository.add(name: name, phone: phone.phone);
+        result = PersonAdded(added.id);
       } else {
         final updated = await repository.update(
           id: original.id,
@@ -139,11 +144,19 @@ class _PersonFormScreenState extends ConsumerState<PersonFormScreen> {
   }
 
   /// Supprime la personne, sans confirmation : l'écran Personnes propose
-  /// « Annuler » (D8).
+  /// « Annuler » (D8). Refusé si elle a des dettes (D9 de la phase 2.2).
   Future<void> _delete() async {
     final original = _original;
     if (_saving || original == null) return;
     setState(() => _saving = true);
+    final blockedText = context.l10n.personDeleteBlocked;
+    final messenger = ScaffoldMessenger.of(context);
+    if (await ref.read(debtRepositoryProvider).hasDebts(original.id)) {
+      if (!mounted) return;
+      setState(() => _saving = false);
+      messenger.showSnackBar(SnackBar(content: Text(blockedText)));
+      return;
+    }
     final deleted = await ref
         .read(personRepositoryProvider)
         .delete(original.id);
