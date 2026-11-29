@@ -121,3 +121,29 @@ final debtRepositoryProvider = Provider<DebtRepository>(
 final debtsProvider = StreamProvider<List<DebtWithPerson>>(
   (ref) => ref.watch(debtRepositoryProvider).watchAll(),
 );
+
+/// Dettes d'un sens, dans l'ordre de [debtsProvider] (D5 de la phase 2.3).
+final debtsByDirectionProvider =
+    Provider.family<AsyncValue<List<DebtWithPerson>>, DebtDirection>(
+      (ref, direction) => ref
+          .watch(debtsProvider)
+          .whenData(
+            (debts) => [
+              for (final entry in debts)
+                if (entry.debt.direction == direction) entry,
+            ],
+          ),
+    );
+
+/// Sous-onglet choisi dans l'onglet Dettes, en mémoire (D2 de la phase
+/// 2.3) : « Je dois » au démarrage.
+class DebtTabNotifier extends Notifier<DebtDirection> {
+  @override
+  DebtDirection build() => DebtDirection.iOwe;
+
+  void select(DebtDirection direction) => state = direction;
+}
+
+final debtTabProvider = NotifierProvider<DebtTabNotifier, DebtDirection>(
+  DebtTabNotifier.new,
+);

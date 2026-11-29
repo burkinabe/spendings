@@ -63,12 +63,13 @@ List<String> listedNames(WidgetTester tester) => tester
     .toList();
 
 void main() {
-  testWidgets('onglet Dettes : icône et bouton « Personnes »', (tester) async {
+  testWidgets("onglet Dettes : l'icône « Personnes » ouvre la liste", (
+    tester,
+  ) async {
     await pumpApp(tester);
     await tapTab(tester, Icons.handshake_outlined);
 
-    expect(find.byTooltip('Personnes'), findsOneWidget);
-    await tap(tester, find.widgetWithText(OutlinedButton, 'Personnes'));
+    await tap(tester, find.byTooltip('Personnes'));
 
     expect(appBarTitle('Personnes'), findsOneWidget);
     expect(find.text('Aucune personne pour le moment.'), findsOneWidget);
