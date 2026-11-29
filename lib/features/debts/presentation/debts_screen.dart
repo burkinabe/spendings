@@ -12,9 +12,11 @@ import '../../people/domain/person.dart';
 import '../../people/presentation/people_screen.dart';
 import '../../transactions/presentation/amount_format.dart';
 import '../data/debt_repository.dart';
+import '../data/repayment_repository.dart';
 import '../domain/debt.dart';
 import '../domain/debt_totals.dart';
 import 'debt_form_screen.dart';
+import 'repayment_form_screen.dart';
 
 /// Onglet Dettes : listes « Je dois » et « On me doit », chacune avec son
 /// total (D1 à D8 de la phase 2.3).
@@ -71,6 +73,45 @@ class _DebtsScreenState extends ConsumerState<DebtsScreen>
       );
   }
 
+  void _show(SnackBar snackBar) {
+    _messengerKey.currentState
+      ?..hideCurrentSnackBar()
+      ..showSnackBar(snackBar);
+  }
+
+  /// Toucher une dette : formulaire de remboursement, ou message si elle est
+  /// déjà soldée (D3 et D7 de la phase 2.4).
+  Future<void> _repay(DebtWithPerson entry) async {
+    final l10n = context.l10n;
+    if (!entry.rest.isPositive) {
+      _show(SnackBar(content: Text(l10n.repaymentSettled)));
+      return;
+    }
+    final result = await context.push<RepaymentFormResult>(
+      AppRoutes.repayDebt(entry.debt.id),
+    );
+    if (!mounted) return;
+    switch (result) {
+      case RepaymentAdded(:final id):
+        // « Annuler » pendant 5 s (D8).
+        _show(
+          SnackBar(
+            content: Text(l10n.repaymentSaved),
+            duration: const Duration(seconds: 5),
+            persist: false,
+            action: SnackBarAction(
+              label: l10n.repaymentUndo,
+              onPressed: () => ref.read(repaymentRepositoryProvider).delete(id),
+            ),
+          ),
+        );
+      case RepaymentDebtGone():
+        _show(SnackBar(content: Text(l10n.repaymentDebtGone)));
+      case null:
+        break;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -104,7 +145,11 @@ class _DebtsScreenState extends ConsumerState<DebtsScreen>
           controller: _tabs,
           children: [
             for (final direction in DebtDirection.values)
-              _DebtList(direction: direction, onAdd: () => _add(direction)),
+              _DebtList(
+                direction: direction,
+                onAdd: () => _add(direction),
+                onTap: _repay,
+              ),
           ],
         ),
       ),
@@ -114,10 +159,15 @@ class _DebtsScreenState extends ConsumerState<DebtsScreen>
 
 /// Une liste : carte de total puis lignes, ou état vide (D4, D7).
 class _DebtList extends ConsumerWidget {
-  const _DebtList({required this.direction, required this.onAdd});
+  const _DebtList({
+    required this.direction,
+    required this.onAdd,
+    required this.onTap,
+  });
 
   final DebtDirection direction;
   final VoidCallback onAdd;
+  final ValueChanged<DebtWithPerson> onTap;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -139,9 +189,9 @@ class _DebtList extends ConsumerWidget {
         children: [
           DebtTotalsCard(
             direction: direction,
-            totals: DebtTotals.of(value.map((e) => e.debt)),
+            totals: DebtTotals.of(value.map((e) => e.rest)),
           ),
-          for (final entry in value) DebtTile(entry),
+          for (final entry in value) DebtTile(entry, onTap: () => onTap(entry)),
         ],
       ),
       AsyncError() => Center(child: Text(l10n.debtsLoadError)),
@@ -218,9 +268,10 @@ class DebtTotalsCard extends StatelessWidget {
 
 /// Ligne d'une dette : personne, date et échéance, reste signé (D6).
 class DebtTile extends StatelessWidget {
-  const DebtTile(this.entry, {super.key});
+  const DebtTile(this.entry, {super.key, this.onTap});
 
   final DebtWithPerson entry;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -230,8 +281,9 @@ class DebtTile extends StatelessWidget {
     final debt = entry.debt;
     final person = entry.person;
     final date = AppDateFormat.day(context, debt.date.toDateTime());
-    final rest = _signed(debt.direction, remaining(debt));
+    final rest = _signed(debt.direction, entry.rest);
     return ListTile(
+      onTap: onTap,
       leading: ExcludeSemantics(
         child: person == null
             ? CircleAvatar(

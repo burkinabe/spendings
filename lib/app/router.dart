@@ -9,6 +9,7 @@ import '../features/dashboard/presentation/dashboard_screen.dart';
 import '../features/debts/domain/debt.dart';
 import '../features/debts/presentation/debt_form_screen.dart';
 import '../features/debts/presentation/debts_screen.dart';
+import '../features/debts/presentation/repayment_form_screen.dart';
 import '../features/people/presentation/people_screen.dart';
 import '../features/people/presentation/person_form_screen.dart';
 import '../features/settings/presentation/settings_screen.dart';
@@ -42,6 +43,9 @@ abstract final class AppRoutes {
   /// phase 2.3).
   static String newDebtWith(DebtDirection direction) =>
       '$newDebt?direction=${direction.sqlName}';
+
+  /// Remboursement de la dette [id] (D3 de la phase 2.4).
+  static String repayDebt(String id) => '$debts/$id/repay';
 
   static const peopleSegment = 'people';
   static const people = '$debts/$peopleSegment';
@@ -127,6 +131,13 @@ final routerProvider = Provider<GoRouter>((ref) {
                               DebtDirection.owedToMe.sqlName
                           ? DebtDirection.owedToMe
                           : DebtDirection.iOwe,
+                    ),
+                  ),
+                  GoRoute(
+                    path: ':id/repay',
+                    parentNavigatorKey: rootNavigatorKey,
+                    builder: (context, state) => RepaymentFormScreen(
+                      debtId: state.pathParameters['id']!,
                     ),
                   ),
                   GoRoute(

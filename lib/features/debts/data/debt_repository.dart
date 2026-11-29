@@ -11,9 +11,16 @@ import '../../people/data/person_repository.dart';
 import '../../people/domain/person.dart';
 import '../../transactions/domain/transaction.dart' show normalizeNote;
 import '../domain/debt.dart';
+import '../domain/debt_totals.dart';
 
-/// Une dette et sa personne (`null` si absente ou supprimée).
-typedef DebtWithPerson = ({Debt debt, Person? person});
+/// Une dette, sa personne (`null` si absente ou supprimée) et le total de
+/// ses remboursements non supprimés (D2 de la phase 2.4).
+typedef DebtWithPerson = ({Debt debt, Person? person, Money repaid});
+
+/// Reste à payer d'une dette de la liste.
+extension DebtWithPersonRemaining on DebtWithPerson {
+  Money get rest => remaining(debt, [repaid]);
+}
 
 /// Accès aux dettes et créances stockées dans la base locale.
 class DebtRepository {
@@ -62,32 +69,63 @@ class DebtRepository {
     return debt;
   }
 
-  /// Dettes non supprimées avec leur personne, la plus récente d'abord
-  /// (date, dernière modification, `id`) (D2).
-  Stream<List<DebtWithPerson>> watchAll() {
+  /// Dettes non supprimées avec leur personne et le total remboursé, la
+  /// plus récente d'abord (date, dernière modification, `id`) (D2 de la
+  /// phase 2.2, D2 de la phase 2.4).
+  Stream<List<DebtWithPerson>> watchAll() =>
+      _query().watch().map((rows) => rows.map(_read).toList());
+
+  /// La dette non supprimée [id] avec sa personne et le total remboursé,
+  /// ou `null`.
+  Future<DebtWithPerson?> findById(String id) async {
+    final row = await (_query()..where(_db.debts.id.equals(id)))
+        .getSingleOrNull();
+    return row == null ? null : _read(row);
+  }
+
+  late final _repaidSum = _db.repayments.amountMinor.sum();
+
+  /// Somme des remboursements non supprimés, par dette.
+  late final _repaid = Subquery(
+    _db.selectOnly(_db.repayments)
+      ..addColumns([_db.repayments.debtId, _repaidSum])
+      ..where(_db.repayments.deletedAt.isNull())
+      ..groupBy([_db.repayments.debtId]),
+    'repaid',
+  );
+
+  JoinedSelectStatement<HasResultSet, dynamic> _query() {
     final d = _db.debts;
     final p = _db.people;
-    final query =
-        _db.select(d).join([
-            leftOuterJoin(p, p.id.equalsExp(d.personId) & p.deletedAt.isNull()),
-          ])
-          ..where(d.deletedAt.isNull())
-          ..orderBy([
-            OrderingTerm.desc(d.date),
-            OrderingTerm.desc(d.updatedAt),
-            OrderingTerm.desc(d.id),
-          ]);
-    return query.watch().map(
-      (rows) => [
-        for (final row in rows)
-          (
-            debt: toDomain(row.readTable(d)),
-            person: switch (row.readTableOrNull(p)) {
-              final person? => PersonRepository.toDomain(person),
-              null => null,
-            },
-          ),
-      ],
+    return _db.select(d).join([
+        leftOuterJoin(p, p.id.equalsExp(d.personId) & p.deletedAt.isNull()),
+        leftOuterJoin(
+          _repaid,
+          _repaid.ref(_db.repayments.debtId).equalsExp(d.id),
+          useColumns: false,
+        ),
+      ])
+      ..addColumns([_repaid.ref(_repaidSum)])
+      ..where(d.deletedAt.isNull())
+      ..orderBy([
+        OrderingTerm.desc(d.date),
+        OrderingTerm.desc(d.updatedAt),
+        OrderingTerm.desc(d.id),
+      ]);
+  }
+
+  DebtWithPerson _read(TypedResult row) {
+    final debt = toDomain(row.readTable(_db.debts));
+    return (
+      debt: debt,
+      person: switch (row.readTableOrNull(_db.people)) {
+        final person? => PersonRepository.toDomain(person),
+        null => null,
+      },
+      repaid: Money(
+        row.read(_repaid.ref(_repaidSum)) ?? 0,
+        debt.amount.currency,
+      ),
     );
   }
 

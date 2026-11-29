@@ -31,7 +31,7 @@ L'ordre suit le choix : **dépenses/revenus d'abord** (en local), puis **dettes/
 - **2.1 Personnes** ✅ — table `people`, ajout/édition d'une personne. Spec : [2026-11-29-people](2026-11-29-people/).
 - **2.2 Enregistrer une dette ou une créance** ✅ — direction (je dois / on me doit), personne, montant, date, échéance optionnelle. Spec : [2026-11-29-record-debt](2026-11-29-record-debt/).
 - **2.3 Listes « Je dois » / « On me doit »** ✅ — deux onglets avec le reste à payer pour chacune. Spec : [2026-11-29-debt-lists](2026-11-29-debt-lists/).
-- **2.4 Ajouter un remboursement** — remboursement partiel ou total sur une dette/créance.
+- **2.4 Ajouter un remboursement** ✅ — remboursement partiel ou total sur une dette/créance. Spec : [2026-11-29-add-repayment](2026-11-29-add-repayment/).
 - **2.5 Statut calculé** — en cours / partiellement remboursé / soldé / en retard ; tests unitaires du calcul.
 - **2.6 Détail d'une dette** — historique des remboursements, reste dû, modification/suppression.
 - **2.7 Vue par personne** — solde net par personne (ce que je dois − ce qu'on me doit).

@@ -141,5 +141,15 @@
   "debtsEmptyIOwe": "You don't owe anything right now.",
   "debtsEmptyOwedToMe": "Nobody owes you anything right now.",
   "debtsAddDebt": "Add a debt",
-  "debtsAddLoan": "Add a loan"
+  "debtsAddLoan": "Add a loan",
+  "repaymentTitlePaid": "Repayment made",
+  "repaymentTitleReceived": "Repayment received",
+  "repaymentInitial": "Original amount",
+  "repaymentPayAll": "Repay in full",
+  "repaymentExceeds": "The amount left is {amount}.",
+  "repaymentDateInvalid": "The date must be between the debt's date and today.",
+  "repaymentSaved": "Repayment saved",
+  "repaymentUndo": "Undo",
+  "repaymentSettled": "This debt is already fully repaid.",
+  "repaymentDebtGone": "This debt no longer exists."
 }
