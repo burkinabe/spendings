@@ -183,5 +183,11 @@
   "personBalanceSettled": "All square",
   "personDetailTitle": "Person",
   "personDetailEdit": "Edit",
-  "personDetailNoDebts": "No debts with this person."
+  "personDetailNoDebts": "No debts with this person.",
+  "debtsShowSettled": "Show settled",
+  "debtsSort": "Sort",
+  "debtsSortRecent": "Most recent",
+  "debtsSortDueDate": "Nearest due date",
+  "debtsAllSettledIOwe": "All your debts are repaid.",
+  "debtsAllSettledOwedToMe": "All your loans are repaid."
 }

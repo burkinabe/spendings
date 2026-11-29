@@ -12,9 +12,11 @@ import '../../../core/money/money.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../people/domain/person.dart';
 import '../../people/presentation/people_screen.dart';
+import '../../settings/data/settings_repository.dart';
 import '../../transactions/presentation/amount_format.dart';
 import '../data/debt_repository.dart';
 import '../domain/debt.dart';
+import '../domain/debt_arrangement.dart';
 import '../domain/debt_status.dart';
 import '../domain/debt_totals.dart';
 import 'debt_detail_screen.dart';
@@ -115,6 +117,7 @@ class _DebtsScreenState extends ConsumerState<DebtsScreen>
         appBar: AppBar(
           title: Text(l10n.navDebts),
           actions: [
+            const _SortButton(),
             // Accès aux personnes (D2 de la phase 2.1).
             IconButton(
               tooltip: l10n.peopleTitle,
@@ -170,7 +173,22 @@ class _DebtList extends ConsumerWidget {
     // Jour civil de l'horloge : le statut « en retard » en dépend (D3 et D7
     // de la phase 2.5).
     final today = LocalDate.fromDateTime(ref.watch(clockProvider)());
+    // Le sens a des dettes, toutes soldées et masquées (D6 de la phase 2.8).
+    final allSettledHidden =
+        ref.watch(allDebtsByDirectionProvider(direction)).value?.isNotEmpty ??
+        false;
     return switch (ref.watch(debtsByDirectionProvider(direction))) {
+      AsyncData(value: []) when allSettledHidden => EmptyState(
+        key: const Key('allSettledEmpty'),
+        icon: Icons.task_alt,
+        message: iOwe ? l10n.debtsAllSettledIOwe : l10n.debtsAllSettledOwedToMe,
+        action: FilledButton.tonalIcon(
+          onPressed: () =>
+              ref.read(settingsRepositoryProvider).setDebtsShowSettled(true),
+          icon: const Icon(Icons.visibility_outlined),
+          label: Text(l10n.debtsShowSettled),
+        ),
+      ),
       AsyncData(value: []) => EmptyState(
         icon: iOwe ? Icons.call_made : Icons.call_received,
         message: iOwe ? l10n.debtsEmptyIOwe : l10n.debtsEmptyOwedToMe,
@@ -184,6 +202,9 @@ class _DebtList extends ConsumerWidget {
         key: PageStorageKey(direction),
         padding: const EdgeInsets.only(bottom: 88),
         children: [
+          const _ShowSettledChip(),
+          // Nombre des dettes affichées ; totaux inchangés (D2 de la phase
+          // 2.8 : une soldée a un reste de 0).
           DebtTotalsCard(direction: direction, totals: totalsOf(value, today)),
           for (final entry in value)
             DebtTile(
@@ -196,6 +217,60 @@ class _DebtList extends ConsumerWidget {
       AsyncError() => Center(child: Text(l10n.debtsLoadError)),
       _ => const Center(child: CircularProgressIndicator()),
     };
+  }
+}
+
+/// Puce « Afficher les soldées » en tête de liste, commune aux deux onglets
+/// et mémorisée (D1 et D5 de la phase 2.8).
+class _ShowSettledChip extends ConsumerWidget {
+  const _ShowSettledChip();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final show = ref.watch(debtsShowSettledProvider).value ?? false;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+      child: Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: FilterChip(
+          key: const Key('showSettledChip'),
+          label: Text(context.l10n.debtsShowSettled),
+          selected: show,
+          onSelected: (value) =>
+              ref.read(settingsRepositoryProvider).setDebtsShowSettled(value),
+        ),
+      ),
+    );
+  }
+}
+
+/// Bouton de tri de l'onglet Dettes : menu à deux choix, le choix actif
+/// coché ; commun aux deux onglets et mémorisé (D3 et D5 de la phase 2.8).
+class _SortButton extends ConsumerWidget {
+  const _SortButton();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final current = ref.watch(debtsSortProvider).value ?? DebtSort.recent;
+    return PopupMenuButton<DebtSort>(
+      tooltip: l10n.debtsSort,
+      icon: const Icon(Icons.sort),
+      initialValue: current,
+      onSelected: (sort) =>
+          ref.read(settingsRepositoryProvider).setDebtsSort(sort),
+      itemBuilder: (context) => [
+        for (final sort in DebtSort.values)
+          CheckedPopupMenuItem(
+            value: sort,
+            checked: sort == current,
+            child: Text(switch (sort) {
+              DebtSort.recent => l10n.debtsSortRecent,
+              DebtSort.dueDate => l10n.debtsSortDueDate,
+            }),
+          ),
+      ],
+    );
   }
 }
 

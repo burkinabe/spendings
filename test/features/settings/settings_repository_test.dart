@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:spendings/core/money/money.dart';
 import 'package:spendings/data/database/app_database.dart';
+import 'package:spendings/features/debts/domain/debt_arrangement.dart';
 import 'package:spendings/features/settings/data/settings_repository.dart';
 
 void main() {
@@ -47,5 +48,32 @@ void main() {
     await pumpEventQueue();
 
     expect(emissions, [Currency.xof, Currency.usd, Currency.xof]);
+  });
+  group('filtres des dettes (phase 2.8)', () {
+    test('sans réglage : soldées masquées, « Plus récentes »', () async {
+      expect(await repository.watchDebtsShowSettled().first, isFalse);
+      expect(await repository.watchDebtsSort().first, DebtSort.recent);
+    });
+
+    test('écrire puis relire', () async {
+      await repository.setDebtsShowSettled(true);
+      await repository.setDebtsSort(DebtSort.dueDate);
+
+      expect(await repository.watchDebtsShowSettled().first, isTrue);
+      expect(await repository.watchDebtsSort().first, DebtSort.dueDate);
+      expect(await db.readMeta('debts_show_settled'), 'true');
+      expect(await db.readMeta('debts_sort'), 'due_date');
+
+      await repository.setDebtsShowSettled(false);
+      expect(await repository.watchDebtsShowSettled().first, isFalse);
+    });
+
+    test('valeurs inconnues : défauts', () async {
+      await db.writeMeta('debts_show_settled', 'oui');
+      await db.writeMeta('debts_sort', 'amount');
+
+      expect(await repository.watchDebtsShowSettled().first, isFalse);
+      expect(await repository.watchDebtsSort().first, DebtSort.recent);
+    });
   });
 }

@@ -821,5 +821,29 @@
   "personDetailNoDebts": "Aucune dette avec cette personne.",
   "@personDetailNoDebts": {
     "description": "Détail d'une personne sans dette ni créance."
+  },
+  "debtsShowSettled": "Afficher les soldées",
+  "@debtsShowSettled": {
+    "description": "Puce des listes de dettes qui affiche les dettes entièrement remboursées."
+  },
+  "debtsSort": "Trier",
+  "@debtsSort": {
+    "description": "Bulle d'aide du bouton de tri de l'onglet Dettes."
+  },
+  "debtsSortRecent": "Plus récentes",
+  "@debtsSortRecent": {
+    "description": "Tri des dettes : la plus récente d'abord."
+  },
+  "debtsSortDueDate": "Échéance la plus proche",
+  "@debtsSortDueDate": {
+    "description": "Tri des dettes : en retard, puis échéance la plus proche, puis sans échéance."
+  },
+  "debtsAllSettledIOwe": "Toutes vos dettes sont remboursées.",
+  "@debtsAllSettledIOwe": {
+    "description": "Onglet « Je dois » vide parce que toutes les dettes soldées sont masquées."
+  },
+  "debtsAllSettledOwedToMe": "Toutes vos créances sont remboursées.",
+  "@debtsAllSettledOwedToMe": {
+    "description": "Onglet « On me doit » vide parce que toutes les créances soldées sont masquées."
   }
 }

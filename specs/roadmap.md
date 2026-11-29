@@ -35,7 +35,7 @@ L'ordre suit le choix : **dépenses/revenus d'abord** (en local), puis **dettes/
 - **2.5 Statut calculé** ✅ — en cours / partiellement remboursé / soldé / en retard ; tests unitaires du calcul. Spec : [2026-11-29-debt-status](2026-11-29-debt-status/).
 - **2.6 Détail d'une dette** ✅ — historique des remboursements, reste dû, modification/suppression. Spec : [2026-11-29-debt-detail](2026-11-29-debt-detail/).
 - **2.7 Vue par personne** ✅ — solde net par personne (ce qu'on me doit − ce que je dois). Spec : [2026-11-29-person-balance](2026-11-29-person-balance/).
-- **2.8 Filtres** — masquer les dettes soldées, trier par échéance.
+- **2.8 Filtres** ✅ — masquer les dettes soldées, trier par échéance. Spec : [2026-11-29-debt-filters](2026-11-29-debt-filters/).
 
 ## Étape 3 — Tableau de bord
 

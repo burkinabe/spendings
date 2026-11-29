@@ -12,6 +12,7 @@ import 'package:spendings/features/debts/domain/debt_status.dart';
 import 'package:spendings/features/debts/presentation/debt_status_pill.dart';
 import 'package:spendings/features/debts/presentation/debts_screen.dart';
 import 'package:spendings/features/people/data/person_repository.dart';
+import 'package:spendings/features/settings/data/settings_repository.dart';
 
 import '../../helpers.dart';
 
@@ -29,12 +30,14 @@ Future<void> tap(WidgetTester tester, Finder finder) async {
 
 final today = LocalDate(2026, 11, 28);
 
-/// Quatre créances envers Ali, une par statut, au 28 novembre 2026.
+/// Quatre créances envers Ali, une par statut, au 28 novembre 2026 ;
+/// soldées affichées (masquées par défaut depuis la phase 2.8).
 Future<AppDatabase> openWithStatuses(
   WidgetTester tester, {
   Locale locale = const Locale('fr'),
 }) async {
   final db = await pumpApp(tester, locale: locale);
+  await SettingsRepository(db).setDebtsShowSettled(true);
   final ali = await PersonRepository(db, () => testNow).add(name: 'Ali');
   final debts = DebtRepository(db, () => testNow);
   final repayments = RepaymentRepository(db, () => testNow);

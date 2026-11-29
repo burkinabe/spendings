@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/money/money.dart';
 import '../../../data/database/app_database.dart';
 import '../../../data/database/database_providers.dart';
+import '../../debts/domain/debt_arrangement.dart';
 
 /// Réglages de l'application, propres à l'appareil (table `app_meta`, D1 et
 /// D2 de la phase 1.8).
@@ -24,6 +25,27 @@ class SettingsRepository {
   Future<void> setDefaultCurrency(Currency currency) =>
       _db.writeMeta(defaultCurrencyKey, currency.code);
 
+  static const debtsShowSettledKey = 'debts_show_settled';
+  static const debtsSortKey = 'debts_sort';
+
+  /// Dettes soldées affichées dans les listes, en direct ; `false` si le
+  /// réglage est absent ou illisible (D1 et D5 de la phase 2.8).
+  Stream<bool> watchDebtsShowSettled() =>
+      _db.watchMeta(debtsShowSettledKey).map((v) => v == 'true').distinct();
+
+  Future<void> setDebtsShowSettled(bool show) =>
+      _db.writeMeta(debtsShowSettledKey, show ? 'true' : 'false');
+
+  /// Tri des listes de dettes, en direct ; « Plus récentes » si le réglage
+  /// est absent ou inconnu (D3 et D5 de la phase 2.8).
+  Stream<DebtSort> watchDebtsSort() => _db
+      .watchMeta(debtsSortKey)
+      .map((v) => DebtSort.fromStored(v) ?? DebtSort.recent)
+      .distinct();
+
+  Future<void> setDebtsSort(DebtSort sort) =>
+      _db.writeMeta(debtsSortKey, sort.storedName);
+
   /// Devise du code [code], ou [fallbackCurrency] s'il est absent ou inconnu.
   static Currency parseCurrency(String? code) {
     if (code == null) return fallbackCurrency;
@@ -42,4 +64,14 @@ final settingsRepositoryProvider = Provider<SettingsRepository>(
 /// Devise par défaut des nouvelles saisies, mise à jour en direct.
 final defaultCurrencyProvider = StreamProvider<Currency>(
   (ref) => ref.watch(settingsRepositoryProvider).watchDefaultCurrency(),
+);
+
+/// Dettes soldées affichées dans les listes (phase 2.8), en direct.
+final debtsShowSettledProvider = StreamProvider<bool>(
+  (ref) => ref.watch(settingsRepositoryProvider).watchDebtsShowSettled(),
+);
+
+/// Tri des listes de dettes (phase 2.8), en direct.
+final debtsSortProvider = StreamProvider<DebtSort>(
+  (ref) => ref.watch(settingsRepositoryProvider).watchDebtsSort(),
 );
