@@ -4,8 +4,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router.dart';
 import '../../../app/theme.dart';
+import '../../../core/clock.dart';
 import '../../../core/format/date_format.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/local_date.dart';
 import '../../../core/money/money.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../people/domain/person.dart';
@@ -14,8 +16,10 @@ import '../../transactions/presentation/amount_format.dart';
 import '../data/debt_repository.dart';
 import '../data/repayment_repository.dart';
 import '../domain/debt.dart';
+import '../domain/debt_status.dart';
 import '../domain/debt_totals.dart';
 import 'debt_form_screen.dart';
+import 'debt_status_pill.dart';
 import 'repayment_form_screen.dart';
 
 /// Onglet Dettes : listes « Je dois » et « On me doit », chacune avec son
@@ -173,6 +177,9 @@ class _DebtList extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final iOwe = direction == DebtDirection.iOwe;
+    // Jour civil de l'horloge : le statut « en retard » en dépend (D3 et D7
+    // de la phase 2.5).
+    final today = LocalDate.fromDateTime(ref.watch(clockProvider)());
     return switch (ref.watch(debtsByDirectionProvider(direction))) {
       AsyncData(value: []) => EmptyState(
         icon: iOwe ? Icons.call_made : Icons.call_received,
@@ -187,11 +194,13 @@ class _DebtList extends ConsumerWidget {
         key: PageStorageKey(direction),
         padding: const EdgeInsets.only(bottom: 88),
         children: [
-          DebtTotalsCard(
-            direction: direction,
-            totals: DebtTotals.of(value.map((e) => e.rest)),
-          ),
-          for (final entry in value) DebtTile(entry, onTap: () => onTap(entry)),
+          DebtTotalsCard(direction: direction, totals: totalsOf(value, today)),
+          for (final entry in value)
+            DebtTile(
+              entry,
+              status: entry.statusOn(today),
+              onTap: () => onTap(entry),
+            ),
         ],
       ),
       AsyncError() => Center(child: Text(l10n.debtsLoadError)),
@@ -244,6 +253,16 @@ class DebtTotalsCard extends StatelessWidget {
                         : l10n.debtsCountLoans(totals.count),
                     style: theme.textTheme.bodySmall,
                   ),
+                  // Retards de la liste, en rouge (D6 de la phase 2.5).
+                  if (totals.overdue > 0)
+                    Text(
+                      l10n.debtsOverdueCount(totals.overdue),
+                      key: const Key('overdueCount'),
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.error,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                 ],
               ),
             ),
@@ -266,11 +285,13 @@ class DebtTotalsCard extends StatelessWidget {
   }
 }
 
-/// Ligne d'une dette : personne, date et échéance, reste signé (D6).
+/// Ligne d'une dette : personne, statut, date et échéance, reste signé (D6
+/// de la phase 2.3, D4 et D5 de la phase 2.5).
 class DebtTile extends StatelessWidget {
-  const DebtTile(this.entry, {super.key, this.onTap});
+  const DebtTile(this.entry, {required this.status, super.key, this.onTap});
 
   final DebtWithPerson entry;
+  final DebtStatus status;
   final VoidCallback? onTap;
 
   @override
@@ -282,6 +303,9 @@ class DebtTile extends StatelessWidget {
     final person = entry.person;
     final date = AppDateFormat.day(context, debt.date.toDateTime());
     final rest = _signed(debt.direction, entry.rest);
+    // Dette soldée : grisée, mais toujours dans la liste (D5).
+    final settled = status == DebtStatus.settled;
+    final muted = theme.colorScheme.onSurfaceVariant;
     return ListTile(
       onTap: onTap,
       leading: ExcludeSemantics(
@@ -297,18 +321,33 @@ class DebtTile extends StatelessWidget {
                 child: Text(personInitials(person.name)),
               ),
       ),
-      title: Text(person?.name ?? l10n.debtsUnknownPerson),
-      subtitle: Text(switch (debt.dueDate) {
-        final due? => l10n.debtsRowDue(
-          date,
-          AppDateFormat.day(context, due.toDateTime()),
-        ),
-        null => date,
-      }),
+      title: Text(
+        person?.name ?? l10n.debtsUnknownPerson,
+        style: settled ? TextStyle(color: muted) : null,
+      ),
+      subtitle: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const SizedBox(height: 4),
+          DebtStatusPill(status),
+          const SizedBox(height: 2),
+          Text(switch (debt.dueDate) {
+            final due? => l10n.debtsRowDue(
+              date,
+              AppDateFormat.day(context, due.toDateTime()),
+            ),
+            null => date,
+          }),
+        ],
+      ),
       trailing: Text(
         formatSigned(rest, locale),
         style: theme.textTheme.titleMedium?.copyWith(
-          color: rest.isPositive ? AppColors.of(context).income : null,
+          color: settled
+              ? muted
+              : rest.isPositive
+              ? AppColors.of(context).income
+              : null,
         ),
       ),
     );

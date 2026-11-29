@@ -11,6 +11,7 @@ import '../../people/data/person_repository.dart';
 import '../../people/domain/person.dart';
 import '../../transactions/domain/transaction.dart' show normalizeNote;
 import '../domain/debt.dart';
+import '../domain/debt_status.dart';
 import '../domain/debt_totals.dart';
 
 /// Une dette, sa personne (`null` si absente ou supprimée) et le total de
@@ -20,7 +21,18 @@ typedef DebtWithPerson = ({Debt debt, Person? person, Money repaid});
 /// Reste à payer d'une dette de la liste.
 extension DebtWithPersonRemaining on DebtWithPerson {
   Money get rest => remaining(debt, [repaid]);
+
+  /// Statut au jour [today] (D2 de la phase 2.5).
+  DebtStatus statusOn(LocalDate today) => debtStatus(debt, repaid, today);
 }
+
+/// Totaux d'une liste de dettes au jour [today] (retards compris).
+DebtTotals totalsOf(Iterable<DebtWithPerson> entries, LocalDate today) =>
+    DebtTotals.of(
+      entries.map(
+        (e) => (rest: e.rest, overdue: e.statusOn(today) == DebtStatus.overdue),
+      ),
+    );
 
 /// Accès aux dettes et créances stockées dans la base locale.
 class DebtRepository {

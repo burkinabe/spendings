@@ -673,5 +673,30 @@
   "repaymentDebtGone": "Cette dette n'existe plus.",
   "@repaymentDebtGone": {
     "description": "Dette introuvable ou supprimée."
+  },
+  "debtStatusOngoing": "En cours",
+  "@debtStatusOngoing": {
+    "description": "Statut : dette sans remboursement, pas en retard."
+  },
+  "debtStatusPartial": "Partiel",
+  "@debtStatusPartial": {
+    "description": "Statut : dette partiellement remboursée."
+  },
+  "debtStatusSettled": "Soldée",
+  "@debtStatusSettled": {
+    "description": "Statut : dette entièrement remboursée."
+  },
+  "debtStatusOverdue": "En retard",
+  "@debtStatusOverdue": {
+    "description": "Statut : échéance passée, reste à payer."
+  },
+  "debtsOverdueCount": "{count, plural, =1{dont 1 en retard} other{dont {count} en retard}}",
+  "@debtsOverdueCount": {
+    "description": "Nombre de dettes en retard dans la carte de total.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

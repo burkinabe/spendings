@@ -151,5 +151,10 @@
   "repaymentSaved": "Repayment saved",
   "repaymentUndo": "Undo",
   "repaymentSettled": "This debt is already fully repaid.",
-  "repaymentDebtGone": "This debt no longer exists."
+  "repaymentDebtGone": "This debt no longer exists.",
+  "debtStatusOngoing": "Ongoing",
+  "debtStatusPartial": "Partial",
+  "debtStatusSettled": "Settled",
+  "debtStatusOverdue": "Overdue",
+  "debtsOverdueCount": "{count, plural, =1{1 overdue} other{{count} overdue}}"
 }
