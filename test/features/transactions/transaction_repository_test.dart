@@ -85,7 +85,7 @@ void main() {
     now = now.add(const Duration(minutes: 5));
     final later = await add(3, LocalDate(2026, 11, 28));
 
-    final recent = await repository.watchRecent().first;
+    final recent = await repository.watchPage(limit: 50).first;
     expect(recent.map((r) => r.transaction.id), [
       later.id,
       morning.id,
@@ -100,7 +100,7 @@ void main() {
     await (db.update(db.transactions)..where((t) => t.id.equals(deleted.id)))
         .write(TransactionsCompanion(deletedAt: Value(DateTime.utc(2026))));
 
-    final recent = await repository.watchRecent().first;
+    final recent = await repository.watchPage(limit: 50).first;
     expect(recent.map((r) => r.transaction.id), [kept.id]);
   });
 
@@ -110,17 +110,126 @@ void main() {
       CategoriesCompanion(deletedAt: Value(DateTime.utc(2026))),
     );
 
-    final recent = await repository.watchRecent().first;
+    final recent = await repository.watchPage(limit: 50).first;
     expect(recent.single.category?.key, 'food');
   });
 
   test('le flux réémet après un ajout', () async {
     final expectation = expectLater(
-      repository.watchRecent().map((list) => list.length),
+      repository.watchPage(limit: 50).map((list) => list.length),
       emitsInOrder([0, 1]),
     );
     await pumpEventQueue();
     await add(500, LocalDate(2026, 11, 28));
     await expectation;
+  });
+
+  /// Insère directement une ligne (revenu, devise, `updatedAt` imposés).
+  Future<void> insertRow(
+    String id,
+    LocalDate date,
+    int amount, {
+    TransactionType type = TransactionType.expense,
+    String currency = 'XOF',
+    DateTime? updatedAt,
+    DateTime? deletedAt,
+  }) => db
+      .into(db.transactions)
+      .insert(
+        TransactionsCompanion.insert(
+          id: id.padRight(36, '0'),
+          updatedAt: updatedAt ?? now,
+          deletedAt: Value(deletedAt),
+          deviceId: 'device',
+          type: type,
+          amountMinor: amount,
+          currency: currency,
+          date: date,
+          categoryId: food,
+        ),
+      );
+
+  group('pagination', () {
+    test(
+      'ordre total : même jour et même updatedAt départagés par id',
+      () async {
+        final day = LocalDate(2026, 11, 28);
+        for (final id in ['b', 'a', 'c']) {
+          await insertRow(id, day, 1);
+        }
+        final page = await repository.watchPage(limit: 10).first;
+        expect(page.map((r) => r.transaction.id[0]), ['c', 'b', 'a']);
+      },
+    );
+
+    test('pages successives sans doublon ni trou', () async {
+      for (var i = 0; i < 25; i++) {
+        await insertRow(
+          'id$i'.padLeft(4, '0'),
+          LocalDate(2026, 11, 1 + i % 5),
+          1,
+          updatedAt: now.add(Duration(minutes: i % 3)),
+        );
+      }
+      final all = await repository.watchPage(limit: 100).first;
+      final first10 = await repository.watchPage(limit: 10).first;
+      final first20 = await repository.watchPage(limit: 20).first;
+
+      expect(all, hasLength(25));
+      expect(first10, hasLength(10));
+      String ids(List<TransactionWithCategory> list) =>
+          list.map((r) => r.transaction.id).join(',');
+      expect(ids(first20).startsWith(ids(first10)), isTrue);
+      expect(ids(all).startsWith(ids(first20)), isTrue);
+    });
+  });
+
+  group('totaux du jour', () {
+    final d28 = LocalDate(2026, 11, 28);
+    final d27 = LocalDate(2026, 11, 27);
+    final d20 = LocalDate(2026, 11, 20);
+
+    test('nets, signés, par devise, à partir du jour demandé', () async {
+      await insertRow('e1', d28, 500);
+      await insertRow('e2', d28, 2000);
+      await insertRow('i1', d28, 10000, type: TransactionType.income);
+      await insertRow('eur', d28, 150, currency: 'EUR');
+      await insertRow('del', d28, 999, deletedAt: DateTime.utc(2026));
+      await insertRow('old', d27, 300);
+      await insertRow('tooOld', d20, 700);
+
+      final totals = await repository.watchDailyTotals(from: d27).first;
+      expect(totals.keys, [d28, d27]);
+      expect(totals[d28], [
+        Money(-150, Currency.eur),
+        Money(7500, Currency.xof),
+      ]);
+      expect(totals[d27], [Money(-300, Currency.xof)]);
+    });
+
+    test('exacts même quand la page coupe la journée', () async {
+      for (var i = 0; i < 5; i++) {
+        await insertRow('x$i', d28, 100);
+      }
+      final page = await repository.watchPage(limit: 2).first;
+      final totals = await repository
+          .watchDailyTotals(from: page.last.transaction.date)
+          .first;
+      expect(page, hasLength(2));
+      expect(totals[d28], [Money(-500, Currency.xof)]);
+    });
+
+    test('le flux réémet après un ajout', () async {
+      final expectation = expectLater(
+        repository.watchDailyTotals(from: d28).map((t) => t[d28]),
+        emitsInOrder([
+          null,
+          [Money(-500, Currency.xof)],
+        ]),
+      );
+      await pumpEventQueue();
+      await add(500, d28);
+      await expectation;
+    });
   });
 }

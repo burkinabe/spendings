@@ -98,10 +98,11 @@ void main() {
     expect(find.text('Dépense enregistrée'), findsOneWidget);
     expect(appBarTitle('Transactions'), findsOneWidget);
     expect(find.byType(NavigationBar), findsOneWidget);
-    expect(
-      find.text('−${Money(2500, Currency.xof).format('fr')}'),
-      findsOneWidget,
-    );
+    final amount = '−${Money(2500, Currency.xof).format('fr')}';
+    // Sous l'en-tête « Aujourd'hui », dont le total est le même montant.
+    expect(find.text("Aujourd'hui"), findsOneWidget);
+    expect(find.widgetWithText(ListTile, amount), findsOneWidget);
+    expect(find.text(amount), findsNWidgets(2));
     expect(find.widgetWithText(ListTile, 'Alimentation'), findsOneWidget);
   });
 
@@ -156,7 +157,9 @@ void main() {
   });
 
   testWidgets('la dernière dépense apparaît en tête de liste', (tester) async {
-    await pumpApp(tester);
+    // L'horloge avance entre les deux saisies, comme dans la réalité.
+    var now = testNow;
+    await pumpApp(tester, clock: () => now);
     await tapTab(tester, Icons.receipt_long_outlined);
 
     for (final (amount, category) in [('100', 'Transport'), ('200', 'Santé')]) {
@@ -165,6 +168,7 @@ void main() {
       await tester.enterText(find.byKey(_amountField), amount);
       await tapVisible(tester, find.text(category));
       await save(tester);
+      now = now.add(const Duration(minutes: 1));
     }
 
     // Le message « Dépense enregistrée » ne recouvre pas le bouton « + ».

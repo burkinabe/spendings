@@ -19,7 +19,7 @@ L'ordre suit le choix : **dépenses/revenus d'abord** (en local), puis **dettes/
 
 - **1.1 Catégories par défaut** ✅ — table `categories` pré-remplie (alimentation, transport, salaire…). Spec : [2026-11-28-default-categories](2026-11-28-default-categories/).
 - **1.2 Ajouter une dépense** ✅ — formulaire montant / date / catégorie / note, enregistrement en local. Spec : [2026-11-28-add-expense](2026-11-28-add-expense/).
-- **1.3 Liste des transactions** — liste réactive triée par date, groupée par jour.
+- **1.3 Liste des transactions** ✅ — liste réactive triée par date, groupée par jour. Spec : [2026-11-28-transaction-list](2026-11-28-transaction-list/).
 - **1.4 Ajouter un revenu** — même formulaire avec type `income`, couleurs distinctes.
 - **1.5 Modifier / supprimer** — édition, suppression logique avec « Annuler ».
 - **1.6 Filtres** — par période (mois), par type, par catégorie.
