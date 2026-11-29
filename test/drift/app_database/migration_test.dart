@@ -12,6 +12,7 @@ import 'generated/schema_v1.dart' as v1;
 import 'generated/schema_v2.dart' as v2;
 import 'generated/schema_v3.dart' as v3;
 import 'generated/schema_v4.dart' as v4;
+import 'generated/schema_v5.dart' as v5;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -179,4 +180,59 @@ void main() {
       );
     },
   );
+
+  test('v4 → v5 conserve catégories et transactions, crée people', () async {
+    const deviceId = '0b1c2d3e-4f50-4a6b-8c7d-9e0f1a2b3c4d';
+    const transactionId = '1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d';
+    final food = defaultCategories.first;
+    final at = DateTime.utc(2026, 11, 20);
+
+    await verifier.testWithDataIntegrity(
+      oldVersion: 4,
+      newVersion: 5,
+      createOld: v4.DatabaseAtV4.new,
+      createNew: v5.DatabaseAtV5.new,
+      openTestedDatabase: AppDatabase.new,
+      createItems: (batch, oldDb) {
+        batch.insert(
+          oldDb.categories,
+          v4.CategoriesCompanion.insert(
+            id: food.id,
+            updatedAt: at,
+            deviceId: deviceId,
+            key: Value(food.key),
+            name: const Value('Courses'),
+            type: food.type.name,
+            icon: food.icon,
+            color: food.color,
+            sortOrder: food.sortOrder,
+            archivedAt: Value(at),
+          ),
+        );
+        batch.insert(
+          oldDb.transactions,
+          v4.TransactionsCompanion.insert(
+            id: transactionId,
+            updatedAt: at,
+            deviceId: deviceId,
+            type: 'expense',
+            amountMinor: 1250,
+            currency: 'EUR',
+            date: '2026-11-20',
+            categoryId: food.id,
+          ),
+        );
+      },
+      validateItems: (newDb) async {
+        final categories = await newDb.select(newDb.categories).get();
+        final courses = categories.singleWhere((c) => c.id == food.id);
+        expect(courses.name, 'Courses');
+        expect(courses.archivedAt, at);
+        final transactions = await newDb.select(newDb.transactions).get();
+        expect(transactions.single.amountMinor, 1250);
+        expect(transactions.single.currency, 'EUR');
+        expect(await newDb.select(newDb.people).get(), isEmpty);
+      },
+    );
+  });
 }

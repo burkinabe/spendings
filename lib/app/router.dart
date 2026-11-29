@@ -7,6 +7,8 @@ import '../features/categories/presentation/categories_screen.dart';
 import '../features/categories/presentation/category_form_screen.dart';
 import '../features/dashboard/presentation/dashboard_screen.dart';
 import '../features/debts/presentation/debts_screen.dart';
+import '../features/people/presentation/people_screen.dart';
+import '../features/people/presentation/person_form_screen.dart';
 import '../features/settings/presentation/settings_screen.dart';
 import '../features/transactions/domain/transaction.dart';
 import '../features/transactions/presentation/transaction_form_screen.dart';
@@ -30,6 +32,15 @@ abstract final class AppRoutes {
 
   /// Modification de la transaction [id] (D1 de la phase 1.5).
   static String editTransaction(String id) => '$transactions/$id/edit';
+
+  static const peopleSegment = 'people';
+  static const people = '$debts/$peopleSegment';
+
+  /// Ajout d'une personne (D4 de la phase 2.1).
+  static const newPerson = '$people/new';
+
+  /// Modification de la personne [id].
+  static String editPerson(String id) => '$people/$id/edit';
 
   static const categoriesSegment = 'categories';
   static const categories = '$settings/$categoriesSegment';
@@ -95,6 +106,26 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: AppRoutes.debts,
                 builder: (context, state) => const DebtsScreen(),
+                routes: [
+                  GoRoute(
+                    path: AppRoutes.peopleSegment,
+                    builder: (context, state) => const PeopleScreen(),
+                    routes: [
+                      GoRoute(
+                        path: 'new',
+                        parentNavigatorKey: rootNavigatorKey,
+                        builder: (context, state) => const PersonFormScreen(),
+                      ),
+                      GoRoute(
+                        path: ':id/edit',
+                        parentNavigatorKey: rootNavigatorKey,
+                        builder: (context, state) => PersonFormScreen(
+                          personId: state.pathParameters['id'],
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ),
             ],
           ),
