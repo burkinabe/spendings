@@ -55,18 +55,18 @@ flutter test
 
 Installer avec `adb install -r` (données conservées).
 
-- [ ] Les dettes soldées n'apparaissent plus ; « Afficher les soldées »
+- [x] Les dettes soldées n'apparaissent plus ; « Afficher les soldées »
       les ramène, grisées ; le choix tient après fermeture de l'app.
-- [ ] Tri « Échéance la plus proche » : les dettes en retard en tête,
+- [x] Tri « Échéance la plus proche » : les dettes en retard en tête,
       puis les échéances à venir, puis celles sans échéance.
-- [ ] Le tri choisi s'applique aux deux onglets et tient après fermeture
+- [x] Le tri choisi s'applique aux deux onglets et tient après fermeture
       de l'app.
-- [ ] Rembourser entièrement une dette depuis son détail : elle disparaît
+- [x] Rembourser entièrement une dette depuis son détail : elle disparaît
       de la liste ; « Annuler » la ramène.
-- [ ] Un onglet où tout est remboursé affiche le message dédié et le
+- [x] Un onglet où tout est remboursé affiche le message dédié et le
       bouton « Afficher les soldées ».
-- [ ] Le détail d'une personne montre toujours toutes ses dettes.
-- [ ] Téléphone en anglais : puce, menu de tri et messages en anglais.
+- [x] Le détail d'une personne montre toujours toutes ses dettes.
+- [x] Téléphone en anglais : puce, menu de tri et messages en anglais.
 
 ## 5. Conformité aux specs
 
