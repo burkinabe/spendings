@@ -14,6 +14,7 @@ import 'generated/schema_v3.dart' as v3;
 import 'generated/schema_v4.dart' as v4;
 import 'generated/schema_v5.dart' as v5;
 import 'generated/schema_v6.dart' as v6;
+import 'generated/schema_v7.dart' as v7;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -282,6 +283,54 @@ void main() {
         expect(people.single.name, 'Ali');
         expect(people.single.phone, '70 12 34 56');
         expect(await newDb.select(newDb.debts).get(), isEmpty);
+      },
+    );
+  });
+
+  test('v6 → v7 conserve dettes et personnes, crée repayments', () async {
+    const deviceId = '0b1c2d3e-4f50-4a6b-8c7d-9e0f1a2b3c4d';
+    const personId = '2b3c4d5e-6f70-4a8b-9c0d-1e2f3a4b5c6d';
+    const debtId = '3c4d5e6f-7081-4a9b-8c1d-2e3f4a5b6c7d';
+    final at = DateTime.utc(2026, 11, 20);
+
+    await verifier.testWithDataIntegrity(
+      oldVersion: 6,
+      newVersion: 7,
+      createOld: v6.DatabaseAtV6.new,
+      createNew: v7.DatabaseAtV7.new,
+      openTestedDatabase: AppDatabase.new,
+      createItems: (batch, oldDb) {
+        batch.insert(
+          oldDb.people,
+          v6.PeopleCompanion.insert(
+            id: personId,
+            updatedAt: at,
+            deviceId: deviceId,
+            name: 'Ali',
+          ),
+        );
+        batch.insert(
+          oldDb.debts,
+          v6.DebtsCompanion.insert(
+            id: debtId,
+            updatedAt: at,
+            deviceId: deviceId,
+            direction: 'owed_to_me',
+            personId: personId,
+            amountMinor: 15000,
+            currency: 'XOF',
+            date: '2026-11-20',
+            dueDate: const Value('2026-12-20'),
+          ),
+        );
+      },
+      validateItems: (newDb) async {
+        final debts = await newDb.select(newDb.debts).get();
+        expect(debts.single.direction, 'owed_to_me');
+        expect(debts.single.amountMinor, 15000);
+        expect(debts.single.dueDate, '2026-12-20');
+        expect((await newDb.select(newDb.people).get()).single.name, 'Ali');
+        expect(await newDb.select(newDb.repayments).get(), isEmpty);
       },
     );
   });

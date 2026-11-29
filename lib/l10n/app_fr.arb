@@ -628,5 +628,50 @@
   "debtsAddLoan": "Ajouter une créance",
   "@debtsAddLoan": {
     "description": "Bouton de la liste On me doit vide."
+  },
+  "repaymentTitlePaid": "Remboursement versé",
+  "@repaymentTitlePaid": {
+    "description": "Titre du formulaire de remboursement d'une dette (je dois)."
+  },
+  "repaymentTitleReceived": "Remboursement reçu",
+  "@repaymentTitleReceived": {
+    "description": "Titre du formulaire de remboursement d'une créance (on me doit)."
+  },
+  "repaymentInitial": "Montant initial",
+  "@repaymentInitial": {
+    "description": "Montant initial de la dette, dans le rappel du formulaire."
+  },
+  "repaymentPayAll": "Tout rembourser",
+  "@repaymentPayAll": {
+    "description": "Bouton qui remplit le montant avec le reste à payer."
+  },
+  "repaymentExceeds": "Le reste à payer est de {amount}.",
+  "@repaymentExceeds": {
+    "description": "Erreur : remboursement supérieur au reste.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "repaymentDateInvalid": "La date doit être entre le jour de la dette et aujourd'hui.",
+  "@repaymentDateInvalid": {
+    "description": "Erreur : date de remboursement hors bornes."
+  },
+  "repaymentSaved": "Remboursement enregistré",
+  "@repaymentSaved": {
+    "description": "Message après un remboursement."
+  },
+  "repaymentUndo": "Annuler",
+  "@repaymentUndo": {
+    "description": "Action du message de remboursement : le supprime."
+  },
+  "repaymentSettled": "Cette dette est déjà entièrement remboursée.",
+  "@repaymentSettled": {
+    "description": "Message en touchant une dette soldée."
+  },
+  "repaymentDebtGone": "Cette dette n'existe plus.",
+  "@repaymentDebtGone": {
+    "description": "Dette introuvable ou supprimée."
   }
 }

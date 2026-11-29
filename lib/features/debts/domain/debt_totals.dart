@@ -22,12 +22,11 @@ final class DebtTotals {
 
   bool get isEmpty => count == 0;
 
-  /// Totaux des [debts], chacune comptée pour son [remaining].
-  factory DebtTotals.of(Iterable<Debt> debts) {
+  /// Totaux des restes [rests] (un par dette).
+  factory DebtTotals.of(Iterable<Money> rests) {
     final totals = <Currency, Money>{};
     var count = 0;
-    for (final debt in debts) {
-      final rest = remaining(debt);
+    for (final rest in rests) {
       totals.update(
         rest.currency,
         (total) => total + rest,

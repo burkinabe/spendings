@@ -26,6 +26,7 @@ La base SQLite locale est la source de vérité de l'interface. Code : `lib/data
 | `transactions` | v3 | oui | Dépenses et revenus : montant positif (`amount_minor > 0`, le sens vient de `type`), devise, jour, catégorie, note, `source` (`manual`/`sms`), `external_ref` |
 | `people` | v5 | oui | Personnes des dettes et créances : `name` (1 à 50), `phone` facultatif (tel que saisi) |
 | `debts` | v6 | oui | Dettes et créances : `direction` (`i_owe` / `owed_to_me`), `person_id` (sans clé étrangère), montant positif (`amount_minor > 0`) et devise, `date`, `due_date` facultative (≥ `date`, vérifiée par l'application), note ; index `(deleted_at, date)`. Statut jamais stocké |
+| `repayments` | v7 | oui | Remboursements d'une dette : `debt_id` (sans clé étrangère), montant positif dans la devise de la dette, `date`, note ; index `(debt_id, deleted_at)`. Le reste à payer d'une dette = montant − somme des remboursements non supprimés (calculé, jamais stocké) |
 
 ## Requêtes de la liste des transactions
 

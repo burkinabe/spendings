@@ -43,9 +43,9 @@ void main() {
   group('totaux', () {
     test('par devise, jamais additionnées, dans l\'ordre d\'apparition', () {
       final totals = DebtTotals.of([
-        debt(1000),
-        debt(2050, Currency.eur),
-        debt(3000),
+        remaining(debt(1000)),
+        remaining(debt(2050, Currency.eur)),
+        remaining(debt(3000)),
       ]);
 
       expect(totals.byCurrency, [

@@ -12,6 +12,7 @@ import 'tables/app_meta.dart';
 import 'tables/categories.dart';
 import 'tables/debts.dart';
 import 'tables/people.dart';
+import 'tables/repayments.dart';
 import 'tables/transactions.dart';
 
 part 'app_database.g.dart';
@@ -21,7 +22,9 @@ part 'app_database.g.dart';
 /// Pour changer le schéma : modifier les tables, incrémenter [schemaVersion],
 /// lancer `dart run drift_dev make-migrations`, puis écrire l'étape dans
 /// [migration] (voir `docs/database.md`).
-@DriftDatabase(tables: [AppMeta, Categories, Transactions, People, Debts])
+@DriftDatabase(
+  tables: [AppMeta, Categories, Transactions, People, Debts, Repayments],
+)
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
@@ -33,7 +36,7 @@ class AppDatabase extends _$AppDatabase {
   static const _deviceIdKey = 'device_id';
 
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -55,6 +58,10 @@ class AppDatabase extends _$AppDatabase {
       from5To6: (m, schema) async {
         await m.createTable(schema.debts);
         await m.createIndex(schema.debtsDeletedAtDate);
+      },
+      from6To7: (m, schema) async {
+        await m.createTable(schema.repayments);
+        await m.createIndex(schema.repaymentsDebtIdDeletedAt);
       },
     ),
     beforeOpen: (details) async {
