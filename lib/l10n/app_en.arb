@@ -93,5 +93,10 @@
   "categoryFormColor": "Color",
   "categoryFormArchive": "Archive",
   "categoryFormArchivedNotice": "This category is archived: it is no longer offered when adding a transaction.",
-  "categoryFormSaveError": "Couldn't save the category."
+  "categoryFormSaveError": "Couldn't save the category.",
+  "currencyName": "{code, select, XOF{West African CFA franc} XAF{Central African CFA franc} EUR{Euro} USD{US dollar} GBP{Pound sterling} CHF{Swiss franc} CAD{Canadian dollar} MAD{Moroccan dirham} NGN{Nigerian naira} GHS{Ghanaian cedi} GNF{Guinean franc} JPY{Japanese yen} other{{code}}}",
+  "currencyLabel": "{name} · {code}",
+  "settingsCurrency": "Default currency",
+  "currencySheetNote": "Transactions already saved keep their currency.",
+  "transactionFormCurrency": "Currency for this transaction"
 }

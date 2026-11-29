@@ -85,6 +85,12 @@ class AppDatabase extends _$AppDatabase {
     return entry?.value;
   }
 
+  /// Valeur locale [key] en direct (`null` si absente).
+  Stream<String?> watchMeta(String key) =>
+      (select(appMeta)..where((t) => t.key.equals(key)))
+          .watchSingleOrNull()
+          .map((entry) => entry?.value);
+
   Future<void> writeMeta(String key, String value) => into(appMeta)
       .insertOnConflictUpdate(AppMetaCompanion.insert(key: key, value: value));
 

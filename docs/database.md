@@ -21,7 +21,7 @@ La base SQLite locale est la source de vérité de l'interface. Code : `lib/data
 
 | Table | Version | Synchronisée | Rôle |
 |---|---|---|---|
-| `app_meta` | v1 | non | Valeurs propres à l'appareil (`device_id`…) |
+| `app_meta` | v1 | non | Valeurs propres à l'appareil : `device_id`, `default_currency` (code ISO de la devise par défaut, XOF si absent ou inconnu) |
 | `categories` | v2, `archived_at` en v4 | oui | Catégories de dépenses et de revenus ; `archived_at` non nul = archivée (plus proposée à la saisie, gardée par ses transactions) |
 | `transactions` | v3 | oui | Dépenses et revenus : montant positif (`amount_minor > 0`, le sens vient de `type`), devise, jour, catégorie, note, `source` (`manual`/`sms`), `external_ref` |
 

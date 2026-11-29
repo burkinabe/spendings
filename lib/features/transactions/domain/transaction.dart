@@ -12,7 +12,8 @@ enum TransactionType { expense, income }
 /// Stockée en texte (`manual` / `sms`) : ne pas renommer les valeurs.
 enum TransactionSource { manual, sms }
 
-/// Devise des nouvelles saisies, en attendant le réglage de l'étape 1.8.
+/// Devise des données de démo (D10 de la phase 1.8). Les saisies utilisent
+/// le réglage `defaultCurrencyProvider`.
 const defaultCurrency = Currency.xof;
 
 /// Montant maximal accepté, en unités mineures.

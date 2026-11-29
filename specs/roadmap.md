@@ -24,7 +24,7 @@ L'ordre suit le choix : **dépenses/revenus d'abord** (en local), puis **dettes/
 - **1.5 Modifier / supprimer** ✅ — édition, suppression logique avec « Annuler ». Spec : [2026-11-29-edit-transaction](2026-11-29-edit-transaction/).
 - **1.6 Filtres** ✅ — par période (mois), par type, par catégorie. Spec : [2026-11-29-transaction-filters](2026-11-29-transaction-filters/).
 - **1.7 Gérer les catégories** ✅ — créer, renommer, changer icône/couleur, archiver. Spec : [2026-11-29-manage-categories](2026-11-29-manage-categories/).
-- **1.8 Devise par défaut** — réglage de la devise, appliqué aux nouvelles saisies.
+- **1.8 Devise par défaut** ✅ — réglage de la devise, appliqué aux nouvelles saisies. Spec : [2026-11-29-default-currency](2026-11-29-default-currency/).
 
 ## Étape 2 — Dettes et créances (local)
 
