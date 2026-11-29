@@ -49,19 +49,19 @@ flutter test
 
 Installer avec `adb install -r` (données conservées).
 
-- [ ] Écran Personnes : chaque personne affiche son solde, en vert si
+- [x] Écran Personnes : chaque personne affiche son solde, en vert si
       elle me doit, en rouge si je lui dois, « Quitte » sinon.
-- [ ] Une personne avec une dette et une créance : le solde est bien la
+- [x] Une personne avec une dette et une créance : le solde est bien la
       différence des restes.
-- [ ] Ouvrir une personne : ses dettes et créances, avec reste et statut ;
+- [x] Ouvrir une personne : ses dettes et créances, avec reste et statut ;
       toucher une ligne ouvre le détail de la dette.
-- [ ] Ajouter un remboursement depuis ce détail, revenir : solde de la
+- [x] Ajouter un remboursement depuis ce détail, revenir : solde de la
       personne et de la liste à jour.
-- [ ] Rembourser entièrement la seule dette d'une personne : elle passe à
+- [x] Rembourser entièrement la seule dette d'une personne : elle passe à
       « Quitte ».
-- [ ] « Modifier » ouvre la fiche ; renommer la personne met à jour le
+- [x] « Modifier » ouvre la fiche ; renommer la personne met à jour le
       détail et la liste.
-- [ ] Téléphone en anglais : liste, détail et phrases de solde en anglais.
+- [x] Téléphone en anglais : liste, détail et phrases de solde en anglais.
 
 ## 4. Conformité aux specs
 
