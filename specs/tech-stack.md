@@ -29,7 +29,7 @@ Application **Flutter** (Android + iOS), **local-first** : une base SQLite sur l
 | i18n | **flutter_localizations** + **intl** (fichiers ARB) | Français d'abord, formats de dates et montants localisés |
 | Formats monétaires | **intl** `NumberFormat.currency` | Affichage par devise et par locale |
 | Identifiants | **uuid** (v4) | IDs générés hors-ligne, sans collision entre appareils |
-| Préférences | **shared_preferences** | Devise par défaut, thème, date de dernière synchro |
+| Préférences | Table locale **`app_meta`** (Drift) | Devise par défaut (étape 1.8), thème, date de dernière synchro ; propres à l'appareil, lues en direct |
 | Connectivité | **connectivity_plus** | Déclencher la synchro au retour du réseau |
 | Graphiques | **fl_chart** | Répartition des dépenses, évolution mensuelle |
 | Lecture des SMS (Android) | **Plugin natif interne** (Kotlin, `MethodChannel` + `EventChannel`) dans `android/` | Les paquets SMS existants sont peu maintenus ; le besoin est petit (réception + lecture de la boîte) et doit rester sous contrôle pour la confidentialité |

@@ -5,6 +5,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/router.dart';
 import '../../../core/l10n/l10n.dart';
 import '../data/demo_data.dart';
+import '../data/settings_repository.dart';
+import 'currency_sheet.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -23,9 +25,41 @@ class SettingsScreen extends ConsumerWidget {
             trailing: const Icon(Icons.chevron_right),
             onTap: () => context.go(AppRoutes.categories),
           ),
+          const _CurrencyTile(),
           if (ref.watch(isDebugBuildProvider)) const _DeveloperSection(),
         ],
       ),
+    );
+  }
+}
+
+/// Devise par défaut des nouvelles saisies (D5 de la phase 1.8).
+class _CurrencyTile extends ConsumerWidget {
+  const _CurrencyTile();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final currency =
+        ref.watch(defaultCurrencyProvider).value ??
+        SettingsRepository.fallbackCurrency;
+    return ListTile(
+      key: const Key('defaultCurrency'),
+      leading: const Icon(Icons.payments_outlined),
+      title: Text(l10n.settingsCurrency),
+      subtitle: Text(currencyLabel(context, currency)),
+      trailing: const Icon(Icons.chevron_right),
+      onTap: () async {
+        final chosen = await showCurrencySheet(
+          context,
+          title: l10n.settingsCurrency,
+          selected: currency,
+          note: l10n.currencySheetNote,
+        );
+        if (chosen != null && chosen != currency) {
+          await ref.read(settingsRepositoryProvider).setDefaultCurrency(chosen);
+        }
+      },
     );
   }
 }

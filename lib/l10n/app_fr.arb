@@ -405,5 +405,38 @@
   "categoryFormSaveError": "Impossible d'enregistrer la catégorie.",
   "@categoryFormSaveError": {
     "description": "Erreur à l'enregistrement d'une catégorie."
+  },
+  "currencyName": "{code, select, XOF{Franc CFA (BCEAO)} XAF{Franc CFA (BEAC)} EUR{Euro} USD{Dollar américain} GBP{Livre sterling} CHF{Franc suisse} CAD{Dollar canadien} MAD{Dirham marocain} NGN{Naira nigérian} GHS{Cédi ghanéen} GNF{Franc guinéen} JPY{Yen japonais} other{{code}}}",
+  "@currencyName": {
+    "description": "Nom d'une devise à partir de son code ISO 4217.",
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "currencyLabel": "{name} · {code}",
+  "@currencyLabel": {
+    "description": "Devise affichée avec son nom et son code, ex. « Euro · EUR ».",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsCurrency": "Devise par défaut",
+  "@settingsCurrency": {
+    "description": "Ligne des réglages et titre de la feuille de choix de la devise par défaut."
+  },
+  "currencySheetNote": "Les transactions déjà enregistrées gardent leur devise.",
+  "@currencySheetNote": {
+    "description": "Texte de la feuille de choix de la devise par défaut."
+  },
+  "transactionFormCurrency": "Devise de cette transaction",
+  "@transactionFormCurrency": {
+    "description": "Bulle d'aide du bouton devise du formulaire et titre de sa feuille."
   }
 }

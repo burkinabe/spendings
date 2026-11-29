@@ -1,6 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/theme.dart';
@@ -13,6 +12,8 @@ import '../../../core/widgets/empty_state.dart';
 import '../../categories/data/category_repository.dart';
 import '../../categories/domain/category.dart';
 import '../../categories/presentation/category_icons.dart';
+import '../../settings/data/settings_repository.dart';
+import '../../settings/presentation/currency_sheet.dart';
 import '../data/transaction_repository.dart';
 import '../domain/transaction.dart';
 
@@ -100,6 +101,10 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
   late TransactionType _type = widget.initialType;
   late LocalDate _date = _today;
   String? _categoryId;
+
+  /// Devise choisie dans le formulaire, ou celle de la transaction modifiée
+  /// (D7 de la phase 1.8) ; `null` = devise par défaut (D6).
+  Currency? _chosenCurrency;
   AmountError? _amountError;
   bool _categoryMissing = false;
   bool _saving = false;
@@ -144,6 +149,7 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
     setState(() {
       _original = transaction;
       _type = transaction.type;
+      _chosenCurrency = transaction.amount.currency;
       _date = transaction.date;
       _categoryId = transaction.categoryId;
       _amountController.text = transaction.amount.format(
@@ -167,9 +173,37 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
     if (picked != null) setState(() => _date = LocalDate.fromDateTime(picked));
   }
 
+  /// Devise de la saisie : choisie, sinon le réglage (XOF le temps de le
+  /// lire). Ne vaut que pour cette transaction.
+  Currency get _currency =>
+      _chosenCurrency ??
+      ref.read(defaultCurrencyProvider).value ??
+      SettingsRepository.fallbackCurrency;
+
+  /// Le réglage n'est pas encore lu : on n'enregistre pas dans une devise
+  /// qui ne serait pas la bonne.
+  bool get _currencyPending =>
+      _chosenCurrency == null && !ref.read(defaultCurrencyProvider).hasValue;
+
+  /// Choix ponctuel de la devise ; ne change pas le réglage (D6). Le texte
+  /// saisi est gardé et relu dans la nouvelle devise (D8).
+  Future<void> _pickCurrency() async {
+    final chosen = await showCurrencySheet(
+      context,
+      title: context.l10n.transactionFormCurrency,
+      selected: _currency,
+    );
+    if (chosen != null && mounted) {
+      setState(() {
+        _chosenCurrency = chosen;
+        _amountError = null;
+      });
+    }
+  }
+
   Future<void> _save() async {
-    if (_saving) return;
-    final parsed = parseAmount(_amountController.text, defaultCurrency);
+    if (_saving || _currencyPending) return;
+    final parsed = parseAmount(_amountController.text, _currency);
     setState(() {
       _amountError = parsed.error;
       _categoryMissing = _categoryId == null;
@@ -268,7 +302,9 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final busy = _saving || _loading || _gone;
+    // Garde le réglage lu en direct pendant la saisie.
+    ref.watch(defaultCurrencyProvider);
+    final busy = _saving || _loading || _gone || _currencyPending;
     return Scaffold(
       appBar: AppBar(
         title: Text(switch ((_editing, _type)) {
@@ -308,10 +344,7 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final locale = Localizations.localeOf(context).toLanguageTag();
-    final currencySymbol = NumberFormat.simpleCurrency(
-      locale: locale,
-      name: defaultCurrency.code,
-    ).currencySymbol;
+    final currency = _currency;
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
@@ -341,7 +374,7 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
           // Pas de clavier d'office en modification (D1 de la phase 1.5).
           autofocus: !_editing,
           keyboardType: TextInputType.numberWithOptions(
-            decimal: defaultCurrency.decimalDigits > 0,
+            decimal: currency.decimalDigits > 0,
           ),
           textInputAction: TextInputAction.done,
           style: theme.textTheme.headlineMedium?.copyWith(
@@ -351,7 +384,17 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
           ),
           decoration: InputDecoration(
             labelText: l10n.transactionFormAmount,
-            suffixText: currencySymbol,
+            suffixIcon: Padding(
+              padding: const EdgeInsetsDirectional.only(end: 4),
+              child: Tooltip(
+                message: l10n.transactionFormCurrency,
+                child: TextButton(
+                  key: const Key('currencyButton'),
+                  onPressed: _pickCurrency,
+                  child: Text(currencySymbol(currency, locale)),
+                ),
+              ),
+            ),
             errorText: _amountErrorText(l10n),
             border: const OutlineInputBorder(),
           ),
