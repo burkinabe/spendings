@@ -173,6 +173,79 @@
   "@transactionsGone": {
     "description": "Message affiché quand la transaction modifiée a été supprimée entre-temps."
   },
+  "filtersMonth": "Mois",
+  "@filtersMonth": {
+    "description": "Puce du filtre par mois."
+  },
+  "filtersType": "Type",
+  "@filtersType": {
+    "description": "Puce du filtre par type, sans choix."
+  },
+  "filtersTypeAll": "Tout",
+  "@filtersTypeAll": {
+    "description": "Choix « tous les types » du menu Type."
+  },
+  "filtersTypeExpenses": "Dépenses",
+  "@filtersTypeExpenses": {
+    "description": "Choix « dépenses » du menu Type."
+  },
+  "filtersTypeIncome": "Revenus",
+  "@filtersTypeIncome": {
+    "description": "Choix « revenus » du menu Type."
+  },
+  "filtersCategories": "Catégories",
+  "@filtersCategories": {
+    "description": "Puce du filtre par catégorie, sans choix."
+  },
+  "filtersClear": "Effacer",
+  "@filtersClear": {
+    "description": "Puce qui retire tous les filtres."
+  },
+  "filtersPreviousMonth": "Mois précédent",
+  "@filtersPreviousMonth": {
+    "description": "Bulle d'aide de la flèche ‹."
+  },
+  "filtersNextMonth": "Mois suivant",
+  "@filtersNextMonth": {
+    "description": "Bulle d'aide de la flèche ›."
+  },
+  "filtersApply": "Appliquer",
+  "@filtersApply": {
+    "description": "Bouton qui applique le choix des catégories."
+  },
+  "filtersClearAll": "Tout effacer",
+  "@filtersClearAll": {
+    "description": "Bouton qui décoche toutes les catégories."
+  },
+  "filtersEmpty": "Aucune transaction ne correspond à ces filtres.",
+  "@filtersEmpty": {
+    "description": "État vide quand des filtres sont actifs."
+  },
+  "filtersClearFilters": "Effacer les filtres",
+  "@filtersClearFilters": {
+    "description": "Bouton de l'état vide filtré."
+  },
+  "summaryIncome": "Revenus",
+  "@summaryIncome": {
+    "description": "Libellé du total des revenus de la sélection."
+  },
+  "summaryExpense": "Dépenses",
+  "@summaryExpense": {
+    "description": "Libellé du total des dépenses de la sélection."
+  },
+  "summaryBalance": "Solde",
+  "@summaryBalance": {
+    "description": "Libellé du solde de la sélection."
+  },
+  "filtersCategoriesCount": "{count, plural, =1{1 catégorie} other{{count} catégories}}",
+  "@filtersCategoriesCount": {
+    "description": "Puce du filtre par catégorie quand plusieurs sont choisies.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "transactionsToday": "Aujourd'hui",
   "@transactionsToday": {
     "description": "En-tête des transactions du jour."

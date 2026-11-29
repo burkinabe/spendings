@@ -36,6 +36,21 @@ La base SQLite locale est la source de vérité de l'interface. Code : `lib/data
   sur les jours chargés (`watchDailyTotals`), jamais à partir des seules
   lignes chargées : une page peut couper une journée.
 
+## Filtres de la liste
+
+`TransactionFilter` (mois, type, catégories) s'applique **en SQL** dans les
+trois requêtes de la liste : `watchPage`, `watchDailyTotals` et
+`watchSummary`. Conditions ajoutées à `deleted_at IS NULL` :
+
+- mois : `date BETWEEN 'AAAA-MM-01' AND 'AAAA-MM-<dernier jour>'` (l'index
+  `(deleted_at, date)` sert ici aussi) ;
+- type : `type = ?` ;
+- catégories : `category_id IN (?, …)`.
+
+`watchSummary` renvoie, pour chaque devise, la somme des revenus et celle
+des dépenses (en unités mineures entières) de **toutes** les transactions
+filtrées, pas seulement de la page chargée.
+
 ## Modifier, supprimer, restaurer
 
 `TransactionRepository` (`lib/features/transactions/data/transaction_repository.dart`) :

@@ -13,6 +13,7 @@ import 'package:spendings/features/categories/data/default_categories.dart';
 import 'package:spendings/features/transactions/data/transaction_list.dart';
 import 'package:spendings/features/transactions/data/transaction_repository.dart';
 import 'package:spendings/features/transactions/domain/transaction.dart';
+import 'package:spendings/features/transactions/domain/transaction_filter.dart';
 
 void main() {
   late AppDatabase db;
@@ -123,5 +124,76 @@ void main() {
     final updated = await waitFor((l) => count(l) == 151);
     expect(container.read(transactionListProvider.notifier).limit, 200);
     expect(updated.hasMore, isFalse);
+  });
+
+  group('filtres', () {
+    TransactionFilterNotifier filters() =>
+        container.read(transactionFilterProvider.notifier);
+
+    test('changer de filtre remet la pagination à 100', () async {
+      await seed(250);
+      await waitFor((l) => count(l) == 100);
+      container.read(transactionListProvider.notifier).loadMore();
+      await waitFor((l) => count(l) == 200);
+
+      filters().setCategories({defaultCategoryId('food')});
+
+      final filtered = await waitFor((l) => count(l) == 100);
+      expect(filtered.hasMore, isTrue);
+      expect(container.read(transactionListProvider.notifier).limit, 100);
+    });
+
+    test('la liste ne montre que ce qui passe le filtre', () async {
+      await seed(5);
+      final repository = container.read(transactionRepositoryProvider);
+      await repository.addTransaction(
+        type: TransactionType.income,
+        amount: Money(9000, Currency.xof),
+        date: LocalDate(2026, 11, 28),
+        categoryId: defaultCategoryId('salary'),
+      );
+      await waitFor((l) => count(l) == 6);
+
+      filters().setType(TransactionType.income, defaultCategories);
+      final incomes = await waitFor((l) => count(l) == 1);
+      expect(
+        incomes.groups.single.items.single.transaction.type,
+        TransactionType.income,
+      );
+      expect(incomes.groups.single.totals, [Money(9000, Currency.xof)]);
+
+      // Une dépense ajoutée hors filtre n'apparaît pas (D11).
+      await repository.addTransaction(
+        type: TransactionType.expense,
+        amount: Money(100, Currency.xof),
+        date: LocalDate(2026, 11, 28),
+        categoryId: defaultCategoryId('food'),
+      );
+      await pumpEventQueue();
+      expect(count(container.read(transactionListProvider).value!), 1);
+
+      filters().clear();
+      await waitFor((l) => count(l) == 7);
+    });
+
+    test('le filtre se conserve et le résumé le suit', () async {
+      await seed(20);
+      filters().setMonth(YearMonth(2026, 11));
+      expect(
+        container.read(transactionFilterProvider),
+        TransactionFilter(month: YearMonth(2026, 11)),
+      );
+
+      // Écouté, comme par l'écran : sans auditeur, Riverpod met le flux
+      // en pause.
+      final sub = container.listen(transactionSummaryProvider, (_, _) {});
+      addTearDown(sub.close);
+      final summary = await container.read(transactionSummaryProvider.future);
+      expect(summary.single.expense, Money(2000, Currency.xof));
+
+      filters().setMonth(YearMonth(2026, 10));
+      final october = await container.read(transactionSummaryProvider.future);
+      expect(october, isEmpty);
+    });
   });
 }
