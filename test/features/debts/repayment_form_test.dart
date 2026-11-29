@@ -56,8 +56,16 @@ Future<(AppDatabase, Debt)> openWithDebt(
   return (db, debt);
 }
 
-Future<void> openRepayment(WidgetTester tester) =>
-    tap(tester, find.byType(DebtTile));
+/// Ouvre le détail de la dette, puis son formulaire de remboursement
+/// (D1 et D3 de la phase 2.6).
+Future<void> openRepayment(WidgetTester tester) async {
+  await tap(tester, find.byType(DebtTile));
+  await tap(tester, find.byKey(const Key('addRepayment')));
+}
+
+/// Revient du détail à la liste.
+Future<void> backToList(WidgetTester tester) =>
+    tap(tester, find.byType(BackButton));
 
 Future<void> save(WidgetTester tester) => tap(tester, find.text('Enregistrer'));
 
@@ -91,6 +99,7 @@ void main() {
     await save(tester);
 
     expect(find.text('Remboursement enregistré'), findsOneWidget);
+    await backToList(tester);
     expect(inTiles(fr(10000, Currency.xof)), findsOneWidget);
     expect(
       find.descendant(
@@ -131,14 +140,11 @@ void main() {
     await save(tester);
 
     expect((await rows(db)).single.amountMinor, 15000);
+    // Dette soldée : le détail remplace le bouton (D3 de la phase 2.6).
+    expect(find.byKey(const Key('settledLabel')), findsOneWidget);
+    expect(find.byKey(const Key('addRepayment')), findsNothing);
+    await backToList(tester);
     expect(inTiles(fr(0, Currency.xof)), findsOneWidget);
-
-    await openRepayment(tester);
-    expect(
-      find.text('Cette dette est déjà entièrement remboursée.'),
-      findsOneWidget,
-    );
-    expect(find.byKey(_amountField), findsNothing);
   });
 
   testWidgets('« Annuler » supprime le remboursement', (tester) async {
@@ -146,10 +152,18 @@ void main() {
     await openRepayment(tester);
     await tester.enterText(find.byKey(_amountField), '5000');
     await save(tester);
-    expect(inTiles(fr(10000, Currency.xof)), findsOneWidget);
+    expect(
+      tester.widget<Text>(find.byKey(const Key('detailRest'))).data,
+      Money(10000, Currency.xof).format('fr'),
+    );
 
     await tap(tester, find.text('Annuler'));
 
+    expect(
+      tester.widget<Text>(find.byKey(const Key('detailRest'))).data,
+      Money(15000, Currency.xof).format('fr'),
+    );
+    await backToList(tester);
     expect(inTiles(fr(15000, Currency.xof)), findsOneWidget);
     expect((await rows(db)).single.deletedAt, isNotNull);
   });
@@ -167,6 +181,7 @@ void main() {
     await save(tester);
 
     expect((await rows(db)).single.amountMinor, 1250);
+    await backToList(tester);
     expect(inTiles(fr(-750, Currency.eur)), findsOneWidget);
   });
 

@@ -153,3 +153,15 @@ dart run drift_dev schema generate --data-classes --companions drift_schemas/app
 Les fichiers `drift_schemas/*.json` sont versionnés : ils décrivent chaque
 schéma publié et ne doivent pas être modifiés à la main une fois publiés
 (seule exception : la correction ci-dessus, avant le premier commit).
+
+## Suppression d'une dette
+
+Supprimer une dette supprime logiquement, dans une transaction, la dette
+**et ses remboursements actifs** avec le **même** `deleted_at`. Ce
+`deleted_at` est strictement plus récent que le `updated_at` de la dette et
+de **tous** ses remboursements (supprimés compris) : il ne peut donc pas se
+confondre avec celui d'un remboursement supprimé avant. « Annuler »
+restaure la dette et les remboursements de ce `deleted_at`, et eux seuls.
+
+Restaurer un remboursement seul est refusé s'il ferait dépasser le reste à
+payer (un autre remboursement a pu être saisi entre-temps).

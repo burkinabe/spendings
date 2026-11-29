@@ -666,10 +666,6 @@
   "@repaymentUndo": {
     "description": "Action du message de remboursement : le supprime."
   },
-  "repaymentSettled": "Cette dette est déjà entièrement remboursée.",
-  "@repaymentSettled": {
-    "description": "Message en touchant une dette soldée."
-  },
   "repaymentDebtGone": "Cette dette n'existe plus.",
   "@repaymentDebtGone": {
     "description": "Dette introuvable ou supprimée."
@@ -698,5 +694,98 @@
         "type": "int"
       }
     }
+  },
+  "debtDetailTitleDebt": "Dette",
+  "@debtDetailTitleDebt": {
+    "description": "Titre du détail d'une dette (je dois)."
+  },
+  "debtDetailTitleLoan": "Créance",
+  "@debtDetailTitleLoan": {
+    "description": "Titre du détail d'une créance (on me doit)."
+  },
+  "debtDetailRepaid": "Remboursé",
+  "@debtDetailRepaid": {
+    "description": "Total déjà remboursé, dans le détail."
+  },
+  "debtDetailNoDue": "Sans échéance",
+  "@debtDetailNoDue": {
+    "description": "Détail d'une dette sans échéance."
+  },
+  "debtDetailAddRepayment": "Ajouter un remboursement",
+  "@debtDetailAddRepayment": {
+    "description": "Bouton du détail qui ouvre le formulaire de remboursement."
+  },
+  "debtDetailSettled": "Entièrement remboursée",
+  "@debtDetailSettled": {
+    "description": "Détail d'une dette soldée, à la place du bouton de remboursement."
+  },
+  "debtDetailHistory": "Remboursements",
+  "@debtDetailHistory": {
+    "description": "Titre de l'historique des remboursements."
+  },
+  "debtDetailNoRepayments": "Aucun remboursement pour le moment.",
+  "@debtDetailNoRepayments": {
+    "description": "Historique vide."
+  },
+  "debtDetailDeleteRepayment": "Supprimer le remboursement",
+  "@debtDetailDeleteRepayment": {
+    "description": "Bulle d'aide du bouton qui supprime un remboursement."
+  },
+  "debtDetailEdit": "Modifier",
+  "@debtDetailEdit": {
+    "description": "Bulle d'aide du bouton qui modifie la dette."
+  },
+  "repaymentDeleted": "Remboursement supprimé",
+  "@repaymentDeleted": {
+    "description": "Message après la suppression d'un remboursement."
+  },
+  "repaymentRestoreRefused": "Impossible d'annuler : le reste ne le permet plus.",
+  "@repaymentRestoreRefused": {
+    "description": "Annulation refusée : elle dépasserait le reste."
+  },
+  "debtsDeletedDebt": "Dette supprimée",
+  "@debtsDeletedDebt": {
+    "description": "Message après la suppression d'une dette."
+  },
+  "debtsDeletedLoan": "Créance supprimée",
+  "@debtsDeletedLoan": {
+    "description": "Message après la suppression d'une créance."
+  },
+  "debtsUpdatedDebt": "Dette modifiée",
+  "@debtsUpdatedDebt": {
+    "description": "Message après la modification d'une dette."
+  },
+  "debtsUpdatedLoan": "Créance modifiée",
+  "@debtsUpdatedLoan": {
+    "description": "Message après la modification d'une créance."
+  },
+  "debtsUndo": "Annuler",
+  "@debtsUndo": {
+    "description": "Action du message de suppression d'une dette : la restaure."
+  },
+  "debtFormEditTitleDebt": "Modifier la dette",
+  "@debtFormEditTitleDebt": {
+    "description": "Titre du formulaire de modification d'une dette."
+  },
+  "debtFormEditTitleLoan": "Modifier la créance",
+  "@debtFormEditTitleLoan": {
+    "description": "Titre du formulaire de modification d'une créance."
+  },
+  "debtFormBelowRepaid": "Déjà remboursé : {amount}. Le montant ne peut pas être inférieur.",
+  "@debtFormBelowRepaid": {
+    "description": "Erreur : montant modifié inférieur au déjà remboursé.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "debtFormDateAfterRepayment": "La date doit être au plus tard le jour du premier remboursement.",
+  "@debtFormDateAfterRepayment": {
+    "description": "Erreur : date modifiée après le premier remboursement."
+  },
+  "debtFormCurrencyLocked": "Devise figée : des remboursements existent.",
+  "@debtFormCurrencyLocked": {
+    "description": "Bulle d'aide du bouton devise inactif."
   }
 }

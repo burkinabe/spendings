@@ -14,13 +14,12 @@ import '../../people/domain/person.dart';
 import '../../people/presentation/people_screen.dart';
 import '../../transactions/presentation/amount_format.dart';
 import '../data/debt_repository.dart';
-import '../data/repayment_repository.dart';
 import '../domain/debt.dart';
 import '../domain/debt_status.dart';
 import '../domain/debt_totals.dart';
+import 'debt_detail_screen.dart';
 import 'debt_form_screen.dart';
 import 'debt_status_pill.dart';
-import 'repayment_form_screen.dart';
 
 /// Onglet Dettes : listes « Je dois » et « On me doit », chacune avec son
 /// total (D1 à D8 de la phase 2.3).
@@ -83,37 +82,28 @@ class _DebtsScreenState extends ConsumerState<DebtsScreen>
       ..showSnackBar(snackBar);
   }
 
-  /// Toucher une dette : formulaire de remboursement, ou message si elle est
-  /// déjà soldée (D3 et D7 de la phase 2.4).
-  Future<void> _repay(DebtWithPerson entry) async {
-    final l10n = context.l10n;
-    if (!entry.rest.isPositive) {
-      _show(SnackBar(content: Text(l10n.repaymentSettled)));
-      return;
-    }
-    final result = await context.push<RepaymentFormResult>(
-      AppRoutes.repayDebt(entry.debt.id),
+  /// Toucher une dette ouvre son détail (D1 de la phase 2.6) ; après une
+  /// suppression, message et « Annuler » pendant 5 s (D8).
+  Future<void> _open(DebtWithPerson entry) async {
+    final result = await context.push<DebtDeleted>(
+      AppRoutes.debtDetail(entry.debt.id),
     );
-    if (!mounted) return;
-    switch (result) {
-      case RepaymentAdded(:final id):
-        // « Annuler » pendant 5 s (D8).
-        _show(
-          SnackBar(
-            content: Text(l10n.repaymentSaved),
-            duration: const Duration(seconds: 5),
-            persist: false,
-            action: SnackBarAction(
-              label: l10n.repaymentUndo,
-              onPressed: () => ref.read(repaymentRepositoryProvider).delete(id),
-            ),
-          ),
-        );
-      case RepaymentDebtGone():
-        _show(SnackBar(content: Text(l10n.repaymentDebtGone)));
-      case null:
-        break;
-    }
+    if (!mounted || result == null) return;
+    final l10n = context.l10n;
+    _show(
+      SnackBar(
+        content: Text(switch (result.direction) {
+          DebtDirection.iOwe => l10n.debtsDeletedDebt,
+          DebtDirection.owedToMe => l10n.debtsDeletedLoan,
+        }),
+        duration: const Duration(seconds: 5),
+        persist: false,
+        action: SnackBarAction(
+          label: l10n.debtsUndo,
+          onPressed: () => ref.read(debtRepositoryProvider).restore(result.id),
+        ),
+      ),
+    );
   }
 
   @override
@@ -152,7 +142,7 @@ class _DebtsScreenState extends ConsumerState<DebtsScreen>
               _DebtList(
                 direction: direction,
                 onAdd: () => _add(direction),
-                onTap: _repay,
+                onTap: _open,
               ),
           ],
         ),

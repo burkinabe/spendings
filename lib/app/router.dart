@@ -7,6 +7,7 @@ import '../features/categories/presentation/categories_screen.dart';
 import '../features/categories/presentation/category_form_screen.dart';
 import '../features/dashboard/presentation/dashboard_screen.dart';
 import '../features/debts/domain/debt.dart';
+import '../features/debts/presentation/debt_detail_screen.dart';
 import '../features/debts/presentation/debt_form_screen.dart';
 import '../features/debts/presentation/debts_screen.dart';
 import '../features/debts/presentation/repayment_form_screen.dart';
@@ -46,6 +47,12 @@ abstract final class AppRoutes {
 
   /// Remboursement de la dette [id] (D3 de la phase 2.4).
   static String repayDebt(String id) => '$debts/$id/repay';
+
+  /// Détail de la dette [id] (D1 de la phase 2.6).
+  static String debtDetail(String id) => '$debts/$id';
+
+  /// Modification de la dette [id] (D6 de la phase 2.6).
+  static String editDebt(String id) => '$debts/$id/edit';
 
   static const peopleSegment = 'people';
   static const people = '$debts/$peopleSegment';
@@ -134,13 +141,6 @@ final routerProvider = Provider<GoRouter>((ref) {
                     ),
                   ),
                   GoRoute(
-                    path: ':id/repay',
-                    parentNavigatorKey: rootNavigatorKey,
-                    builder: (context, state) => RepaymentFormScreen(
-                      debtId: state.pathParameters['id']!,
-                    ),
-                  ),
-                  GoRoute(
                     path: AppRoutes.peopleSegment,
                     builder: (context, state) => const PeopleScreen(),
                     routes: [
@@ -155,6 +155,28 @@ final routerProvider = Provider<GoRouter>((ref) {
                         builder: (context, state) => PersonFormScreen(
                           personId: state.pathParameters['id'],
                         ),
+                      ),
+                    ],
+                  ),
+                  // Après « people » : « :id » ne doit pas l'avaler.
+                  GoRoute(
+                    path: ':id',
+                    parentNavigatorKey: rootNavigatorKey,
+                    builder: (context, state) =>
+                        DebtDetailScreen(debtId: state.pathParameters['id']!),
+                    routes: [
+                      GoRoute(
+                        path: 'repay',
+                        parentNavigatorKey: rootNavigatorKey,
+                        builder: (context, state) => RepaymentFormScreen(
+                          debtId: state.pathParameters['id']!,
+                        ),
+                      ),
+                      GoRoute(
+                        path: 'edit',
+                        parentNavigatorKey: rootNavigatorKey,
+                        builder: (context, state) =>
+                            DebtFormScreen(debtId: state.pathParameters['id']),
                       ),
                     ],
                   ),
