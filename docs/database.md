@@ -22,7 +22,7 @@ La base SQLite locale est la source de vérité de l'interface. Code : `lib/data
 | Table | Version | Synchronisée | Rôle |
 |---|---|---|---|
 | `app_meta` | v1 | non | Valeurs propres à l'appareil (`device_id`…) |
-| `categories` | v2 | oui | Catégories de dépenses et de revenus |
+| `categories` | v2, `archived_at` en v4 | oui | Catégories de dépenses et de revenus ; `archived_at` non nul = archivée (plus proposée à la saisie, gardée par ses transactions) |
 | `transactions` | v3 | oui | Dépenses et revenus : montant positif (`amount_minor > 0`, le sens vient de `type`), devise, jour, catégorie, note, `source` (`manual`/`sms`), `external_ref` |
 
 ## Requêtes de la liste des transactions
@@ -86,8 +86,8 @@ sont insérées dans `beforeOpen`, à **chaque ouverture**, après les migration
 
 - `INSERT OR IGNORE` sur un id **déterministe** (UUID v5 de la clé) : idempotent,
   mêmes IDs sur tous les appareils, jamais de doublon à la synchronisation ;
-- une catégorie renommée garde son nom, une catégorie supprimée (tombstone)
-  n'est jamais recréée ;
+- une catégorie renommée garde son nom, une catégorie archivée reste
+  archivée, une catégorie supprimée (tombstone) n'est jamais recréée ;
 - `updatedAt` = 2000-01-01Z et `deviceId` = `seed` : toute vraie modification
   l'emporte au *last-writer-wins*.
 
@@ -131,5 +131,22 @@ dart run build_runner build
 
 5. Compléter les tests générés (données avant/après) et lancer `flutter test`.
 
+**Export en analyse statique.** Si `make-migrations` affiche « Dart library
+'dart:ui' is not available » (les tables importent du code qui dépend de
+Flutter), il retombe sur une analyse statique : la valeur par défaut de
+`transactions.source` est alors exportée en `Constant(TransactionSource…)`,
+que le code généré ne compile pas. Remplacer cette seule ligne
+`default_dart` par celle du schéma précédent
+(`const CustomExpression('\'manual\'')`), puis régénérer :
+
+```powershell
+dart run drift_dev schema steps drift_schemas/app_database lib/data/database/app_database.steps.dart
+```
+
+```powershell
+dart run drift_dev schema generate --data-classes --companions drift_schemas/app_database test/drift/app_database/generated/
+```
+
 Les fichiers `drift_schemas/*.json` sont versionnés : ils décrivent chaque
-schéma publié et ne doivent jamais être modifiés à la main.
+schéma publié et ne doivent pas être modifiés à la main une fois publiés
+(seule exception : la correction ci-dessus, avant le premier commit).

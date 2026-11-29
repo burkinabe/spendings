@@ -15,6 +15,7 @@ final class Category {
     required this.sortOrder,
     this.key,
     this.name,
+    this.archivedAt,
   }) : assert(key != null || name != null, 'Une catégorie doit avoir un nom');
 
   /// UUID ; déduit de [key] pour les catégories par défaut.
@@ -36,9 +37,18 @@ final class Category {
 
   final int sortOrder;
 
+  /// Date d'archivage (UTC), `null` si la catégorie est active.
+  final DateTime? archivedAt;
+
   bool get isDefault => key != null;
+
+  /// Archivée : plus proposée à la saisie, mais gardée par ses transactions.
+  bool get isArchived => archivedAt != null;
 
   /// Nom à afficher : celui de l'utilisateur, sinon la traduction de [key].
   String displayName(AppLocalizations l10n) =>
       name ?? l10n.categoryDefaultName(key!);
+
+  /// Longueur maximale d'un nom (contrainte de la colonne `name`).
+  static const maxNameLength = 50;
 }

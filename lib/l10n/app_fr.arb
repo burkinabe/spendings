@@ -307,5 +307,103 @@
         "type": "int"
       }
     }
+  },
+  "categoriesAdd": "Nouvelle catégorie",
+  "@categoriesAdd": {
+    "description": "Bulle d'aide du bouton + de l'écran des catégories."
+  },
+  "categoriesArchived": "Archivées",
+  "@categoriesArchived": {
+    "description": "Titre de la section des catégories archivées."
+  },
+  "categoriesRestore": "Restaurer",
+  "@categoriesRestore": {
+    "description": "Bouton qui désarchive une catégorie."
+  },
+  "categoriesCreated": "Catégorie créée",
+  "@categoriesCreated": {
+    "description": "Message après la création d'une catégorie."
+  },
+  "categoriesUpdated": "Catégorie modifiée",
+  "@categoriesUpdated": {
+    "description": "Message après la modification d'une catégorie."
+  },
+  "categoriesArchivedMessage": "« {name} » archivée",
+  "@categoriesArchivedMessage": {
+    "description": "Message après l'archivage d'une catégorie.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "categoriesRestoredMessage": "« {name} » restaurée",
+  "@categoriesRestoredMessage": {
+    "description": "Message après la restauration d'une catégorie.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "categoriesUndo": "Annuler",
+  "@categoriesUndo": {
+    "description": "Action du message d'archivage : restaure la catégorie."
+  },
+  "categoriesGone": "Cette catégorie n'existe plus.",
+  "@categoriesGone": {
+    "description": "Catégorie introuvable (supprimée ou lien périmé)."
+  },
+  "categoryArchivedLabel": "archivée",
+  "@categoryArchivedLabel": {
+    "description": "Mention à côté d'une catégorie archivée."
+  },
+  "categoryFormNewTitle": "Nouvelle catégorie",
+  "@categoryFormNewTitle": {
+    "description": "Titre du formulaire de création d'une catégorie."
+  },
+  "categoryFormEditTitle": "Modifier la catégorie",
+  "@categoryFormEditTitle": {
+    "description": "Titre du formulaire de modification d'une catégorie."
+  },
+  "categoryFormSave": "Enregistrer",
+  "@categoryFormSave": {
+    "description": "Bouton d'enregistrement d'une catégorie."
+  },
+  "categoryFormName": "Nom",
+  "@categoryFormName": {
+    "description": "Libellé du champ nom d'une catégorie."
+  },
+  "categoryFormNameRequired": "Saisissez un nom.",
+  "@categoryFormNameRequired": {
+    "description": "Erreur : nom de catégorie vide."
+  },
+  "categoryFormNameTaken": "Une catégorie porte déjà ce nom.",
+  "@categoryFormNameTaken": {
+    "description": "Erreur : nom déjà utilisé par une catégorie du même type."
+  },
+  "categoryFormTypeFixed": "Le type ne peut plus être changé.",
+  "@categoryFormTypeFixed": {
+    "description": "Aide sous le type, en modification."
+  },
+  "categoryFormIcon": "Icône",
+  "@categoryFormIcon": {
+    "description": "Titre de la grille d'icônes."
+  },
+  "categoryFormColor": "Couleur",
+  "@categoryFormColor": {
+    "description": "Titre de la palette de couleurs."
+  },
+  "categoryFormArchive": "Archiver",
+  "@categoryFormArchive": {
+    "description": "Bulle d'aide du bouton qui archive la catégorie."
+  },
+  "categoryFormArchivedNotice": "Cette catégorie est archivée : elle n'est plus proposée à la saisie.",
+  "@categoryFormArchivedNotice": {
+    "description": "Bandeau du formulaire d'une catégorie archivée."
+  },
+  "categoryFormSaveError": "Impossible d'enregistrer la catégorie.",
+  "@categoryFormSaveError": {
+    "description": "Erreur à l'enregistrement d'une catégorie."
   }
 }

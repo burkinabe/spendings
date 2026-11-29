@@ -12,8 +12,8 @@ void main() {
 
   tearDown(() => db.close());
 
-  test('le schéma est en version 3 et crée ses tables', () async {
-    expect(db.schemaVersion, 3);
+  test('le schéma est en version 4 et crée ses tables', () async {
+    expect(db.schemaVersion, 4);
 
     final tables = await db
         .customSelect("SELECT name FROM sqlite_master WHERE type = 'table'")

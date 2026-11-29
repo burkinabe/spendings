@@ -2,7 +2,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../features/categories/domain/category.dart';
 import '../features/categories/presentation/categories_screen.dart';
+import '../features/categories/presentation/category_form_screen.dart';
 import '../features/dashboard/presentation/dashboard_screen.dart';
 import '../features/debts/presentation/debts_screen.dart';
 import '../features/settings/presentation/settings_screen.dart';
@@ -31,6 +33,12 @@ abstract final class AppRoutes {
 
   static const categoriesSegment = 'categories';
   static const categories = '$settings/$categoriesSegment';
+
+  /// Création d'une catégorie (D6 de la phase 1.7).
+  static const newCategory = '$categories/new';
+
+  /// Modification de la catégorie [id].
+  static String editCategory(String id) => '$categories/$id/edit';
 }
 
 final routerProvider = Provider<GoRouter>((ref) {
@@ -99,6 +107,26 @@ final routerProvider = Provider<GoRouter>((ref) {
                   GoRoute(
                     path: AppRoutes.categoriesSegment,
                     builder: (context, state) => const CategoriesScreen(),
+                    routes: [
+                      GoRoute(
+                        path: 'new',
+                        parentNavigatorKey: rootNavigatorKey,
+                        builder: (context, state) => CategoryFormScreen(
+                          initialType:
+                              state.uri.queryParameters['type'] ==
+                                  CategoryType.income.name
+                              ? CategoryType.income
+                              : CategoryType.expense,
+                        ),
+                      ),
+                      GoRoute(
+                        path: ':id/edit',
+                        parentNavigatorKey: rootNavigatorKey,
+                        builder: (context, state) => CategoryFormScreen(
+                          categoryId: state.pathParameters['id'],
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),

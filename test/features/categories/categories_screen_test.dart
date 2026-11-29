@@ -15,8 +15,12 @@ Future<void> openCategories(WidgetTester tester) async {
 Future<void> expectVisible(WidgetTester tester, String text) async {
   await tester.scrollUntilVisible(
     find.text(text),
-    200,
-    scrollable: find.byType(Scrollable).last,
+    // Petit pas : un grand saut peut dépasser la ligne en bout de liste.
+    50,
+    scrollable: find.descendant(
+      of: find.byType(CategoriesScreen),
+      matching: find.byType(Scrollable),
+    ),
   );
   expect(find.text(text), findsOneWidget);
 }
