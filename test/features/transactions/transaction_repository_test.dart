@@ -26,7 +26,8 @@ void main() {
   final transport = defaultCategoryId('transport');
 
   Future<Transaction> add(int amount, LocalDate date, {String? note}) =>
-      repository.addExpense(
+      repository.addTransaction(
+        type: TransactionType.expense,
         amount: Money(amount, Currency.xof),
         date: date,
         categoryId: food,
@@ -34,7 +35,8 @@ void main() {
       );
 
   test('enregistre tous les champs d\'une dépense manuelle', () async {
-    final created = await repository.addExpense(
+    final created = await repository.addTransaction(
+      type: TransactionType.expense,
       amount: Money(2500, Currency.xof),
       date: LocalDate(2026, 11, 27),
       categoryId: transport,
@@ -60,6 +62,32 @@ void main() {
         .customSelect('SELECT date FROM transactions')
         .getSingle();
     expect(stored.read<String>('date'), '2026-11-27');
+  });
+
+  test('enregistre un revenu, positif dans la liste et le total', () async {
+    await add(1500, LocalDate(2026, 11, 28));
+    final income = await repository.addTransaction(
+      type: TransactionType.income,
+      amount: Money(250000, Currency.xof),
+      date: LocalDate(2026, 11, 28),
+      categoryId: defaultCategoryId('salary'),
+    );
+
+    final row = await (db.select(
+      db.transactions,
+    )..where((t) => t.id.equals(income.id))).getSingle();
+    expect(row.type, TransactionType.income);
+    expect(row.amountMinor, 250000);
+
+    final page = await repository.watchPage(limit: 10).first;
+    expect(
+      page.map((item) => item.transaction.type),
+      contains(TransactionType.income),
+    );
+    final totals = await repository
+        .watchDailyTotals(from: LocalDate(2026, 11, 28))
+        .first;
+    expect(totals[LocalDate(2026, 11, 28)], [Money(248500, Currency.xof)]);
   });
 
   test('une note vide est enregistrée comme absente', () async {

@@ -65,69 +65,89 @@
       }
     }
   },
-  "transactionsAddExpense": "Ajouter une dépense",
-  "@transactionsAddExpense": {
+  "transactionsAdd": "Ajouter une transaction",
+  "@transactionsAdd": {
     "description": "Bulle d'aide du bouton + de l'onglet Transactions."
   },
   "transactionsLoadError": "Impossible de charger les transactions.",
   "@transactionsLoadError": {
     "description": "Message affiché si la lecture des transactions échoue."
   },
-  "addExpenseTitle": "Nouvelle dépense",
-  "@addExpenseTitle": {
-    "description": "Titre de l'écran de saisie d'une dépense."
+  "transactionFormExpenseTitle": "Nouvelle dépense",
+  "@transactionFormExpenseTitle": {
+    "description": "Titre du formulaire en mode dépense."
   },
-  "addExpenseSave": "Enregistrer",
-  "@addExpenseSave": {
-    "description": "Bouton qui enregistre la dépense."
+  "transactionFormSave": "Enregistrer",
+  "@transactionFormSave": {
+    "description": "Bouton qui enregistre la transaction."
   },
-  "addExpenseAmount": "Montant",
-  "@addExpenseAmount": {
+  "transactionFormAmount": "Montant",
+  "@transactionFormAmount": {
     "description": "Libellé du champ montant."
   },
-  "addExpenseAmountRequired": "Saisissez un montant.",
-  "@addExpenseAmountRequired": {
+  "transactionFormAmountRequired": "Saisissez un montant.",
+  "@transactionFormAmountRequired": {
     "description": "Erreur : montant vide."
   },
-  "addExpenseAmountInvalid": "Montant invalide.",
-  "@addExpenseAmountInvalid": {
+  "transactionFormAmountInvalid": "Montant invalide.",
+  "@transactionFormAmountInvalid": {
     "description": "Erreur : montant illisible."
   },
-  "addExpenseAmountNotPositive": "Le montant doit être supérieur à zéro.",
-  "@addExpenseAmountNotPositive": {
+  "transactionFormAmountNotPositive": "Le montant doit être supérieur à zéro.",
+  "@transactionFormAmountNotPositive": {
     "description": "Erreur : montant nul ou négatif."
   },
-  "addExpenseAmountTooLarge": "Montant trop élevé.",
-  "@addExpenseAmountTooLarge": {
+  "transactionFormAmountTooLarge": "Montant trop élevé.",
+  "@transactionFormAmountTooLarge": {
     "description": "Erreur : montant au-delà du maximum accepté."
   },
-  "addExpenseCategory": "Catégorie",
-  "@addExpenseCategory": {
+  "transactionFormCategory": "Catégorie",
+  "@transactionFormCategory": {
     "description": "En-tête de la grille des catégories."
   },
-  "addExpenseCategoryRequired": "Choisissez une catégorie.",
-  "@addExpenseCategoryRequired": {
+  "transactionFormCategoryRequired": "Choisissez une catégorie.",
+  "@transactionFormCategoryRequired": {
     "description": "Erreur : aucune catégorie choisie."
   },
-  "addExpenseDate": "Date",
-  "@addExpenseDate": {
+  "transactionFormDate": "Date",
+  "@transactionFormDate": {
     "description": "Libellé du sélecteur de date."
   },
-  "addExpenseToday": "Aujourd'hui",
-  "@addExpenseToday": {
-    "description": "Date affichée quand la dépense est datée du jour."
+  "transactionFormToday": "Aujourd'hui",
+  "@transactionFormToday": {
+    "description": "Date affichée quand la transaction est datée du jour."
   },
-  "addExpenseNote": "Note (facultatif)",
-  "@addExpenseNote": {
+  "transactionFormNote": "Note (facultatif)",
+  "@transactionFormNote": {
     "description": "Libellé du champ note."
   },
-  "addExpenseSaved": "Dépense enregistrée",
-  "@addExpenseSaved": {
-    "description": "Message affiché après l'enregistrement."
+  "transactionFormExpenseSaved": "Dépense enregistrée",
+  "@transactionFormExpenseSaved": {
+    "description": "Message affiché après l'enregistrement d'une dépense."
   },
-  "addExpenseSaveError": "Impossible d'enregistrer la dépense.",
-  "@addExpenseSaveError": {
-    "description": "Message affiché si l'enregistrement échoue."
+  "transactionFormExpenseSaveError": "Impossible d'enregistrer la dépense.",
+  "@transactionFormExpenseSaveError": {
+    "description": "Message affiché si l'enregistrement d'une dépense échoue."
+  },
+  "transactionFormIncomeTitle": "Nouveau revenu",
+  "@transactionFormIncomeTitle": {
+    "description": "Titre du formulaire en mode revenu."
+  },
+  "transactionFormIncomeSaved": "Revenu enregistré",
+  "@transactionFormIncomeSaved": {
+    "description": "Message affiché après l'enregistrement d'un revenu."
+  },
+  "transactionFormIncomeSaveError": "Impossible d'enregistrer le revenu.",
+  "@transactionFormIncomeSaveError": {
+    "description": "Message affiché si l'enregistrement d'un revenu échoue."
+  },
+  "transactionFormTypeExpense": "Dépense",
+  "@transactionFormTypeExpense": {
+    "description": "Choix « dépense » du sélecteur de type."
+  },
+  "transactionFormTypeIncome": "Revenu",
+  "@transactionFormTypeIncome": {
+    "description": "Choix « revenu » du sélecteur de type."
   },
   "transactionsToday": "Aujourd'hui",
   "@transactionsToday": {
@@ -149,7 +169,7 @@
   "@settingsDemoGenerate": {
     "description": "Crée des dépenses fictives sur 6 mois (débogage)."
   },
-  "settingsDemoGenerateSubtitle": "Environ 300 dépenses sur 6 mois",
+  "settingsDemoGenerateSubtitle": "Environ 300 dépenses et des revenus sur 6 mois",
   "@settingsDemoGenerateSubtitle": {
     "description": "Sous-titre de l'entrée de génération des données de démo."
   },
@@ -161,7 +181,7 @@
   "@settingsDemoDeleteConfirmTitle": {
     "description": "Titre de la confirmation de suppression des données de démo."
   },
-  "settingsDemoDeleteConfirmBody": "Les dépenses fictives seront supprimées. Les dépenses saisies à la main sont conservées.",
+  "settingsDemoDeleteConfirmBody": "Les transactions fictives seront supprimées. Celles saisies à la main sont conservées.",
   "@settingsDemoDeleteConfirmBody": {
     "description": "Texte de la confirmation de suppression des données de démo."
   },
@@ -173,7 +193,7 @@
   "@commonDelete": {
     "description": "Bouton de confirmation d'une suppression."
   },
-  "settingsDemoGenerated": "{count, plural, =0{Aucune nouvelle dépense de démo} =1{1 dépense de démo ajoutée} other{{count} dépenses de démo ajoutées}}",
+  "settingsDemoGenerated": "{count, plural, =0{Aucune nouvelle transaction de démo} =1{1 transaction de démo ajoutée} other{{count} transactions de démo ajoutées}}",
   "@settingsDemoGenerated": {
     "description": "Message après la génération des données de démo.",
     "placeholders": {
@@ -182,7 +202,7 @@
       }
     }
   },
-  "settingsDemoDeleted": "{count, plural, =0{Aucune dépense de démo à supprimer} =1{1 dépense de démo supprimée} other{{count} dépenses de démo supprimées}}",
+  "settingsDemoDeleted": "{count, plural, =0{Aucune transaction de démo à supprimer} =1{1 transaction de démo supprimée} other{{count} transactions de démo supprimées}}",
   "@settingsDemoDeleted": {
     "description": "Message après la suppression des données de démo.",
     "placeholders": {

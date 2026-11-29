@@ -39,9 +39,14 @@ La base SQLite locale est la source de vérité de l'interface. Code : `lib/data
 ## Données de démo (débogage)
 
 `DemoDataService` (`lib/features/settings/data/demo_data.dart`) génère des
-dépenses fictives, uniquement depuis Réglages → Développement dans un build de
-débogage. IDs UUID v5 dérivés de `demo:<n>` : la génération est idempotente et
-la suppression (définitive) ne touche que ces lignes.
+dépenses et des revenus fictifs, uniquement depuis Réglages → Développement
+dans un build de débogage. IDs UUID v5 dérivés de `demo:<n>` (dépenses) et
+`demo-income:<n>` (revenus) : la génération est idempotente et la suppression
+(définitive) ne touche que ces lignes.
+
+Les revenus sont tirés d'un générateur aléatoire séparé : le tirage des
+dépenses ne change jamais, et une base qui contient déjà les dépenses de démo
+ne reçoit que les revenus à la génération suivante.
 
 ## Données pré-remplies
 

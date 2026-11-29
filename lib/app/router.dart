@@ -6,7 +6,8 @@ import '../features/categories/presentation/categories_screen.dart';
 import '../features/dashboard/presentation/dashboard_screen.dart';
 import '../features/debts/presentation/debts_screen.dart';
 import '../features/settings/presentation/settings_screen.dart';
-import '../features/transactions/presentation/add_expense_screen.dart';
+import '../features/transactions/domain/transaction.dart';
+import '../features/transactions/presentation/transaction_form_screen.dart';
 import '../features/transactions/presentation/transactions_screen.dart';
 import 'home_shell.dart';
 
@@ -17,8 +18,11 @@ abstract final class AppRoutes {
   static const debts = '/debts';
   static const settings = '/settings';
 
-  static const newExpenseSegment = 'new';
-  static const newExpense = '$transactions/$newExpenseSegment';
+  static const newTransactionSegment = 'new';
+  static const newTransaction = '$transactions/$newTransactionSegment';
+
+  /// Formulaire ouvert sur Revenu (D3 de la phase 1.4).
+  static const newIncome = '$newTransaction?type=income';
 
   static const categoriesSegment = 'categories';
   static const categories = '$settings/$categoriesSegment';
@@ -51,9 +55,16 @@ final routerProvider = Provider<GoRouter>((ref) {
                 builder: (context, state) => const TransactionsScreen(),
                 routes: [
                   GoRoute(
-                    path: AppRoutes.newExpenseSegment,
+                    path: AppRoutes.newTransactionSegment,
                     parentNavigatorKey: rootNavigatorKey,
-                    builder: (context, state) => const AddExpenseScreen(),
+                    builder: (context, state) => TransactionFormScreen(
+                      // Type inconnu ou absent : dépense.
+                      initialType:
+                          state.uri.queryParameters['type'] ==
+                              TransactionType.income.name
+                          ? TransactionType.income
+                          : TransactionType.expense,
+                    ),
                   ),
                 ],
               ),

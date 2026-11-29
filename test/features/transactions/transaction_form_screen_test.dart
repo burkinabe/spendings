@@ -1,17 +1,33 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:spendings/app/router.dart';
+import 'package:spendings/app/theme.dart';
 import 'package:spendings/core/local_date.dart';
 import 'package:spendings/core/money/money.dart';
 import 'package:spendings/data/database/app_database.dart';
 import 'package:spendings/features/categories/data/default_categories.dart';
 import 'package:spendings/features/transactions/domain/transaction.dart';
-import 'package:spendings/features/transactions/presentation/add_expense_screen.dart';
+import 'package:spendings/features/transactions/presentation/transaction_form_screen.dart';
 
 import '../../helpers.dart';
 
 const _amountField = Key('amountField');
 const _noteField = Key('noteField');
+
+Finder segment(String label) => find.descendant(
+  of: find.byKey(const Key('typeSelector')),
+  matching: find.text(label),
+);
+
+Set<TransactionType> selectedType(WidgetTester tester) => tester
+    .widget<SegmentedButton<TransactionType>>(
+      find.byKey(const Key('typeSelector')),
+    )
+    .selected;
 
 Future<void> openForm(WidgetTester tester) async {
   await tapTab(tester, Icons.receipt_long_outlined);
@@ -35,15 +51,11 @@ Future<List<TransactionRow>> rows(AppDatabase db) =>
     db.select(db.transactions).get();
 
 void main() {
-  group('parseExpenseAmount', () {
-    AmountError? errorOf(String text) =>
-        parseExpenseAmount(text, Currency.xof).error;
+  group('parseAmount', () {
+    AmountError? errorOf(String text) => parseAmount(text, Currency.xof).error;
 
     test('accepte un montant valide', () {
-      expect(
-        parseExpenseAmount('2 500', Currency.xof).amount?.minorUnits,
-        2500,
-      );
+      expect(parseAmount('2 500', Currency.xof).amount?.minorUnits, 2500);
       expect(errorOf('1.500'), isNull);
     });
 
@@ -193,5 +205,118 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Enter an amount.'), findsOneWidget);
     expect(find.text('Choose a category.'), findsOneWidget);
+  });
+
+  group('revenus', () {
+    testWidgets("le formulaire s'ouvre sur Dépense", (tester) async {
+      await pumpApp(tester);
+      await openForm(tester);
+
+      expect(selectedType(tester), {TransactionType.expense});
+      expect(find.text('Alimentation'), findsOneWidget);
+      expect(find.text('Salaire'), findsNothing);
+    });
+
+    testWidgets('passer à Revenu garde le montant et efface la catégorie', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      await openForm(tester);
+      await tester.enterText(find.byKey(_amountField), '5 000');
+      await tester.tap(find.text('Alimentation'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(segment('Revenu'));
+      await tester.pumpAndSettle();
+
+      expect(appBarTitle('Nouveau revenu'), findsOneWidget);
+      expect(selectedType(tester), {TransactionType.income});
+      expect(find.text('5 000'), findsOneWidget);
+      for (final name in [
+        'Salaire',
+        'Ventes et activité',
+        'Cadeaux reçus',
+        'Autres revenus',
+      ]) {
+        expect(find.text(name), findsOneWidget, reason: name);
+      }
+      expect(find.text('Alimentation'), findsNothing);
+
+      // La catégorie de dépense choisie avant a été effacée.
+      await save(tester);
+      expect(find.text('Choisissez une catégorie.'), findsOneWidget);
+
+      await tester.tap(segment('Dépense'));
+      await tester.pumpAndSettle();
+      expect(appBarTitle('Nouvelle dépense'), findsOneWidget);
+      expect(find.text('Choisissez une catégorie.'), findsNothing);
+    });
+
+    testWidgets('un revenu enregistré apparaît en vert avec « + »', (
+      tester,
+    ) async {
+      final db = await pumpApp(tester);
+      await openForm(tester);
+      await tester.tap(segment('Revenu'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(_amountField), '250 000');
+      await tester.tap(find.text('Salaire'));
+      await tester.pumpAndSettle();
+      await save(tester);
+
+      final saved = (await rows(db)).single;
+      expect(saved.type, TransactionType.income);
+      expect(saved.amountMinor, 250000);
+      expect(saved.categoryId, defaultCategoryId('salary'));
+
+      expect(find.text('Revenu enregistré'), findsOneWidget);
+      final amount = '+${Money(250000, Currency.xof).format('fr')}';
+      final tile = find.widgetWithText(ListTile, amount);
+      expect(tile, findsOneWidget);
+      final text = tester.widget<Text>(
+        find.descendant(of: tile, matching: find.text(amount)),
+      );
+      expect(text.style?.color, AppColors.light.income);
+    });
+
+    testWidgets('« ?type=income » ouvre le formulaire sur Revenu', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      unawaited(
+        GoRouter.of(tester.element(find.byType(NavigationBar)))
+            .push(AppRoutes.newIncome),
+      );
+      await tester.pumpAndSettle();
+
+      expect(appBarTitle('Nouveau revenu'), findsOneWidget);
+      expect(selectedType(tester), {TransactionType.income});
+    });
+
+    testWidgets('un type inconnu revient à Dépense', (tester) async {
+      await pumpApp(tester);
+      unawaited(
+        GoRouter.of(tester.element(find.byType(NavigationBar)))
+            .push('${AppRoutes.newTransaction}?type=xyz'),
+      );
+      await tester.pumpAndSettle();
+
+      expect(selectedType(tester), {TransactionType.expense});
+    });
+
+    testWidgets('revenu en anglais', (tester) async {
+      await pumpApp(tester, locale: const Locale('en'));
+      await openForm(tester);
+      await tester.tap(segment('Income'));
+      await tester.pumpAndSettle();
+      expect(appBarTitle('New income'), findsOneWidget);
+
+      await tester.enterText(find.byKey(_amountField), '1000');
+      await tester.tap(find.text('Salary'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      expect(find.text('Income saved'), findsOneWidget);
+    });
   });
 }
