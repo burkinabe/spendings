@@ -139,12 +139,16 @@ void main() {
         (w) => w is DebtTile && w.entry.debt.amount.minorUnits == 3000,
       ),
     );
+    await tap(tester, find.byKey(const Key('addRepayment')));
     await tap(tester, find.byKey(const Key('payAll')));
     await tap(tester, find.text('Enregistrer'));
-    expect(statusOfRow(tester, 3000), DebtStatus.settled);
-    expect(find.byKey(const Key('overdueCount')), findsNothing);
+    // Dans le détail : soldée.
+    expect(find.text('Soldée'), findsOneWidget);
 
     await tap(tester, find.text('Annuler'));
+    expect(find.text('En retard'), findsOneWidget);
+
+    await tap(tester, find.byType(BackButton));
     expect(statusOfRow(tester, 3000), DebtStatus.overdue);
     expect(find.text('dont 1 en retard'), findsOneWidget);
   });

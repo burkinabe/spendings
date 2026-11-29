@@ -9,6 +9,7 @@ import '../../../core/format/date_format.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/local_date.dart';
 import '../../../core/money/money.dart';
+import '../../../core/widgets/empty_state.dart';
 import '../../people/data/person_repository.dart';
 import '../../people/domain/person.dart';
 import '../../people/presentation/people_screen.dart';
@@ -28,15 +29,33 @@ final class DebtAdded {
   final DebtDirection direction;
 }
 
+/// La dette modifiée a été enregistrée, avec le sens [direction] (D6 de la
+/// phase 2.6).
+final class DebtUpdated {
+  const DebtUpdated(this.direction);
+
+  final DebtDirection direction;
+}
+
+enum _AmountProblem { belowRepaid }
+
 /// Écran plein d'enregistrement d'une dette ou d'une créance : sens,
 /// personne, montant et devise, date, échéance, note (D4 de la phase 2.2).
 ///
-/// Se ferme avec un [DebtAdded], ou sans résultat.
+/// Avec [debtId], le formulaire modifie cette dette (D6 et D7 de la phase
+/// 2.6). Se ferme avec un [DebtAdded] ou un [DebtUpdated], ou sans résultat.
 class DebtFormScreen extends ConsumerStatefulWidget {
-  const DebtFormScreen({super.key, this.initialDirection = DebtDirection.iOwe});
+  const DebtFormScreen({
+    super.key,
+    this.initialDirection = DebtDirection.iOwe,
+    this.debtId,
+  });
 
   /// Sens préselectionné (celui de la liste affichée, D8 de la phase 2.3).
   final DebtDirection initialDirection;
+
+  /// Dette à modifier ; `null` pour un nouvel enregistrement.
+  final String? debtId;
 
   @override
   ConsumerState<DebtFormScreen> createState() => _DebtFormScreenState();
@@ -54,8 +73,25 @@ class _DebtFormScreenState extends ConsumerState<DebtFormScreen> {
 
   bool _personMissing = false;
   AmountError? _amountError;
+  _AmountProblem? _amountProblem;
   bool _dueBeforeDate = false;
+  bool _dateAfterRepayment = false;
   bool _saving = false;
+
+  /// Dette modifiée telle que chargée, avec son total remboursé.
+  DebtWithPerson? _original;
+
+  /// Jour du premier remboursement de la dette modifiée.
+  LocalDate? _firstRepayment;
+
+  bool _gone = false;
+
+  bool get _editing => widget.debtId != null;
+
+  bool get _loading => _editing && _original == null && !_gone;
+
+  /// Des remboursements existent : devise figée (D7 de la phase 2.6).
+  bool get _repaid => _original?.repaid.isPositive ?? false;
 
   LocalDate get _today => LocalDate.fromDateTime(ref.read(clockProvider)());
 
@@ -67,6 +103,36 @@ class _DebtFormScreenState extends ConsumerState<DebtFormScreen> {
 
   bool get _currencyPending =>
       _chosenCurrency == null && !ref.read(defaultCurrencyProvider).hasValue;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.debtId case final id?) _load(id);
+  }
+
+  Future<void> _load(String id) async {
+    final repository = ref.read(debtRepositoryProvider);
+    final entry = await repository.findById(id);
+    final first = await repository.firstRepaymentDate(id);
+    if (!mounted) return;
+    if (entry == null) {
+      setState(() => _gone = true);
+      return;
+    }
+    final debt = entry.debt;
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    setState(() {
+      _original = entry;
+      _firstRepayment = first;
+      _direction = debt.direction;
+      _personId = debt.personId;
+      _chosenCurrency = debt.amount.currency;
+      _date = debt.date;
+      _dueDate = debt.dueDate;
+      _amountController.text = debt.amount.format(locale, withSymbol: false);
+      _noteController.text = debt.note ?? '';
+    });
+  }
 
   @override
   void dispose() {
@@ -132,6 +198,7 @@ class _DebtFormScreenState extends ConsumerState<DebtFormScreen> {
       setState(() {
         _date = LocalDate.fromDateTime(picked);
         _dueBeforeDate = false;
+        _dateAfterRepayment = false;
       });
     }
   }
@@ -158,29 +225,96 @@ class _DebtFormScreenState extends ConsumerState<DebtFormScreen> {
     if (_saving || _currencyPending) return;
     final parsed = parseAmount(_amountController.text, _currency);
     final dueDate = _dueDate;
+    final original = _original;
+    final amount = parsed.amount;
+    final first = _firstRepayment;
     setState(() {
       _personMissing = _personId == null;
       _amountError = parsed.error;
+      _amountProblem =
+          original != null &&
+              amount != null &&
+              original.repaid.isPositive &&
+              amount < original.repaid
+          ? _AmountProblem.belowRepaid
+          : null;
       _dueBeforeDate = dueDate != null && dueDate.isBefore(_date);
+      _dateAfterRepayment = first != null && _date.isAfter(first);
     });
-    final amount = parsed.amount;
     final personId = _personId;
-    if (personId == null || amount == null || _dueBeforeDate) return;
+    if (personId == null ||
+        amount == null ||
+        _amountProblem != null ||
+        _dueBeforeDate ||
+        _dateAfterRepayment) {
+      return;
+    }
+
+    final note = _noteController.text.trim().isEmpty
+        ? null
+        : _noteController.text.trim();
+    if (original != null) {
+      final debt = original.debt;
+      if (debt.direction == _direction &&
+          debt.personId == personId &&
+          debt.amount == amount &&
+          debt.date == _date &&
+          debt.dueDate == dueDate &&
+          debt.note == note) {
+        // Aucun changement : rien n'est écrit (D6 de la phase 2.6).
+        context.pop();
+        return;
+      }
+    }
 
     setState(() => _saving = true);
     final errorText = context.l10n.debtFormSaveError;
     final messenger = ScaffoldMessenger.of(context);
+    final repository = ref.read(debtRepositoryProvider);
     try {
-      await ref
-          .read(debtRepositoryProvider)
-          .add(
-            direction: _direction,
-            personId: personId,
-            amount: amount,
-            date: _date,
-            dueDate: dueDate,
-            note: _noteController.text,
-          );
+      if (original == null) {
+        await repository.add(
+          direction: _direction,
+          personId: personId,
+          amount: amount,
+          date: _date,
+          dueDate: dueDate,
+          note: _noteController.text,
+        );
+      } else {
+        await repository.update(
+          id: original.debt.id,
+          direction: _direction,
+          personId: personId,
+          amount: amount,
+          date: _date,
+          dueDate: dueDate,
+          note: _noteController.text,
+        );
+      }
+    } on DebtUpdateRefused catch (e) {
+      if (!mounted) return;
+      if (e.reason == DebtUpdateRefusal.debtGone) {
+        setState(() => _gone = true);
+        return;
+      }
+      // Un remboursement est passé entre-temps : on relit et on montre
+      // l'erreur correspondante.
+      await _load(original!.debt.id);
+      if (!mounted) return;
+      setState(() {
+        _saving = false;
+        switch (e.reason) {
+          case DebtUpdateRefusal.belowRepaid:
+          case DebtUpdateRefusal.currencyLocked:
+            _amountProblem = _AmountProblem.belowRepaid;
+          case DebtUpdateRefusal.dateAfterFirstRepayment:
+            _dateAfterRepayment = true;
+          case DebtUpdateRefusal.debtGone:
+            break;
+        }
+      });
+      return;
     } on Object {
       if (!mounted) return;
       setState(() => _saving = false);
@@ -188,34 +322,53 @@ class _DebtFormScreenState extends ConsumerState<DebtFormScreen> {
       return;
     }
     if (!mounted) return;
-    context.pop(DebtAdded(_direction));
+    context.pop(
+      original == null ? DebtAdded(_direction) : DebtUpdated(_direction),
+    );
   }
 
-  String? _amountErrorText(AppLocalizations l10n) => switch (_amountError) {
-    AmountError.required => l10n.transactionFormAmountRequired,
-    AmountError.invalid => l10n.transactionFormAmountInvalid,
-    AmountError.notPositive => l10n.transactionFormAmountNotPositive,
-    AmountError.tooLarge => l10n.transactionFormAmountTooLarge,
-    null => null,
-  };
+  String? _amountErrorText(AppLocalizations l10n, String locale) {
+    if (_amountProblem == _AmountProblem.belowRepaid) {
+      return l10n.debtFormBelowRepaid(_original!.repaid.format(locale));
+    }
+    return switch (_amountError) {
+      AmountError.required => l10n.transactionFormAmountRequired,
+      AmountError.invalid => l10n.transactionFormAmountInvalid,
+      AmountError.notPositive => l10n.transactionFormAmountNotPositive,
+      AmountError.tooLarge => l10n.transactionFormAmountTooLarge,
+      null => null,
+    };
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     ref.watch(defaultCurrencyProvider);
-    final busy = _saving || _currencyPending;
+    final busy = _saving || _currencyPending || _loading || _gone;
     return Scaffold(
       appBar: AppBar(
-        title: Text(l10n.debtFormTitle),
+        title: Text(switch ((_editing, _direction)) {
+          (false, _) => l10n.debtFormTitle,
+          (true, DebtDirection.iOwe) => l10n.debtFormEditTitleDebt,
+          (true, DebtDirection.owedToMe) => l10n.debtFormEditTitleLoan,
+        }),
         actions: [
-          TextButton(
-            onPressed: busy ? null : _save,
-            child: Text(l10n.transactionFormSave),
-          ),
+          if (!_gone)
+            TextButton(
+              onPressed: busy ? null : _save,
+              child: Text(l10n.transactionFormSave),
+            ),
           const SizedBox(width: 8),
         ],
       ),
-      body: _buildForm(context),
+      body: _gone
+          ? EmptyState(
+              icon: Icons.search_off_outlined,
+              message: l10n.repaymentDebtGone,
+            )
+          : _loading
+          ? const Center(child: CircularProgressIndicator())
+          : _buildForm(context),
     );
   }
 
@@ -295,22 +448,31 @@ class _DebtFormScreenState extends ConsumerState<DebtFormScreen> {
           ),
           decoration: InputDecoration(
             labelText: l10n.transactionFormAmount,
-            errorText: _amountErrorText(l10n),
+            errorText: _amountErrorText(l10n, locale),
+            errorMaxLines: 2,
             border: const OutlineInputBorder(),
             suffixIcon: Padding(
               padding: const EdgeInsetsDirectional.only(end: 4),
               child: Tooltip(
-                message: l10n.transactionFormCurrency,
+                // Devise figée si des remboursements existent (D7 de 2.6).
+                message: _repaid
+                    ? l10n.debtFormCurrencyLocked
+                    : l10n.transactionFormCurrency,
                 child: TextButton(
                   key: const Key('currencyButton'),
-                  onPressed: _pickCurrency,
+                  onPressed: _repaid ? null : _pickCurrency,
                   child: Text(currencySymbol(currency, locale)),
                 ),
               ),
             ),
           ),
           onChanged: (_) {
-            if (_amountError != null) setState(() => _amountError = null);
+            if (_amountError != null || _amountProblem != null) {
+              setState(() {
+                _amountError = null;
+                _amountProblem = null;
+              });
+            }
           },
         ),
         const SizedBox(height: 8),
@@ -319,9 +481,14 @@ class _DebtFormScreenState extends ConsumerState<DebtFormScreen> {
           leading: const Icon(Icons.calendar_today_outlined),
           title: Text(l10n.transactionFormDate),
           subtitle: Text(
-            _date == _today
+            _dateAfterRepayment
+                ? l10n.debtFormDateAfterRepayment
+                : _date == _today
                 ? l10n.transactionFormToday
                 : AppDateFormat.day(context, _date.toDateTime()),
+            style: _dateAfterRepayment
+                ? TextStyle(color: theme.colorScheme.error)
+                : null,
           ),
           onTap: _pickDate,
         ),

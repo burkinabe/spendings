@@ -34,6 +34,31 @@ DebtTotals totalsOf(Iterable<DebtWithPerson> entries, LocalDate today) =>
       ),
     );
 
+/// Raison d'une modification de dette refusée (D7 de la phase 2.6).
+enum DebtUpdateRefusal {
+  /// La dette n'existe pas ou a été supprimée.
+  debtGone,
+
+  /// Le montant serait inférieur au déjà remboursé.
+  belowRepaid,
+
+  /// La devise changerait alors que des remboursements existent.
+  currencyLocked,
+
+  /// La date serait après le premier remboursement.
+  dateAfterFirstRepayment,
+}
+
+/// Modification refusée ; rien n'a été écrit.
+final class DebtUpdateRefused implements Exception {
+  const DebtUpdateRefused(this.reason);
+
+  final DebtUpdateRefusal reason;
+
+  @override
+  String toString() => 'DebtUpdateRefused(${reason.name})';
+}
+
 /// Accès aux dettes et créances stockées dans la base locale.
 class DebtRepository {
   DebtRepository(this._db, this._now);
@@ -93,6 +118,181 @@ class DebtRepository {
     final row = await (_query()..where(_db.debts.id.equals(id)))
         .getSingleOrNull();
     return row == null ? null : _read(row);
+  }
+
+  /// La dette non supprimée [id] en direct (détail, D2 de la phase 2.6).
+  Stream<DebtWithPerson?> watchById(String id) =>
+      (_query()..where(_db.debts.id.equals(id))).watchSingleOrNull().map(
+        (row) => row == null ? null : _read(row),
+      );
+
+  /// Jour du premier remboursement actif de [debtId], ou `null`.
+  Future<LocalDate?> firstRepaymentDate(String debtId) async {
+    final row = await _db
+        .customSelect(
+          'SELECT MIN(date) AS first FROM repayments '
+          'WHERE debt_id = ? AND deleted_at IS NULL',
+          variables: [Variable.withString(debtId)],
+          readsFrom: {_db.repayments},
+        )
+        .getSingle();
+    final first = row.readNullable<String>('first');
+    return first == null ? null : LocalDate.parse(first);
+  }
+
+  /// Modifie la dette active [id] (D6 et D7 de la phase 2.6).
+  ///
+  /// Dans une transaction : si des remboursements existent, le montant doit
+  /// rester au moins égal au déjà remboursé, la devise ne change pas et la
+  /// date ne dépasse pas le premier remboursement. Sinon lève
+  /// [DebtUpdateRefused] sans rien écrire. Lève [ArgumentError] si le
+  /// montant n'est pas positif ou si l'échéance précède la date.
+  Future<void> update({
+    required String id,
+    required DebtDirection direction,
+    required String personId,
+    required Money amount,
+    required LocalDate date,
+    LocalDate? dueDate,
+    String? note,
+  }) {
+    final debt = Debt(
+      id: id,
+      direction: direction,
+      personId: personId,
+      amount: amount,
+      date: date,
+      dueDate: dueDate,
+      note: normalizeNote(note),
+    );
+    return _db.transaction(() async {
+      final current = await findById(id);
+      if (current == null) {
+        throw const DebtUpdateRefused(DebtUpdateRefusal.debtGone);
+      }
+      if (current.repaid.isPositive) {
+        if (amount.currency != current.debt.amount.currency) {
+          throw const DebtUpdateRefused(DebtUpdateRefusal.currencyLocked);
+        }
+        if (amount < current.repaid) {
+          throw const DebtUpdateRefused(DebtUpdateRefusal.belowRepaid);
+        }
+        final first = await firstRepaymentDate(id);
+        if (first != null && date.isAfter(first)) {
+          throw const DebtUpdateRefused(
+            DebtUpdateRefusal.dateAfterFirstRepayment,
+          );
+        }
+      }
+      final row = await (_db.select(
+        _db.debts,
+      )..where((t) => t.id.equals(id))).getSingle();
+      final updatedAt = _after([row.updatedAt]);
+      await (_db.update(_db.debts)..where((t) => t.id.equals(id))).write(
+        DebtsCompanion(
+          updatedAt: Value(updatedAt),
+          deviceId: Value(await _db.deviceId()),
+          direction: Value(debt.direction),
+          personId: Value(debt.personId),
+          amountMinor: Value(debt.amount.minorUnits),
+          currency: Value(debt.amount.currency.code),
+          date: Value(debt.date),
+          dueDate: Value(debt.dueDate),
+          note: Value(debt.note),
+        ),
+      );
+    });
+  }
+
+  /// Supprime logiquement la dette active [id] **et ses remboursements
+  /// actifs**, avec le même `deleted_at` (D8 de la phase 2.6) ; `false` si
+  /// elle n'existe pas ou plus.
+  Future<bool> delete(String id) {
+    return _db.transaction(() async {
+      final debt =
+          await (_db.select(_db.debts)
+                ..where((t) => t.id.equals(id) & t.deletedAt.isNull()))
+              .getSingleOrNull();
+      if (debt == null) return false;
+      // Tous ses remboursements, supprimés compris : le `deleted_at` commun
+      // doit être plus récent que chacun, pour ne jamais se confondre avec
+      // celui d'un remboursement supprimé avant (D8).
+      final repayments = await (_db.select(
+        _db.repayments,
+      )..where((t) => t.debtId.equals(id))).get();
+      final stamp = _after([
+        debt.updatedAt,
+        for (final r in repayments) r.updatedAt,
+      ]);
+      final deviceId = await _db.deviceId();
+      await (_db.update(_db.debts)..where((t) => t.id.equals(id))).write(
+        DebtsCompanion(
+          updatedAt: Value(stamp),
+          deviceId: Value(deviceId),
+          deletedAt: Value(stamp),
+        ),
+      );
+      await (_db.update(
+        _db.repayments,
+      )..where((t) => t.debtId.equals(id) & t.deletedAt.isNull())).write(
+        RepaymentsCompanion(
+          updatedAt: Value(stamp),
+          deviceId: Value(deviceId),
+          deletedAt: Value(stamp),
+        ),
+      );
+      return true;
+    });
+  }
+
+  /// Annule la suppression de la dette [id] : la restaure avec les
+  /// remboursements supprimés **en même temps qu'elle** (même `deleted_at`),
+  /// pas ceux supprimés avant (D8) ; `false` si elle n'est pas supprimée.
+  Future<bool> restore(String id) {
+    return _db.transaction(() async {
+      final debt =
+          await (_db.select(_db.debts)
+                ..where((t) => t.id.equals(id) & t.deletedAt.isNotNull()))
+              .getSingleOrNull();
+      if (debt == null) return false;
+      final deletedAt = debt.deletedAt!;
+      final cascade =
+          await (_db.select(_db.repayments)..where(
+                (t) => t.debtId.equals(id) & t.deletedAt.equals(deletedAt),
+              ))
+              .get();
+      final stamp = _after([
+        debt.updatedAt,
+        for (final r in cascade) r.updatedAt,
+      ]);
+      final deviceId = await _db.deviceId();
+      await (_db.update(_db.debts)..where((t) => t.id.equals(id))).write(
+        DebtsCompanion(
+          updatedAt: Value(stamp),
+          deviceId: Value(deviceId),
+          deletedAt: const Value(null),
+        ),
+      );
+      await (_db.update(_db.repayments)
+            ..where((t) => t.debtId.equals(id) & t.deletedAt.equals(deletedAt)))
+          .write(
+            RepaymentsCompanion(
+              updatedAt: Value(stamp),
+              deviceId: Value(deviceId),
+              deletedAt: const Value(null),
+            ),
+          );
+      return true;
+    });
+  }
+
+  /// Horodatage strictement plus récent que tous les [previous] (D9).
+  DateTime _after(Iterable<DateTime> previous) {
+    final latest = previous.reduce((a, b) => a.isAfter(b) ? a : b);
+    final now = _now().toUtc();
+    return now.isAfter(latest)
+        ? now
+        : latest.add(const Duration(milliseconds: 1));
   }
 
   late final _repaidSum = _db.repayments.amountMinor.sum();
@@ -170,6 +370,11 @@ final debtRepositoryProvider = Provider<DebtRepository>(
 /// Dettes non supprimées avec leur personne, en direct.
 final debtsProvider = StreamProvider<List<DebtWithPerson>>(
   (ref) => ref.watch(debtRepositoryProvider).watchAll(),
+);
+
+/// Une dette en direct, pour son détail (`null` si absente ou supprimée).
+final debtByIdProvider = StreamProvider.family<DebtWithPerson?, String>(
+  (ref, id) => ref.watch(debtRepositoryProvider).watchById(id),
 );
 
 /// Dettes d'un sens, dans l'ordre de [debtsProvider] (D5 de la phase 2.3).

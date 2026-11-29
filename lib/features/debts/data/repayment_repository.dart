@@ -121,6 +121,60 @@ class RepaymentRepository {
       return true;
     });
   }
+
+  /// Annule la suppression du remboursement [id] (D5 de la phase 2.6).
+  ///
+  /// `false` s'il n'est pas supprimé ou si sa dette n'existe plus ; lève
+  /// [RepaymentRefused] (`exceedsRemaining`) si le restaurer ferait
+  /// dépasser le reste à payer.
+  Future<bool> restore(String id) {
+    return _db.transaction(() async {
+      final r = _db.repayments;
+      final row =
+          await (_db.select(r)
+                ..where((t) => t.id.equals(id) & t.deletedAt.isNotNull()))
+              .getSingleOrNull();
+      if (row == null) return false;
+      final entry = await _debts.findById(row.debtId);
+      if (entry == null) return false;
+      if (row.amountMinor > entry.rest.minorUnits) {
+        throw const RepaymentRefused(RepaymentRefusal.exceedsRemaining);
+      }
+      final now = _now().toUtc();
+      final updatedAt = now.isAfter(row.updatedAt)
+          ? now
+          : row.updatedAt.add(const Duration(milliseconds: 1));
+      await (_db.update(r)..where((t) => t.id.equals(id))).write(
+        RepaymentsCompanion(
+          updatedAt: Value(updatedAt),
+          deviceId: Value(await _db.deviceId()),
+          deletedAt: const Value(null),
+        ),
+      );
+      return true;
+    });
+  }
+
+  /// Remboursements actifs de [debtId], le plus récent d'abord (date, puis
+  /// dernière modification) (D4 de la phase 2.6).
+  Stream<List<Repayment>> watchForDebt(String debtId) {
+    final query = _db.select(_db.repayments)
+      ..where((t) => t.debtId.equals(debtId) & t.deletedAt.isNull())
+      ..orderBy([
+        (t) => OrderingTerm.desc(t.date),
+        (t) => OrderingTerm.desc(t.updatedAt),
+        (t) => OrderingTerm.desc(t.id),
+      ]);
+    return query.watch().map((rows) => rows.map(toDomain).toList());
+  }
+
+  static Repayment toDomain(RepaymentRow row) => Repayment(
+    id: row.id,
+    debtId: row.debtId,
+    amount: Money(row.amountMinor, Currency.fromCode(row.currency)),
+    date: row.date,
+    note: row.note,
+  );
 }
 
 final repaymentRepositoryProvider = Provider<RepaymentRepository>(
@@ -129,3 +183,10 @@ final repaymentRepositoryProvider = Provider<RepaymentRepository>(
     ref.watch(clockProvider),
   ),
 );
+
+/// Remboursements actifs d'une dette, en direct.
+final repaymentsForDebtProvider =
+    StreamProvider.family<List<Repayment>, String>(
+      (ref, debtId) =>
+          ref.watch(repaymentRepositoryProvider).watchForDebt(debtId),
+    );
