@@ -22,13 +22,14 @@ AppDatabase memoryDatabase() => AppDatabase(
 Future<AppDatabase> pumpApp(
   WidgetTester tester, {
   Locale locale = const Locale('fr'),
+  DateTime Function()? clock,
 }) async {
   final db = memoryDatabase();
   addTearDown(db.close);
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
-        clockProvider.overrideWithValue(() => testNow),
+        clockProvider.overrideWithValue(clock ?? () => testNow),
         appDatabaseProvider.overrideWithValue(db),
       ],
       child: SpendingsApp(locale: locale),

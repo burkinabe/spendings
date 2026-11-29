@@ -13,9 +13,11 @@ final seedUpdatedAt = DateTime.utc(2000);
 /// `deviceId` des lignes pré-remplies.
 const seedDeviceId = 'seed';
 
+/// UUID déterministe (v5) dérivé de [name] dans l'espace de noms de l'app.
+String appUuid(String name) => const Uuid().v5(_namespace, name);
+
 /// UUID déterministe d'une catégorie par défaut, identique sur tout appareil.
-String defaultCategoryId(String key) =>
-    const Uuid().v5(_namespace, 'category:$key');
+String defaultCategoryId(String key) => appUuid('category:$key');
 
 /// Catégories créées au premier lancement. Ne pas changer une clé existante.
 final List<Category> defaultCategories = List.unmodifiable(

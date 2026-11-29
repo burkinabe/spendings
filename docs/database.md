@@ -25,6 +25,24 @@ La base SQLite locale est la source de vérité de l'interface. Code : `lib/data
 | `categories` | v2 | oui | Catégories de dépenses et de revenus |
 | `transactions` | v3 | oui | Dépenses et revenus : montant positif (`amount_minor > 0`, le sens vient de `type`), devise, jour, catégorie, note, `source` (`manual`/`sms`), `external_ref` |
 
+## Requêtes de la liste des transactions
+
+- **Ordre total** : `date DESC, updated_at DESC, id DESC`. L'`id` départage
+  deux lignes identiques sur les autres colonnes ; sans lui, la pagination
+  par limite croissante pourrait sauter ou répéter une ligne.
+- **Pagination** : une seule requête réactive dont la `LIMIT` grandit de 100
+  en 100 (`TransactionRepository.watchPage`).
+- **Totaux du jour** : calculés en SQL (`SUM` signé, `GROUP BY date, currency`)
+  sur les jours chargés (`watchDailyTotals`), jamais à partir des seules
+  lignes chargées : une page peut couper une journée.
+
+## Données de démo (débogage)
+
+`DemoDataService` (`lib/features/settings/data/demo_data.dart`) génère des
+dépenses fictives, uniquement depuis Réglages → Développement dans un build de
+débogage. IDs UUID v5 dérivés de `demo:<n>` : la génération est idempotente et
+la suppression (définitive) ne touche que ces lignes.
+
 ## Données pré-remplies
 
 Les catégories par défaut (`lib/features/categories/data/default_categories.dart`)

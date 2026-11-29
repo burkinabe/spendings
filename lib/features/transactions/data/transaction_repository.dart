@@ -8,14 +8,7 @@ import '../../../core/money/money.dart';
 import '../../../data/database/app_database.dart';
 import '../../../data/database/database_providers.dart';
 import '../../categories/data/category_repository.dart';
-import '../../categories/domain/category.dart';
 import '../domain/transaction.dart';
-
-/// Une transaction avec sa catégorie (`null` si introuvable localement).
-typedef TransactionWithCategory = ({
-  Transaction transaction,
-  Category? category,
-});
 
 /// Accès aux transactions stockées dans la base locale.
 class TransactionRepository {
@@ -59,27 +52,31 @@ class TransactionRepository {
     return transaction;
   }
 
-  /// Transactions actives, de la plus récente à la plus ancienne (jour, puis
-  /// dernière modification), avec leur catégorie.
-  Stream<List<TransactionWithCategory>> watchRecent({int limit = 50}) {
+  /// Les [limit] transactions actives les plus récentes, avec leur catégorie.
+  ///
+  /// Ordre total et stable : jour, puis dernière modification, puis `id`
+  /// (décroissants). Augmenter [limit] étend la liste sans doublon ni trou.
+  Stream<List<TransactionWithCategory>> watchPage({required int limit}) {
+    final t = _db.transactions;
     final query =
-        _db.select(_db.transactions).join([
+        _db.select(t).join([
             leftOuterJoin(
               _db.categories,
-              _db.categories.id.equalsExp(_db.transactions.categoryId),
+              _db.categories.id.equalsExp(t.categoryId),
             ),
           ])
-          ..where(_db.transactions.deletedAt.isNull())
+          ..where(t.deletedAt.isNull())
           ..orderBy([
-            OrderingTerm.desc(_db.transactions.date),
-            OrderingTerm.desc(_db.transactions.updatedAt),
+            OrderingTerm.desc(t.date),
+            OrderingTerm.desc(t.updatedAt),
+            OrderingTerm.desc(t.id),
           ])
           ..limit(limit);
     return query.watch().map(
       (rows) => [
         for (final row in rows)
           (
-            transaction: toDomain(row.readTable(_db.transactions)),
+            transaction: toDomain(row.readTable(t)),
             category: switch (row.readTableOrNull(_db.categories)) {
               final category? => CategoryRepository.toDomain(category),
               null => null,
@@ -87,6 +84,47 @@ class TransactionRepository {
           ),
       ],
     );
+  }
+
+  /// Total net signé de chaque jour à partir de [from] inclus, par devise
+  /// (revenus positifs, dépenses négatives), calculé sur toutes les
+  /// transactions actives du jour.
+  Stream<Map<LocalDate, List<Money>>> watchDailyTotals({
+    required LocalDate from,
+  }) {
+    return _db
+        .customSelect(
+          'SELECT date, currency, '
+          'SUM(CASE type WHEN ? THEN -amount_minor ELSE amount_minor END) '
+          'AS total '
+          'FROM transactions '
+          'WHERE deleted_at IS NULL AND date >= ? '
+          'GROUP BY date, currency '
+          'ORDER BY date DESC, currency',
+          variables: [
+            Variable.withString(TransactionType.expense.name),
+            Variable.withString(from.toIso()),
+          ],
+          readsFrom: {_db.transactions},
+        )
+        .watch()
+        .map((rows) {
+          final totals = <LocalDate, List<Money>>{};
+          for (final row in rows) {
+            totals
+                .putIfAbsent(
+                  LocalDate.parse(row.read<String>('date')),
+                  () => [],
+                )
+                .add(
+                  Money(
+                    row.read<int>('total'),
+                    Currency.fromCode(row.read<String>('currency')),
+                  ),
+                );
+          }
+          return totals;
+        });
   }
 
   /// Convertit une ligne de la base en [Transaction].
@@ -108,9 +146,3 @@ final transactionRepositoryProvider = Provider<TransactionRepository>(
     ref.watch(clockProvider),
   ),
 );
-
-/// Dernières transactions avec leur catégorie, mises à jour en direct.
-final recentTransactionsProvider =
-    StreamProvider<List<TransactionWithCategory>>(
-      (ref) => ref.watch(transactionRepositoryProvider).watchRecent(),
-    );

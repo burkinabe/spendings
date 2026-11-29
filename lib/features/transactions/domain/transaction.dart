@@ -1,5 +1,6 @@
 import '../../../core/local_date.dart';
 import '../../../core/money/money.dart';
+import '../../categories/domain/category.dart';
 
 /// Sens d'une transaction.
 ///
@@ -58,3 +59,9 @@ String? normalizeNote(String? note) {
   final trimmed = note?.trim();
   return (trimmed == null || trimmed.isEmpty) ? null : trimmed;
 }
+
+/// Une transaction avec sa catégorie (`null` si introuvable localement).
+typedef TransactionWithCategory = ({
+  Transaction transaction,
+  Category? category,
+});

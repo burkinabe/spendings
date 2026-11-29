@@ -128,5 +128,67 @@
   "addExpenseSaveError": "Impossible d'enregistrer la dépense.",
   "@addExpenseSaveError": {
     "description": "Message affiché si l'enregistrement échoue."
+  },
+  "transactionsToday": "Aujourd'hui",
+  "@transactionsToday": {
+    "description": "En-tête des transactions du jour."
+  },
+  "transactionsYesterday": "Hier",
+  "@transactionsYesterday": {
+    "description": "En-tête des transactions de la veille."
+  },
+  "transactionsUnknownCategory": "Catégorie inconnue",
+  "@transactionsUnknownCategory": {
+    "description": "Nom affiché quand la catégorie d'une transaction est introuvable."
+  },
+  "settingsDevSection": "Développement",
+  "@settingsDevSection": {
+    "description": "En-tête de la section des réglages visible uniquement en débogage."
+  },
+  "settingsDemoGenerate": "Générer des données de démo",
+  "@settingsDemoGenerate": {
+    "description": "Crée des dépenses fictives sur 6 mois (débogage)."
+  },
+  "settingsDemoGenerateSubtitle": "Environ 300 dépenses sur 6 mois",
+  "@settingsDemoGenerateSubtitle": {
+    "description": "Sous-titre de l'entrée de génération des données de démo."
+  },
+  "settingsDemoDelete": "Supprimer les données de démo",
+  "@settingsDemoDelete": {
+    "description": "Supprime uniquement les dépenses fictives."
+  },
+  "settingsDemoDeleteConfirmTitle": "Supprimer les données de démo ?",
+  "@settingsDemoDeleteConfirmTitle": {
+    "description": "Titre de la confirmation de suppression des données de démo."
+  },
+  "settingsDemoDeleteConfirmBody": "Les dépenses fictives seront supprimées. Les dépenses saisies à la main sont conservées.",
+  "@settingsDemoDeleteConfirmBody": {
+    "description": "Texte de la confirmation de suppression des données de démo."
+  },
+  "commonCancel": "Annuler",
+  "@commonCancel": {
+    "description": "Bouton qui ferme une boîte de dialogue sans rien faire."
+  },
+  "commonDelete": "Supprimer",
+  "@commonDelete": {
+    "description": "Bouton de confirmation d'une suppression."
+  },
+  "settingsDemoGenerated": "{count, plural, =0{Aucune nouvelle dépense de démo} =1{1 dépense de démo ajoutée} other{{count} dépenses de démo ajoutées}}",
+  "@settingsDemoGenerated": {
+    "description": "Message après la génération des données de démo.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsDemoDeleted": "{count, plural, =0{Aucune dépense de démo à supprimer} =1{1 dépense de démo supprimée} other{{count} dépenses de démo supprimées}}",
+  "@settingsDemoDeleted": {
+    "description": "Message après la suppression des données de démo.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }
