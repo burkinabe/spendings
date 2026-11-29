@@ -55,3 +55,9 @@ d'une personne**.
   de montant localisés.
 - Riverpod pour l'état, go_router pour la route ; `/debts/people/:id` est
   déclarée après `new` pour ne pas l'avaler.
+
+## Notes d'implémentation
+
+- « Ordre de première apparition » (D3) suit l'ordre de `debtsProvider`,
+  la dette la plus récente d'abord : la devise de la dette la plus récente
+  d'une personne s'affiche en premier.

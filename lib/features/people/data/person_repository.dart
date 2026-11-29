@@ -35,6 +35,14 @@ class PersonRepository {
     return row == null ? null : toDomain(row);
   }
 
+  /// La personne non supprimée [id] en direct, ou `null` (détail, D9 de la
+  /// phase 2.7).
+  Stream<Person?> watchById(String id) =>
+      (_db.select(_db.people)
+            ..where((t) => t.id.equals(id) & t.deletedAt.isNull()))
+          .watchSingleOrNull()
+          .map((row) => row == null ? null : toDomain(row));
+
   /// Ajoute une personne et la renvoie.
   Future<Person> add({required String name, String? phone}) async {
     final person = Person(
@@ -145,4 +153,10 @@ final personRepositoryProvider = Provider<PersonRepository>(
 /// Personnes non supprimées, triées par nom, en direct.
 final peopleProvider = StreamProvider<List<Person>>(
   (ref) => ref.watch(personRepositoryProvider).watchAll(),
+);
+
+/// Une personne en direct, pour son détail (`null` si absente ou
+/// supprimée).
+final personByIdProvider = StreamProvider.family<Person?, String>(
+  (ref, id) => ref.watch(personRepositoryProvider).watchById(id),
 );
