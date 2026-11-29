@@ -9,6 +9,8 @@ import '../../../data/database/app_database.dart';
 import '../../../data/database/database_providers.dart';
 import '../../categories/data/category_repository.dart';
 import '../domain/transaction.dart';
+import '../domain/transaction_filter.dart';
+import '../domain/transaction_summary.dart';
 
 /// Accès aux transactions stockées dans la base locale.
 class TransactionRepository {
@@ -158,7 +160,13 @@ class TransactionRepository {
   ///
   /// Ordre total et stable : jour, puis dernière modification, puis `id`
   /// (décroissants). Augmenter [limit] étend la liste sans doublon ni trou.
-  Stream<List<TransactionWithCategory>> watchPage({required int limit}) {
+  ///
+  /// Seules les transactions qui passent [filter] sont lues (D3 de la phase
+  /// 1.6).
+  Stream<List<TransactionWithCategory>> watchPage({
+    required int limit,
+    TransactionFilter filter = TransactionFilter.none,
+  }) {
     final t = _db.transactions;
     final query =
         _db.select(t).join([
@@ -167,7 +175,7 @@ class TransactionRepository {
               _db.categories.id.equalsExp(t.categoryId),
             ),
           ])
-          ..where(t.deletedAt.isNull())
+          ..where(_matches(t, filter))
           ..orderBy([
             OrderingTerm.desc(t.date),
             OrderingTerm.desc(t.updatedAt),
@@ -190,21 +198,24 @@ class TransactionRepository {
 
   /// Total net signé de chaque jour à partir de [from] inclus, par devise
   /// (revenus positifs, dépenses négatives), calculé sur toutes les
-  /// transactions actives du jour.
+  /// transactions actives du jour qui passent [filter] (D4 de la phase 1.6).
   Stream<Map<LocalDate, List<Money>>> watchDailyTotals({
     required LocalDate from,
+    TransactionFilter filter = TransactionFilter.none,
   }) {
+    final where = _sqlWhere(filter);
     return _db
         .customSelect(
           'SELECT date, currency, '
           'SUM(CASE type WHEN ? THEN -amount_minor ELSE amount_minor END) '
           'AS total '
           'FROM transactions '
-          'WHERE deleted_at IS NULL AND date >= ? '
+          'WHERE ${where.sql} AND date >= ? '
           'GROUP BY date, currency '
           'ORDER BY date DESC, currency',
           variables: [
             Variable.withString(TransactionType.expense.name),
+            ...where.variables,
             Variable.withString(from.toIso()),
           ],
           readsFrom: {_db.transactions},
@@ -227,6 +238,86 @@ class TransactionRepository {
           }
           return totals;
         });
+  }
+
+  /// Revenus, dépenses et solde de **toutes** les transactions actives qui
+  /// passent [filter], une entrée par devise triée par code (D9 de la
+  /// phase 1.6).
+  Stream<List<CurrencySummary>> watchSummary(TransactionFilter filter) {
+    final where = _sqlWhere(filter);
+    return _db
+        .customSelect(
+          'SELECT currency, '
+          'SUM(CASE type WHEN ? THEN amount_minor ELSE 0 END) AS income, '
+          'SUM(CASE type WHEN ? THEN amount_minor ELSE 0 END) AS expense '
+          'FROM transactions '
+          'WHERE ${where.sql} '
+          'GROUP BY currency '
+          'ORDER BY currency',
+          variables: [
+            Variable.withString(TransactionType.income.name),
+            Variable.withString(TransactionType.expense.name),
+            ...where.variables,
+          ],
+          readsFrom: {_db.transactions},
+        )
+        .watch()
+        .map(
+          (rows) => [
+            for (final row in rows)
+              CurrencySummary(
+                income: Money(
+                  row.read<int>('income'),
+                  Currency.fromCode(row.read<String>('currency')),
+                ),
+                expense: Money(
+                  row.read<int>('expense'),
+                  Currency.fromCode(row.read<String>('currency')),
+                ),
+              ),
+          ],
+        );
+  }
+
+  /// Transactions actives qui passent [filter], pour les requêtes typées.
+  Expression<bool> _matches($TransactionsTable t, TransactionFilter filter) {
+    final month = filter.month;
+    final type = filter.type;
+    return [
+      t.deletedAt.isNull(),
+      if (month != null) ...[
+        t.date.isBiggerOrEqualValue(month.firstDay.toIso()),
+        t.date.isSmallerOrEqualValue(month.lastDay.toIso()),
+      ],
+      if (type != null) t.type.equals(type.name),
+      if (filter.categoryIds.isNotEmpty) t.categoryId.isIn(filter.categoryIds),
+    ].reduce((a, b) => a & b);
+  }
+
+  /// Même condition que [_matches], en SQL brut pour `customSelect`.
+  ({String sql, List<Variable<Object>> variables}) _sqlWhere(
+    TransactionFilter filter,
+  ) {
+    final month = filter.month;
+    final type = filter.type;
+    final ids = filter.categoryIds.toList();
+    return (
+      sql: [
+        'deleted_at IS NULL',
+        if (month != null) 'date BETWEEN ? AND ?',
+        if (type != null) 'type = ?',
+        if (ids.isNotEmpty)
+          'category_id IN (${List.filled(ids.length, '?').join(', ')})',
+      ].join(' AND '),
+      variables: [
+        if (month != null) ...[
+          Variable.withString(month.firstDay.toIso()),
+          Variable.withString(month.lastDay.toIso()),
+        ],
+        if (type != null) Variable.withString(type.name),
+        for (final id in ids) Variable.withString(id),
+      ],
+    );
   }
 
   /// Convertit une ligne de la base en [Transaction].

@@ -7,23 +7,18 @@ import '../../../app/theme.dart';
 import '../../../core/clock.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/local_date.dart';
-import '../../../core/money/money.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../categories/presentation/category_icons.dart';
 import '../data/transaction_list.dart';
 import '../data/transaction_repository.dart';
 import '../domain/day_group.dart';
 import '../domain/transaction.dart';
+import 'amount_format.dart';
 import 'day_label.dart';
+import 'transaction_filters.dart';
 import 'transaction_form_screen.dart';
 
-/// Montant signé pour l'affichage : `−2 500 F CFA`, `+10 000 F CFA`, `0 F CFA`.
-String formatSigned(Money amount, String locale) {
-  final text = amount.abs().format(locale);
-  if (amount.isNegative) return '−$text';
-  if (amount.isPositive) return '+$text';
-  return text;
-}
+export 'amount_format.dart' show formatSigned;
 
 class TransactionsScreen extends ConsumerStatefulWidget {
   const TransactionsScreen({super.key});
@@ -54,26 +49,46 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
           onPressed: () => _open(AppRoutes.newTransaction),
           child: const Icon(Icons.add),
         ),
-        body: switch (list) {
-          AsyncData(:final value) when value.isEmpty => EmptyState(
-            icon: Icons.receipt_long_outlined,
-            message: l10n.transactionsEmpty,
-          ),
-          AsyncData(:final value) => _DayGroupList(
-            value,
-            hidden: _hidden,
-            onTap: (id) => _open(AppRoutes.editTransaction(id)),
-            onDismissed: _dismiss,
-          ),
-          AsyncError() => Center(
-            child: Text(
-              l10n.transactionsLoadError,
-              style: TextStyle(color: Theme.of(context).colorScheme.error),
-            ),
-          ),
-          _ => const Center(child: CircularProgressIndicator()),
-        },
+        body: _body(context, list),
       ),
+    );
+  }
+
+  Widget _body(BuildContext context, AsyncValue<TransactionList> list) {
+    final l10n = context.l10n;
+    final filter = ref.watch(transactionFilterProvider);
+    final value = list.value;
+    // Liste vraiment vide : ni puces ni total, rien à filtrer.
+    if (value != null && value.isEmpty && !filter.isActive) {
+      return EmptyState(
+        icon: Icons.receipt_long_outlined,
+        message: l10n.transactionsEmpty,
+      );
+    }
+    final Widget content = switch (list) {
+      AsyncData(:final value) when value.isEmpty => _FilteredEmpty(
+        onClear: ref.read(transactionFilterProvider.notifier).clear,
+      ),
+      AsyncData(:final value) => _DayGroupList(
+        value,
+        hidden: _hidden,
+        showSummary: filter.isActive,
+        onTap: (id) => _open(AppRoutes.editTransaction(id)),
+        onDismissed: _dismiss,
+      ),
+      AsyncError() => Center(
+        child: Text(
+          l10n.transactionsLoadError,
+          style: TextStyle(color: Theme.of(context).colorScheme.error),
+        ),
+      ),
+      _ => const Center(child: CircularProgressIndicator()),
+    };
+    return Column(
+      children: [
+        const TransactionFilterBar(),
+        Expanded(child: content),
+      ],
     );
   }
 
@@ -148,6 +163,7 @@ class _DayGroupList extends ConsumerWidget {
   const _DayGroupList(
     this.list, {
     required this.hidden,
+    required this.showSummary,
     required this.onTap,
     required this.onDismissed,
   });
@@ -156,6 +172,9 @@ class _DayGroupList extends ConsumerWidget {
 
   /// Transactions à ne pas afficher (glissées, en cours de suppression).
   final Set<String> hidden;
+
+  /// Affiche le total de la sélection en tête (filtre actif, D9 de 1.6).
+  final bool showSummary;
 
   final ValueChanged<String> onTap;
   final ValueChanged<String> onDismissed;
@@ -185,6 +204,8 @@ class _DayGroupList extends ConsumerWidget {
       },
       child: CustomScrollView(
         slivers: [
+          if (showSummary)
+            const SliverToBoxAdapter(child: SelectionSummaryCard()),
           for (final group in groups)
             SliverMainAxisGroup(
               key: ValueKey(group.date),
@@ -354,6 +375,34 @@ class TransactionTile extends StatelessWidget {
               : null,
         ),
       ),
+    );
+  }
+}
+
+/// Aucun résultat avec les filtres actifs (D10 de la phase 1.6).
+class _FilteredEmpty extends StatelessWidget {
+  const _FilteredEmpty({required this.onClear});
+
+  final VoidCallback onClear;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Flexible(
+          child: EmptyState(
+            icon: Icons.filter_alt_off_outlined,
+            message: l10n.filtersEmpty,
+          ),
+        ),
+        FilledButton.tonal(
+          onPressed: onClear,
+          child: Text(l10n.filtersClearFilters),
+        ),
+        const SizedBox(height: 88),
+      ],
     );
   }
 }

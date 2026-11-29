@@ -8,6 +8,8 @@ import 'package:spendings/data/database/app_database.dart';
 import 'package:spendings/features/categories/data/default_categories.dart';
 import 'package:spendings/features/transactions/data/transaction_repository.dart';
 import 'package:spendings/features/transactions/domain/transaction.dart';
+import 'package:spendings/features/transactions/domain/transaction_filter.dart';
+import 'package:spendings/features/transactions/domain/transaction_summary.dart';
 
 void main() {
   late AppDatabase db;
@@ -161,6 +163,7 @@ void main() {
     String currency = 'XOF',
     DateTime? updatedAt,
     DateTime? deletedAt,
+    String? categoryId,
   }) => db
       .into(db.transactions)
       .insert(
@@ -173,7 +176,7 @@ void main() {
           amountMinor: amount,
           currency: currency,
           date: date,
-          categoryId: food,
+          categoryId: categoryId ?? food,
         ),
       );
 
@@ -392,6 +395,175 @@ void main() {
         [Money(-2000, Currency.xof)],
         [Money(2500, Currency.xof)],
       ]);
+    });
+  });
+
+  group('filtres', () {
+    final salary = defaultCategoryId('salary');
+    final oct31 = LocalDate(2026, 10, 31);
+    final nov1 = LocalDate(2026, 11, 1);
+    final nov30 = LocalDate(2026, 11, 30);
+    final dec1 = LocalDate(2026, 12, 1);
+
+    Future<void> seed() async {
+      await insertRow('f01', oct31, 100);
+      await insertRow('f02', nov1, 200);
+      await insertRow('f03', nov30, 400, categoryId: transport);
+      await insertRow(
+        'f04',
+        nov30,
+        10000,
+        type: TransactionType.income,
+        categoryId: salary,
+      );
+      await insertRow('f05', dec1, 800);
+      await insertRow('f06', nov1, 5000, deletedAt: now);
+      await insertRow('f07', nov1, 300, currency: 'EUR');
+    }
+
+    Future<List<int>> amounts(TransactionFilter filter) async => [
+      for (final item
+          in await repository.watchPage(limit: 100, filter: filter).first)
+        item.transaction.amount.minorUnits,
+    ];
+
+    final november = TransactionFilter(month: YearMonth(2026, 11));
+
+    test('par mois : bornes incluses, mois voisins exclus', () async {
+      await seed();
+      expect(await amounts(november), unorderedEquals([200, 400, 10000, 300]));
+    });
+
+    test('par type et par catégories', () async {
+      await seed();
+      expect(
+        await amounts(const TransactionFilter(type: TransactionType.income)),
+        [10000],
+      );
+      expect(
+        await amounts(TransactionFilter(categoryIds: {transport, salary})),
+        unorderedEquals([400, 10000]),
+      );
+    });
+
+    test('critères combinés', () async {
+      await seed();
+      expect(
+        await amounts(
+          TransactionFilter(
+            month: YearMonth(2026, 11),
+            type: TransactionType.expense,
+            categoryIds: {food},
+          ),
+        ),
+        unorderedEquals([200, 300]),
+      );
+      expect(
+        await amounts(
+          TransactionFilter(
+            month: YearMonth(2026, 12),
+            categoryIds: {transport},
+          ),
+        ),
+        isEmpty,
+      );
+    });
+
+    test('pagination filtrée sans doublon ni trou', () async {
+      for (var i = 0; i < 30; i++) {
+        await insertRow(
+          'p${i.toString().padLeft(3, '0')}',
+          LocalDate(2026, 11, 1 + i % 10),
+          1,
+          categoryId: i.isEven ? food : transport,
+        );
+      }
+      final filter = TransactionFilter(categoryIds: {food});
+      final all = await repository.watchPage(limit: 100, filter: filter).first;
+      final first = await repository.watchPage(limit: 8, filter: filter).first;
+      final second = await repository
+          .watchPage(limit: 16, filter: filter)
+          .first;
+
+      expect(all, hasLength(15));
+      expect(first.map((i) => i.transaction.id), [
+        for (final i in all.take(8)) i.transaction.id,
+      ]);
+      expect(second.map((i) => i.transaction.id), [
+        for (final i in all.take(16)) i.transaction.id,
+      ]);
+    });
+
+    test('totaux du jour filtrés', () async {
+      await seed();
+      final totals = await repository
+          .watchDailyTotals(
+            from: oct31,
+            filter: const TransactionFilter(type: TransactionType.expense),
+          )
+          .first;
+
+      expect(totals[nov30], [Money(-400, Currency.xof)]);
+      expect(totals[nov1], [
+        Money(-300, Currency.eur),
+        Money(-200, Currency.xof),
+      ]);
+    });
+
+    test(
+      'résumé : revenus, dépenses, solde par devise, sans tombstone',
+      () async {
+        await seed();
+        final summary = await repository.watchSummary(november).first;
+
+        expect(summary, [
+          CurrencySummary(
+            income: Money(0, Currency.eur),
+            expense: Money(300, Currency.eur),
+          ),
+          CurrencySummary(
+            income: Money(10000, Currency.xof),
+            expense: Money(600, Currency.xof),
+          ),
+        ]);
+        expect(summary.last.balance, Money(9400, Currency.xof));
+        expect(
+          await repository
+              .watchSummary(TransactionFilter(month: YearMonth(2026, 1)))
+              .first,
+          isEmpty,
+        );
+      },
+    );
+
+    test('résumé exact au-delà de la première page', () async {
+      for (var i = 0; i < 150; i++) {
+        await insertRow(
+          's${i.toString().padLeft(3, '0')}',
+          LocalDate(2026, 11, 1 + i % 28),
+          100,
+        );
+      }
+      final summary = await repository.watchSummary(november).first;
+      expect(summary.single.expense, Money(15000, Currency.xof));
+    });
+
+    test('le résumé réagit aux changements', () async {
+      final created = await add(1000, LocalDate(2026, 11, 5));
+      final stream = repository.watchSummary(november);
+      final expectation = expectLater(
+        stream.map((s) => s.single.expense.minorUnits),
+        emitsInOrder([1000, 3000]),
+      );
+      await pumpEventQueue();
+      await repository.updateTransaction(
+        id: created.id,
+        type: TransactionType.expense,
+        amount: Money(3000, Currency.xof),
+        date: LocalDate(2026, 11, 5),
+        categoryId: food,
+      );
+      await expectation;
     });
   });
 }
