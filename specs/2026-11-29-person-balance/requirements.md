@@ -61,3 +61,12 @@ d'une personne**.
 - « Ordre de première apparition » (D3) suit l'ordre de `debtsProvider`,
   la dette la plus récente d'abord : la devise de la dette la plus récente
   d'une personne s'affiche en premier.
+- D4 : « Tu lui dois … » s'affiche dans la couleur du texte, et non en
+  rouge. Les listes de 2.3 montrent les dettes « je dois » ainsi, et le
+  rouge y est réservé au statut « en retard » : le rouge aurait laissé
+  croire à un retard.
+- D5 : `PersonTile` garde le téléphone en sous-titre quand aucun solde
+  n'est donné (choix de la personne dans le formulaire de dette).
+- D7 : le détail relaie au retour le résultat du formulaire
+  (`PersonDeleted`, `PersonGone`) ; l'écran Personnes l'affiche comme
+  avant, « Annuler » compris.

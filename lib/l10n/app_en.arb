@@ -177,5 +177,11 @@
   "debtFormEditTitleLoan": "Edit loan",
   "debtFormBelowRepaid": "Already repaid: {amount}. The amount can't be lower.",
   "debtFormDateAfterRepayment": "The date must be on or before the first repayment.",
-  "debtFormCurrencyLocked": "Currency locked: repayments exist."
+  "debtFormCurrencyLocked": "Currency locked: repayments exist.",
+  "personBalanceOwesMe": "Owes you {amount}",
+  "personBalanceIOwe": "You owe {amount}",
+  "personBalanceSettled": "All square",
+  "personDetailTitle": "Person",
+  "personDetailEdit": "Edit",
+  "personDetailNoDebts": "No debts with this person."
 }

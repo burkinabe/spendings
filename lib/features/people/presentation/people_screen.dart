@@ -4,10 +4,13 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/money/money.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../categories/presentation/category_icons.dart';
+import '../../debts/data/debt_repository.dart';
 import '../data/person_repository.dart';
 import '../domain/person.dart';
+import 'person_balance_text.dart';
 import 'person_form_screen.dart';
 
 /// Liste des personnes, triée par nom ; « + » pour ajouter, toucher une
@@ -26,6 +29,8 @@ class _PeopleScreenState extends ConsumerState<PeopleScreen> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final people = ref.watch(peopleProvider);
+    // Soldes en direct ; une personne sans dette est quitte (D5, D8).
+    final balances = ref.watch(personBalancesProvider).value ?? const {};
     return ScaffoldMessenger(
       key: _messengerKey,
       child: Scaffold(
@@ -52,7 +57,9 @@ class _PeopleScreenState extends ConsumerState<PeopleScreen> {
               for (final person in value)
                 PersonTile(
                   person,
-                  onTap: () => _open(AppRoutes.editPerson(person.id)),
+                  balance: balances[person.id] ?? const [],
+                  // Toucher ouvre le détail de la personne (D5).
+                  onTap: () => _open(AppRoutes.personDetail(person.id)),
                 ),
             ],
           ),
@@ -115,12 +122,17 @@ Color personColor(String id) {
   return Color(CategoryColors.palette[hash % CategoryColors.palette.length]);
 }
 
-/// Ligne d'une personne : pastille d'initiales, nom, téléphone.
+/// Ligne d'une personne : pastille d'initiales, nom, et en sous-titre son
+/// solde net si [balance] est donné (D5 de la phase 2.7), sinon son
+/// téléphone.
 class PersonTile extends StatelessWidget {
-  const PersonTile(this.person, {super.key, this.onTap});
+  const PersonTile(this.person, {super.key, this.onTap, this.balance});
 
   final Person person;
   final VoidCallback? onTap;
+
+  /// Solde net par devise ; vide : quitte.
+  final List<Money>? balance;
 
   @override
   Widget build(BuildContext context) {
@@ -133,7 +145,10 @@ class PersonTile extends StatelessWidget {
         ),
       ),
       title: Text(person.name),
-      subtitle: person.phone == null ? null : Text(person.phone!),
+      subtitle: switch (balance) {
+        final balance? => PersonBalanceText(balance),
+        null => person.phone == null ? null : Text(person.phone!),
+      },
       onTap: onTap,
     );
   }
