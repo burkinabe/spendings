@@ -149,6 +149,30 @@
   "@transactionFormTypeIncome": {
     "description": "Choix « revenu » du sélecteur de type."
   },
+  "transactionFormEditExpenseTitle": "Modifier la dépense",
+  "@transactionFormEditExpenseTitle": {
+    "description": "Titre du formulaire en modification d'une dépense."
+  },
+  "transactionFormEditIncomeTitle": "Modifier le revenu",
+  "@transactionFormEditIncomeTitle": {
+    "description": "Titre du formulaire en modification d'un revenu."
+  },
+  "transactionFormUpdated": "Modifications enregistrées",
+  "@transactionFormUpdated": {
+    "description": "Message affiché après la modification d'une transaction."
+  },
+  "transactionsDeleted": "Transaction supprimée",
+  "@transactionsDeleted": {
+    "description": "Message affiché après la suppression d'une transaction."
+  },
+  "transactionsUndo": "Annuler",
+  "@transactionsUndo": {
+    "description": "Action du message de suppression : restaure la transaction."
+  },
+  "transactionsGone": "Cette transaction n'existe plus.",
+  "@transactionsGone": {
+    "description": "Message affiché quand la transaction modifiée a été supprimée entre-temps."
+  },
   "transactionsToday": "Aujourd'hui",
   "@transactionsToday": {
     "description": "En-tête des transactions du jour."

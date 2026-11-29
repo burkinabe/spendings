@@ -36,6 +36,22 @@ La base SQLite locale est la source de vérité de l'interface. Code : `lib/data
   sur les jours chargés (`watchDailyTotals`), jamais à partir des seules
   lignes chargées : une page peut couper une journée.
 
+## Modifier, supprimer, restaurer
+
+`TransactionRepository` (`lib/features/transactions/data/transaction_repository.dart`) :
+
+- `updateTransaction` et `delete` ne touchent qu'une transaction **active**
+  (`deleted_at IS NULL`) et renvoient `false` sinon ;
+- `delete` est une suppression **logique** : `deleted_at` et `updated_at` à
+  maintenant, la ligne reste en base (*tombstone*) ;
+- `restore` remet `deleted_at` à nul, seulement sur une ligne supprimée ;
+- chaque écriture met `device_id` à cet appareil et garantit un
+  `updated_at` **strictement plus récent** que le précédent (+1 ms si
+  l'horloge n'a pas avancé), pour que la dernière action l'emporte à la
+  synchronisation (*last-writer-wins*).
+
+Aucun `DELETE` SQL sur une transaction, sauf pour les données de démo.
+
 ## Données de démo (débogage)
 
 `DemoDataService` (`lib/features/settings/data/demo_data.dart`) génère des

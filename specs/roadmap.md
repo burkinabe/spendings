@@ -21,7 +21,7 @@ L'ordre suit le choix : **dépenses/revenus d'abord** (en local), puis **dettes/
 - **1.2 Ajouter une dépense** ✅ — formulaire montant / date / catégorie / note, enregistrement en local. Spec : [2026-11-28-add-expense](2026-11-28-add-expense/).
 - **1.3 Liste des transactions** ✅ — liste réactive triée par date, groupée par jour. Spec : [2026-11-28-transaction-list](2026-11-28-transaction-list/).
 - **1.4 Ajouter un revenu** ✅ — même formulaire avec type `income`, couleurs distinctes. Spec : [2026-11-29-add-income](2026-11-29-add-income/).
-- **1.5 Modifier / supprimer** — édition, suppression logique avec « Annuler ».
+- **1.5 Modifier / supprimer** ✅ — édition, suppression logique avec « Annuler ». Spec : [2026-11-29-edit-transaction](2026-11-29-edit-transaction/).
 - **1.6 Filtres** — par période (mois), par type, par catégorie.
 - **1.7 Gérer les catégories** — créer, renommer, changer icône/couleur, archiver.
 - **1.8 Devise par défaut** — réglage de la devise, appliqué aux nouvelles saisies.

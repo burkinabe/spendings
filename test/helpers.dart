@@ -17,6 +17,20 @@ AppDatabase memoryDatabase() => AppDatabase(
   DatabaseConnection(NativeDatabase.memory(), closeStreamsSynchronously: true),
 );
 
+/// Ferme [db] à la fin du test, **après** avoir démonté l'application.
+///
+/// Après un test en échec, l'arbre de widgets est encore monté quand les
+/// `tearDown` s'exécutent : ses flux Drift restent abonnés, et `db.close()`
+/// attend des requêtes que l'horloge simulée de `testWidgets` ne fait plus
+/// avancer. Sans ce démontage, chaque échec bloquait les tests suivants du
+/// fichier pendant plusieurs minutes.
+void closeAfterUnmount(WidgetTester tester, AppDatabase db) {
+  addTearDown(() async {
+    await tester.pumpWidget(const SizedBox.shrink());
+    await db.close();
+  });
+}
+
 /// Lance l'application complète, en français par défaut, à la date [testNow],
 /// sur une base en mémoire neuve (fermée à la fin du test), et la renvoie.
 Future<AppDatabase> pumpApp(
@@ -25,7 +39,7 @@ Future<AppDatabase> pumpApp(
   DateTime Function()? clock,
 }) async {
   final db = memoryDatabase();
-  addTearDown(db.close);
+  closeAfterUnmount(tester, db);
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
