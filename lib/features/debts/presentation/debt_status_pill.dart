@@ -51,11 +51,15 @@ class DebtStatusPill extends StatelessWidget {
         children: [
           ExcludeSemantics(child: Icon(icon, size: 14, color: color)),
           const SizedBox(width: 4),
-          Text(
-            label,
-            style: theme.textTheme.labelSmall?.copyWith(
-              color: color,
-              fontWeight: FontWeight.w600,
+          // Écran étroit ou grand texte : le libellé passe à la ligne
+          // plutôt que de déborder (360 dp, texte à 150 % et plus).
+          Flexible(
+            child: Text(
+              label,
+              style: theme.textTheme.labelSmall?.copyWith(
+                color: color,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
         ],
