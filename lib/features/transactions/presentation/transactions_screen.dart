@@ -11,9 +11,11 @@ import '../../../core/money/money.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../categories/presentation/category_icons.dart';
 import '../data/transaction_list.dart';
+import '../data/transaction_repository.dart';
 import '../domain/day_group.dart';
 import '../domain/transaction.dart';
 import 'day_label.dart';
+import 'transaction_form_screen.dart';
 
 /// Montant signé pour l'affichage : `−2 500 F CFA`, `+10 000 F CFA`, `0 F CFA`.
 String formatSigned(Money amount, String locale) {
@@ -23,31 +25,46 @@ String formatSigned(Money amount, String locale) {
   return text;
 }
 
-class TransactionsScreen extends ConsumerWidget {
+class TransactionsScreen extends ConsumerStatefulWidget {
   const TransactionsScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<TransactionsScreen> createState() => _TransactionsScreenState();
+}
+
+class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
+  /// Messager propre à l'onglet : ses messages s'affichent dans ce Scaffold,
+  /// qui remonte le bouton « + » au lieu de le recouvrir.
+  final _messengerKey = GlobalKey<ScaffoldMessengerState>();
+
+  /// Transactions glissées, masquées sans attendre la réémission de la
+  /// liste (D9 de la phase 1.5).
+  final _hidden = <String>{};
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = context.l10n;
     final list = ref.watch(transactionListProvider);
-    // Messager propre à l'onglet : ses messages s'affichent dans ce Scaffold,
-    // qui remonte le bouton « + » au lieu de le recouvrir.
     return ScaffoldMessenger(
+      key: _messengerKey,
       child: Scaffold(
         appBar: AppBar(title: Text(l10n.navTransactions)),
-        floatingActionButton: Builder(
-          builder: (context) => FloatingActionButton(
-            tooltip: l10n.transactionsAdd,
-            onPressed: () => _addTransaction(context),
-            child: const Icon(Icons.add),
-          ),
+        floatingActionButton: FloatingActionButton(
+          tooltip: l10n.transactionsAdd,
+          onPressed: () => _open(AppRoutes.newTransaction),
+          child: const Icon(Icons.add),
         ),
         body: switch (list) {
           AsyncData(:final value) when value.isEmpty => EmptyState(
             icon: Icons.receipt_long_outlined,
             message: l10n.transactionsEmpty,
           ),
-          AsyncData(:final value) => _DayGroupList(value),
+          AsyncData(:final value) => _DayGroupList(
+            value,
+            hidden: _hidden,
+            onTap: (id) => _open(AppRoutes.editTransaction(id)),
+            onDismissed: _dismiss,
+          ),
           AsyncError() => Center(
             child: Text(
               l10n.transactionsLoadError,
@@ -60,31 +77,104 @@ class TransactionsScreen extends ConsumerWidget {
     );
   }
 
-  Future<void> _addTransaction(BuildContext context) async {
-    final messenger = ScaffoldMessenger.of(context);
+  /// Ouvre le formulaire à [location], puis affiche le message de son
+  /// résultat (D10 de la phase 1.5).
+  Future<void> _open(String location) async {
+    final result = await context.push<TransactionFormResult>(location);
+    if (!mounted) return;
     final l10n = context.l10n;
-    final saved = await context.push<TransactionType>(AppRoutes.newTransaction);
-    final message = switch (saved) {
-      TransactionType.expense => l10n.transactionFormExpenseSaved,
-      TransactionType.income => l10n.transactionFormIncomeSaved,
-      null => null,
-    };
-    if (message != null) {
-      messenger.showSnackBar(SnackBar(content: Text(message)));
+    switch (result) {
+      case TransactionAdded(type: TransactionType.expense):
+        _show(l10n.transactionFormExpenseSaved);
+      case TransactionAdded(type: TransactionType.income):
+        _show(l10n.transactionFormIncomeSaved);
+      case TransactionUpdated():
+        _show(l10n.transactionFormUpdated);
+      case TransactionDeleted(:final id):
+        _showDeleted(id);
+      case TransactionGone():
+        _show(l10n.transactionsGone);
+      case null:
+        break;
     }
+  }
+
+  Future<void> _dismiss(String id) async {
+    setState(() => _hidden.add(id));
+    final deleted = await ref.read(transactionRepositoryProvider).delete(id);
+    if (!mounted) return;
+    if (deleted) {
+      _showDeleted(id);
+    } else {
+      _show(context.l10n.transactionsGone);
+    }
+  }
+
+  void _show(String message) {
+    _messengerKey.currentState
+      ?..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  /// « Transaction supprimée » avec « Annuler », pendant 5 secondes ; une
+  /// nouvelle suppression remplace le message (D8 de la phase 1.5).
+  void _showDeleted(String id) {
+    final l10n = context.l10n;
+    _messengerKey.currentState
+      ?..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(l10n.transactionsDeleted),
+          duration: const Duration(seconds: 5),
+          // Avec une action, un message reste affiché par défaut.
+          persist: false,
+          action: SnackBarAction(
+            label: l10n.transactionsUndo,
+            onPressed: () => _undo(id),
+          ),
+        ),
+      );
+  }
+
+  Future<void> _undo(String id) async {
+    await ref.read(transactionRepositoryProvider).restore(id);
+    if (mounted) setState(() => _hidden.remove(id));
   }
 }
 
 /// Liste groupée par jour, en-têtes collants, page suivante chargée à
 /// l'approche du bas.
 class _DayGroupList extends ConsumerWidget {
-  const _DayGroupList(this.list);
+  const _DayGroupList(
+    this.list, {
+    required this.hidden,
+    required this.onTap,
+    required this.onDismissed,
+  });
 
   final TransactionList list;
+
+  /// Transactions à ne pas afficher (glissées, en cours de suppression).
+  final Set<String> hidden;
+
+  final ValueChanged<String> onTap;
+  final ValueChanged<String> onDismissed;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final today = LocalDate.fromDateTime(ref.watch(clockProvider)());
+    final groups = [
+      for (final group in list.groups)
+        if (group.items.any((i) => !hidden.contains(i.transaction.id)))
+          DayGroup(
+            date: group.date,
+            totals: group.totals,
+            items: [
+              for (final item in group.items)
+                if (!hidden.contains(item.transaction.id)) item,
+            ],
+          ),
+    ];
     return NotificationListener<ScrollNotification>(
       onNotification: (notification) {
         final metrics = notification.metrics;
@@ -95,7 +185,7 @@ class _DayGroupList extends ConsumerWidget {
       },
       child: CustomScrollView(
         slivers: [
-          for (final group in list.groups)
+          for (final group in groups)
             SliverMainAxisGroup(
               key: ValueKey(group.date),
               slivers: [
@@ -104,7 +194,12 @@ class _DayGroupList extends ConsumerWidget {
                 ),
                 SliverList.list(
                   children: [
-                    for (final item in group.items) TransactionTile(item),
+                    for (final item in group.items)
+                      _DismissibleTile(
+                        item,
+                        onTap: () => onTap(item.transaction.id),
+                        onDismissed: () => onDismissed(item.transaction.id),
+                      ),
                   ],
                 ),
               ],
@@ -183,11 +278,48 @@ class _DayHeader extends StatelessWidget {
   }
 }
 
-/// Ligne d'une transaction : catégorie, note, montant signé.
-class TransactionTile extends StatelessWidget {
-  const TransactionTile(this.item, {super.key});
+/// Ligne qu'on glisse vers la gauche pour la supprimer (D7 de la phase 1.5).
+class _DismissibleTile extends StatelessWidget {
+  const _DismissibleTile(
+    this.item, {
+    required this.onTap,
+    required this.onDismissed,
+  });
 
   final TransactionWithCategory item;
+  final VoidCallback onTap;
+  final VoidCallback onDismissed;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    return Dismissible(
+      key: ValueKey(item.transaction.id),
+      direction: DismissDirection.endToStart,
+      onDismissed: (_) => onDismissed(),
+      background: ColoredBox(
+        color: colorScheme.error,
+        child: Align(
+          alignment: AlignmentDirectional.centerEnd,
+          child: Padding(
+            padding: const EdgeInsetsDirectional.only(end: 24),
+            child: Icon(Icons.delete_outline, color: colorScheme.onError),
+          ),
+        ),
+      ),
+      child: TransactionTile(item, onTap: onTap),
+    );
+  }
+}
+
+/// Ligne d'une transaction : catégorie, note, montant signé.
+class TransactionTile extends StatelessWidget {
+  const TransactionTile(this.item, {super.key, this.onTap});
+
+  final TransactionWithCategory item;
+
+  /// Ouvre la modification (D1 de la phase 1.5).
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -195,6 +327,7 @@ class TransactionTile extends StatelessWidget {
     final locale = Localizations.localeOf(context).toLanguageTag();
     final note = transaction.note;
     return ListTile(
+      onTap: onTap,
       leading: CircleAvatar(
         backgroundColor: category == null ? null : Color(category.color),
         foregroundColor: Colors.white,

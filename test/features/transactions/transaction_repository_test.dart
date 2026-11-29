@@ -260,4 +260,138 @@ void main() {
       await expectation;
     });
   });
+
+  group('modifier, supprimer, restaurer', () {
+    final day = LocalDate(2026, 11, 28);
+
+    Future<TransactionRow> rowOf(String id) =>
+        (db.select(db.transactions)..where((t) => t.id.equals(id))).getSingle();
+
+    test('findById renvoie la transaction active, sinon null', () async {
+      final created = await add(1500, day, note: 'pain');
+      expect((await repository.findById(created.id))?.note, 'pain');
+      expect(await repository.findById('inconnu'), isNull);
+      await repository.delete(created.id);
+      expect(await repository.findById(created.id), isNull);
+    });
+
+    test('modifie tous les champs et avance updatedAt', () async {
+      final created = await add(1500, day);
+      now = now.add(const Duration(minutes: 5));
+
+      final ok = await repository.updateTransaction(
+        id: created.id,
+        type: TransactionType.income,
+        amount: Money(9000, Currency.xof),
+        date: LocalDate(2026, 11, 20),
+        categoryId: defaultCategoryId('salary'),
+        note: '  avance  ',
+      );
+
+      expect(ok, isTrue);
+      final row = await rowOf(created.id);
+      expect(row.type, TransactionType.income);
+      expect(row.amountMinor, 9000);
+      expect(row.date, LocalDate(2026, 11, 20));
+      expect(row.categoryId, defaultCategoryId('salary'));
+      expect(row.note, 'avance');
+      expect(row.updatedAt, now);
+      expect(row.deletedAt, isNull);
+    });
+
+    test("updatedAt avance même si l'horloge n'a pas bougé", () async {
+      final created = await add(1500, day);
+      final before = (await rowOf(created.id)).updatedAt;
+      await repository.delete(created.id);
+      final deleted = (await rowOf(created.id)).updatedAt;
+      await repository.restore(created.id);
+      final restored = (await rowOf(created.id)).updatedAt;
+
+      expect(deleted.isAfter(before), isTrue);
+      expect(restored.isAfter(deleted), isTrue);
+    });
+
+    test('suppression logique : la ligne reste en base', () async {
+      final created = await add(1500, day);
+      now = now.add(const Duration(minutes: 1));
+
+      expect(await repository.delete(created.id), isTrue);
+
+      final row = await rowOf(created.id);
+      expect(row.deletedAt, now);
+      expect(row.updatedAt, now);
+      expect(await repository.watchPage(limit: 10).first, isEmpty);
+      expect(await repository.delete(created.id), isFalse);
+    });
+
+    test('une transaction supprimée ne se modifie pas', () async {
+      final created = await add(1500, day);
+      await repository.delete(created.id);
+
+      final ok = await repository.updateTransaction(
+        id: created.id,
+        type: TransactionType.expense,
+        amount: Money(1, Currency.xof),
+        date: day,
+        categoryId: food,
+      );
+
+      expect(ok, isFalse);
+      final row = await rowOf(created.id);
+      expect(row.amountMinor, 1500);
+      expect(row.deletedAt, isNotNull);
+      expect(
+        await repository.updateTransaction(
+          id: 'inconnu',
+          type: TransactionType.expense,
+          amount: Money(1, Currency.xof),
+          date: day,
+          categoryId: food,
+        ),
+        isFalse,
+      );
+    });
+
+    test('restaurer annule la suppression, une seule fois', () async {
+      final created = await add(1500, day);
+      expect(await repository.restore(created.id), isFalse);
+      await repository.delete(created.id);
+
+      expect(await repository.restore(created.id), isTrue);
+      expect((await rowOf(created.id)).deletedAt, isNull);
+      expect(await repository.restore(created.id), isFalse);
+    });
+
+    test('la liste et les totaux réagissent à chaque opération', () async {
+      final created = await add(1500, day);
+      await add(500, day);
+      final totals = <List<Money>?>[];
+      final sub = repository
+          .watchDailyTotals(from: day)
+          .listen((t) => totals.add(t[day]));
+      addTearDown(sub.cancel);
+      Future<void> settle() => pumpEventQueue();
+
+      await settle();
+      await repository.delete(created.id);
+      await settle();
+      await repository.restore(created.id);
+      await settle();
+      await repository.updateTransaction(
+        id: created.id,
+        type: TransactionType.income,
+        amount: Money(3000, Currency.xof),
+        date: day,
+        categoryId: defaultCategoryId('salary'),
+      );
+      await settle();
+
+      expect(totals, [
+        [Money(-2000, Currency.xof)],
+        [Money(-500, Currency.xof)],
+        [Money(-2000, Currency.xof)],
+        [Money(2500, Currency.xof)],
+      ]);
+    });
+  });
 }

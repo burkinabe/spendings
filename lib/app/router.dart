@@ -24,6 +24,11 @@ abstract final class AppRoutes {
   /// Formulaire ouvert sur Revenu (D3 de la phase 1.4).
   static const newIncome = '$newTransaction?type=income';
 
+  static const editTransactionSegment = ':id/edit';
+
+  /// Modification de la transaction [id] (D1 de la phase 1.5).
+  static String editTransaction(String id) => '$transactions/$id/edit';
+
   static const categoriesSegment = 'categories';
   static const categories = '$settings/$categoriesSegment';
 }
@@ -64,6 +69,13 @@ final routerProvider = Provider<GoRouter>((ref) {
                               TransactionType.income.name
                           ? TransactionType.income
                           : TransactionType.expense,
+                    ),
+                  ),
+                  GoRoute(
+                    path: AppRoutes.editTransactionSegment,
+                    parentNavigatorKey: rootNavigatorKey,
+                    builder: (context, state) => TransactionFormScreen(
+                      transactionId: state.pathParameters['id'],
                     ),
                   ),
                 ],

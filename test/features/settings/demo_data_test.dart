@@ -165,7 +165,7 @@ void main() {
       required bool debug,
     }) async {
       final db = memoryDatabase();
-      addTearDown(db.close);
+      closeAfterUnmount(tester, db);
       await tester.pumpWidget(
         ProviderScope(
           overrides: [

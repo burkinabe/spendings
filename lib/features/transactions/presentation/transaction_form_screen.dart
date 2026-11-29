@@ -9,6 +9,7 @@ import '../../../core/format/date_format.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/local_date.dart';
 import '../../../core/money/money.dart';
+import '../../../core/widgets/empty_state.dart';
 import '../../categories/data/category_repository.dart';
 import '../../categories/domain/category.dart';
 import '../../categories/presentation/category_icons.dart';
@@ -35,20 +36,57 @@ enum AmountError { required, invalid, notPositive, tooLarge }
   return (amount: amount, error: null);
 }
 
-/// Écran plein « Nouvelle dépense » / « Nouveau revenu » : type, montant,
-/// catégorie, date, note.
+/// Résultat du formulaire, affiché par l'onglet Transactions (D10 de la
+/// phase 1.5). Fermer sans résultat (retour, ou aucun changement) n'affiche
+/// rien.
+sealed class TransactionFormResult {
+  const TransactionFormResult();
+}
+
+/// Une nouvelle transaction de type [type] a été enregistrée.
+final class TransactionAdded extends TransactionFormResult {
+  const TransactionAdded(this.type);
+
+  final TransactionType type;
+}
+
+/// La transaction modifiée a été enregistrée.
+final class TransactionUpdated extends TransactionFormResult {
+  const TransactionUpdated();
+}
+
+/// La transaction [id] a été supprimée (logiquement) : « Annuler » possible.
+final class TransactionDeleted extends TransactionFormResult {
+  const TransactionDeleted(this.id);
+
+  final String id;
+}
+
+/// La transaction modifiée n'existe plus (D11 de la phase 1.5).
+final class TransactionGone extends TransactionFormResult {
+  const TransactionGone();
+}
+
+/// Écran plein de saisie ou de modification d'une transaction : type,
+/// montant, catégorie, date, note.
 ///
-/// Se ferme avec le type enregistré quand la transaction est enregistrée.
+/// Saisie ([transactionId] nul) : dépense en 3 interactions, montant
+/// (focus automatique), catégorie, Enregistrer ; un revenu demande en plus
+/// de choisir le type. Modification : formulaire pré-rempli, sans focus
+/// automatique, avec une action Supprimer.
 ///
-/// Dépense en 3 interactions : montant (focus automatique), catégorie,
-/// Enregistrer ; un revenu demande en plus de choisir le type.
+/// Se ferme avec un [TransactionFormResult], ou sans résultat.
 class TransactionFormScreen extends ConsumerStatefulWidget {
   const TransactionFormScreen({
     super.key,
     this.initialType = TransactionType.expense,
+    this.transactionId,
   });
 
   final TransactionType initialType;
+
+  /// Transaction à modifier ; `null` pour une nouvelle saisie.
+  final String? transactionId;
 
   @override
   ConsumerState<TransactionFormScreen> createState() =>
@@ -66,7 +104,23 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
   bool _categoryMissing = false;
   bool _saving = false;
 
+  /// Transaction modifiée, telle que chargée (mode modification).
+  Transaction? _original;
+
+  bool get _editing => widget.transactionId != null;
+
+  /// La transaction à modifier n'existe pas ou plus à l'ouverture.
+  bool _gone = false;
+
+  bool get _loading => _editing && _original == null && !_gone;
+
   LocalDate get _today => LocalDate.fromDateTime(ref.read(clockProvider)());
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.transactionId case final id?) _load(id);
+  }
 
   @override
   void dispose() {
@@ -75,14 +129,40 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
     super.dispose();
   }
 
+  Future<void> _load(String id) async {
+    final transaction = await ref
+        .read(transactionRepositoryProvider)
+        .findById(id);
+    if (!mounted) return;
+    if (transaction == null) {
+      // Affiché sur place : un lien direct n'a personne pour afficher le
+      // résultat (D11 de la phase 1.5).
+      setState(() => _gone = true);
+      return;
+    }
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    setState(() {
+      _original = transaction;
+      _type = transaction.type;
+      _date = transaction.date;
+      _categoryId = transaction.categoryId;
+      _amountController.text = transaction.amount.format(
+        locale,
+        withSymbol: false,
+      );
+      _noteController.text = transaction.note ?? '';
+    });
+  }
+
   Future<void> _pickDate() async {
-    final today = _today.toDateTime();
+    final today = _today;
     final picked = await showDatePicker(
       context: context,
       initialDate: _date.toDateTime(),
       firstDate: DateTime(2000),
-      lastDate: today,
-      currentDate: today,
+      // Une date future (horloge changée depuis) reste affichable.
+      lastDate: (_date.isAfter(today) ? _date : today).toDateTime(),
+      currentDate: today.toDateTime(),
     );
     if (picked != null) setState(() => _date = LocalDate.fromDateTime(picked));
   }
@@ -98,23 +178,49 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
     final categoryId = _categoryId;
     if (amount == null || categoryId == null) return;
 
-    setState(() => _saving = true);
     final type = _type;
+    final note = normalizeNote(_noteController.text);
+    final original = _original;
+    if (original != null &&
+        original.type == type &&
+        original.amount == amount &&
+        original.date == _date &&
+        original.categoryId == categoryId &&
+        original.note == note) {
+      // Aucun changement : rien n'est écrit (D4 de la phase 1.5).
+      context.pop();
+      return;
+    }
+
+    setState(() => _saving = true);
     final errorText = switch (type) {
       TransactionType.expense => context.l10n.transactionFormExpenseSaveError,
       TransactionType.income => context.l10n.transactionFormIncomeSaveError,
     };
     final messenger = ScaffoldMessenger.of(context);
+    final repository = ref.read(transactionRepositoryProvider);
+    final TransactionFormResult result;
     try {
-      await ref
-          .read(transactionRepositoryProvider)
-          .addTransaction(
-            type: type,
-            amount: amount,
-            date: _date,
-            categoryId: categoryId,
-            note: _noteController.text,
-          );
+      if (original == null) {
+        await repository.addTransaction(
+          type: type,
+          amount: amount,
+          date: _date,
+          categoryId: categoryId,
+          note: note,
+        );
+        result = TransactionAdded(type);
+      } else {
+        final updated = await repository.updateTransaction(
+          id: original.id,
+          type: type,
+          amount: amount,
+          date: _date,
+          categoryId: categoryId,
+          note: note,
+        );
+        result = updated ? const TransactionUpdated() : const TransactionGone();
+      }
     } on Object {
       if (!mounted) return;
       setState(() => _saving = false);
@@ -122,7 +228,22 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
       return;
     }
     if (!mounted) return;
-    context.pop(type);
+    context.pop(result);
+  }
+
+  /// Supprime la transaction modifiée, sans confirmation : l'onglet
+  /// Transactions propose « Annuler » (D7 de la phase 1.5).
+  Future<void> _delete() async {
+    final original = _original;
+    if (_saving || original == null) return;
+    setState(() => _saving = true);
+    final deleted = await ref
+        .read(transactionRepositoryProvider)
+        .delete(original.id);
+    if (!mounted) return;
+    context.pop(
+      deleted ? TransactionDeleted(original.id) : const TransactionGone(),
+    );
   }
 
   /// Change de type : garde montant, date et note, efface la catégorie
@@ -147,6 +268,44 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final busy = _saving || _loading || _gone;
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(switch ((_editing, _type)) {
+          (false, TransactionType.expense) => l10n.transactionFormExpenseTitle,
+          (false, TransactionType.income) => l10n.transactionFormIncomeTitle,
+          (true, TransactionType.expense) =>
+            l10n.transactionFormEditExpenseTitle,
+          (true, TransactionType.income) => l10n.transactionFormEditIncomeTitle,
+        }),
+        actions: [
+          if (_editing && !_gone)
+            IconButton(
+              tooltip: l10n.commonDelete,
+              onPressed: busy ? null : _delete,
+              icon: const Icon(Icons.delete_outline),
+            ),
+          if (!_gone)
+            TextButton(
+              onPressed: busy ? null : _save,
+              child: Text(l10n.transactionFormSave),
+            ),
+          const SizedBox(width: 8),
+        ],
+      ),
+      body: _gone
+          ? EmptyState(
+              icon: Icons.search_off_outlined,
+              message: l10n.transactionsGone,
+            )
+          : _loading
+          ? const Center(child: CircularProgressIndicator())
+          : _buildForm(context),
+    );
+  }
+
+  Widget _buildForm(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final locale = Localizations.localeOf(context).toLanguageTag();
     final currencySymbol = NumberFormat.simpleCurrency(
@@ -154,124 +313,113 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
       name: defaultCurrency.code,
     ).currencySymbol;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(switch (_type) {
-          TransactionType.expense => l10n.transactionFormExpenseTitle,
-          TransactionType.income => l10n.transactionFormIncomeTitle,
-        }),
-        actions: [
-          TextButton(
-            onPressed: _saving ? null : _save,
-            child: Text(l10n.transactionFormSave),
-          ),
-          const SizedBox(width: 8),
-        ],
-      ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
-        children: [
-          SegmentedButton<TransactionType>(
-            key: const Key('typeSelector'),
-            showSelectedIcon: false,
-            segments: [
-              ButtonSegment(
-                value: TransactionType.expense,
-                icon: const Icon(Icons.remove),
-                label: Text(l10n.transactionFormTypeExpense),
-              ),
-              ButtonSegment(
-                value: TransactionType.income,
-                icon: const Icon(Icons.add),
-                label: Text(l10n.transactionFormTypeIncome),
-              ),
-            ],
-            selected: {_type},
-            onSelectionChanged: (selection) => _setType(selection.single),
-          ),
-          const SizedBox(height: 16),
-          TextField(
-            key: const Key('amountField'),
-            controller: _amountController,
-            autofocus: true,
-            keyboardType: TextInputType.numberWithOptions(
-              decimal: defaultCurrency.decimalDigits > 0,
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+      children: [
+        SegmentedButton<TransactionType>(
+          key: const Key('typeSelector'),
+          showSelectedIcon: false,
+          segments: [
+            ButtonSegment(
+              value: TransactionType.expense,
+              icon: const Icon(Icons.remove),
+              label: Text(l10n.transactionFormTypeExpense),
             ),
-            textInputAction: TextInputAction.done,
-            style: theme.textTheme.headlineMedium?.copyWith(
-              color: _type == TransactionType.income
-                  ? AppColors.of(context).income
-                  : null,
+            ButtonSegment(
+              value: TransactionType.income,
+              icon: const Icon(Icons.add),
+              label: Text(l10n.transactionFormTypeIncome),
             ),
-            decoration: InputDecoration(
-              labelText: l10n.transactionFormAmount,
-              suffixText: currencySymbol,
-              errorText: _amountErrorText(l10n),
-              border: const OutlineInputBorder(),
-            ),
-            onChanged: (_) {
-              if (_amountError != null) setState(() => _amountError = null);
-            },
+          ],
+          selected: {_type},
+          onSelectionChanged: (selection) => _setType(selection.single),
+        ),
+        const SizedBox(height: 16),
+        TextField(
+          key: const Key('amountField'),
+          controller: _amountController,
+          // Pas de clavier d'office en modification (D1 de la phase 1.5).
+          autofocus: !_editing,
+          keyboardType: TextInputType.numberWithOptions(
+            decimal: defaultCurrency.decimalDigits > 0,
           ),
-          const SizedBox(height: 24),
-          Semantics(
-            header: true,
+          textInputAction: TextInputAction.done,
+          style: theme.textTheme.headlineMedium?.copyWith(
+            color: _type == TransactionType.income
+                ? AppColors.of(context).income
+                : null,
+          ),
+          decoration: InputDecoration(
+            labelText: l10n.transactionFormAmount,
+            suffixText: currencySymbol,
+            errorText: _amountErrorText(l10n),
+            border: const OutlineInputBorder(),
+          ),
+          onChanged: (_) {
+            if (_amountError != null) setState(() => _amountError = null);
+          },
+        ),
+        const SizedBox(height: 24),
+        Semantics(
+          header: true,
+          child: Text(
+            l10n.transactionFormCategory,
+            style: theme.textTheme.titleSmall?.copyWith(
+              color: theme.colorScheme.primary,
+            ),
+          ),
+        ),
+        const SizedBox(height: 8),
+        _CategoryGrid(
+          type: _type,
+          selectedId: _categoryId,
+          onSelected: (id) => setState(() {
+            _categoryId = id;
+            _categoryMissing = false;
+          }),
+        ),
+        if (_categoryMissing)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
             child: Text(
-              l10n.transactionFormCategory,
-              style: theme.textTheme.titleSmall?.copyWith(
-                color: theme.colorScheme.primary,
+              l10n.transactionFormCategoryRequired,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.error,
               ),
             ),
           ),
-          const SizedBox(height: 8),
-          _CategoryGrid(
-            type: _type,
-            selectedId: _categoryId,
-            onSelected: (id) => setState(() {
-              _categoryId = id;
-              _categoryMissing = false;
-            }),
+        const SizedBox(height: 16),
+        ListTile(
+          contentPadding: EdgeInsets.zero,
+          leading: const Icon(Icons.calendar_today_outlined),
+          title: Text(l10n.transactionFormDate),
+          subtitle: Text(
+            _date == _today
+                ? l10n.transactionFormToday
+                : AppDateFormat.day(context, _date.toDateTime()),
           ),
-          if (_categoryMissing)
-            Padding(
-              padding: const EdgeInsets.only(top: 8),
-              child: Text(
-                l10n.transactionFormCategoryRequired,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.error,
-                ),
-              ),
-            ),
-          const SizedBox(height: 16),
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.calendar_today_outlined),
-            title: Text(l10n.transactionFormDate),
-            subtitle: Text(
-              _date == _today
-                  ? l10n.transactionFormToday
-                  : AppDateFormat.day(context, _date.toDateTime()),
-            ),
-            onTap: _pickDate,
+          onTap: _pickDate,
+        ),
+        const SizedBox(height: 8),
+        TextField(
+          key: const Key('noteField'),
+          controller: _noteController,
+          maxLength: 200,
+          textCapitalization: TextCapitalization.sentences,
+          decoration: InputDecoration(
+            labelText: l10n.transactionFormNote,
+            border: const OutlineInputBorder(),
           ),
-          const SizedBox(height: 8),
-          TextField(
-            key: const Key('noteField'),
-            controller: _noteController,
-            maxLength: 200,
-            textCapitalization: TextCapitalization.sentences,
-            decoration: InputDecoration(
-              labelText: l10n.transactionFormNote,
-              border: const OutlineInputBorder(),
-            ),
-          ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
 
 /// Grille des catégories du type choisi : une touche pour choisir.
+///
+/// Une catégorie choisie absente de la grille (supprimée) reste choisie et
+/// s'affiche comme « Catégorie inconnue » (D3 de la phase 1.5).
 class _CategoryGrid extends ConsumerWidget {
   const _CategoryGrid({
     required this.type,
@@ -296,6 +444,8 @@ class _CategoryGrid extends ConsumerWidget {
         spacing: 4,
         runSpacing: 8,
         children: [
+          if (selectedId != null && !value.any((c) => c.id == selectedId))
+            const _UnknownCategoryChoice(),
           for (final category in value)
             _CategoryChoice(
               category: category,
@@ -325,11 +475,48 @@ class _CategoryChoice extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
+  Widget build(BuildContext context) => _ChoiceTile(
+    name: category.displayName(context.l10n),
+    color: Color(category.color),
+    icon: CategoryIcons.resolve(category.icon),
+    selected: selected,
+    onTap: onTap,
+  );
+}
+
+/// Catégorie actuelle d'une transaction, introuvable dans la grille.
+class _UnknownCategoryChoice extends StatelessWidget {
+  const _UnknownCategoryChoice();
+
+  @override
+  Widget build(BuildContext context) => _ChoiceTile(
+    name: context.l10n.transactionsUnknownCategory,
+    color: Theme.of(context).colorScheme.outline,
+    icon: CategoryIcons.fallback,
+    selected: true,
+  );
+}
+
+class _ChoiceTile extends StatelessWidget {
+  const _ChoiceTile({
+    required this.name,
+    required this.color,
+    required this.icon,
+    required this.selected,
+    this.onTap,
+  });
+
+  final String name;
+  final Color color;
+  final IconData icon;
+  final bool selected;
+  final VoidCallback? onTap;
+
+  @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    final name = category.displayName(context.l10n);
     return Semantics(
-      button: true,
+      button: onTap != null,
       selected: selected,
       label: name,
       excludeSemantics: true,
@@ -350,12 +537,9 @@ class _CategoryChoice extends StatelessWidget {
           child: Column(
             children: [
               CircleAvatar(
-                backgroundColor: Color(category.color),
+                backgroundColor: color,
                 foregroundColor: Colors.white,
-                child: Icon(
-                  selected ? Icons.check : CategoryIcons.resolve(category.icon),
-                  size: 20,
-                ),
+                child: Icon(selected ? Icons.check : icon, size: 20),
               ),
               const SizedBox(height: 4),
               Text(

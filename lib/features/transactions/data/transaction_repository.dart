@@ -57,6 +57,103 @@ class TransactionRepository {
     return transaction;
   }
 
+  /// La transaction active d'identifiant [id], ou `null` si elle n'existe
+  /// pas ou a été supprimée.
+  Future<Transaction?> findById(String id) async {
+    final row = await (_db.select(
+      _db.transactions,
+    )..where((t) => t.id.equals(id) & t.deletedAt.isNull())).getSingleOrNull();
+    return row == null ? null : toDomain(row);
+  }
+
+  /// Modifie la transaction active [id] ; renvoie `false` si elle n'existe
+  /// plus (rien n'est alors écrit, D5 et D11 de la phase 1.5).
+  Future<bool> updateTransaction({
+    required String id,
+    required TransactionType type,
+    required Money amount,
+    required LocalDate date,
+    required String categoryId,
+    String? note,
+  }) {
+    // Valide le montant comme à la création.
+    Transaction(
+      id: id,
+      type: type,
+      amount: amount,
+      date: date,
+      categoryId: categoryId,
+    );
+    return _change(
+      id,
+      deleted: false,
+      (updatedAt, deviceId) => TransactionsCompanion(
+        updatedAt: Value(updatedAt),
+        deviceId: Value(deviceId),
+        type: Value(type),
+        amountMinor: Value(amount.minorUnits),
+        currency: Value(amount.currency.code),
+        date: Value(date),
+        categoryId: Value(categoryId),
+        note: Value(normalizeNote(note)),
+      ),
+    );
+  }
+
+  /// Supprime logiquement la transaction active [id] (*tombstone*) ;
+  /// renvoie `false` si elle n'existe plus.
+  Future<bool> delete(String id) => _change(
+    id,
+    deleted: false,
+    (updatedAt, deviceId) => TransactionsCompanion(
+      updatedAt: Value(updatedAt),
+      deviceId: Value(deviceId),
+      deletedAt: Value(updatedAt),
+    ),
+  );
+
+  /// Annule la suppression de [id] ; renvoie `false` si la transaction n'est
+  /// pas (ou plus) supprimée. La restauration est une modification plus
+  /// récente que la suppression : elle l'emporte à la synchronisation.
+  Future<bool> restore(String id) => _change(
+    id,
+    deleted: true,
+    (updatedAt, deviceId) => TransactionsCompanion(
+      updatedAt: Value(updatedAt),
+      deviceId: Value(deviceId),
+      deletedAt: const Value(null),
+    ),
+  );
+
+  /// Applique [changes] à la ligne [id] si elle est supprimée ([deleted]) ou
+  /// active, avec un `updatedAt` strictement plus récent que le précédent.
+  Future<bool> _change(
+    String id,
+    TransactionsCompanion Function(DateTime updatedAt, String deviceId)
+    changes, {
+    required bool deleted,
+  }) {
+    return _db.transaction(() async {
+      final t = _db.transactions;
+      final row =
+          await (_db.select(t)..where(
+                (r) =>
+                    r.id.equals(id) &
+                    (deleted ? r.deletedAt.isNotNull() : r.deletedAt.isNull()),
+              ))
+              .getSingleOrNull();
+      if (row == null) return false;
+      final now = _now().toUtc();
+      final updatedAt = now.isAfter(row.updatedAt)
+          ? now
+          : row.updatedAt.add(const Duration(milliseconds: 1));
+      await (_db.update(t)..where((r) => r.id.equals(id))).write(
+        changes(updatedAt, await _db.deviceId()),
+      );
+      return true;
+    });
+  }
+
   /// Les [limit] transactions actives les plus récentes, avec leur catégorie.
   ///
   /// Ordre total et stable : jour, puis dernière modification, puis `id`
