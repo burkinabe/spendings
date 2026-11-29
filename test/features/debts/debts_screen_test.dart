@@ -375,6 +375,7 @@ void main() {
     await tap(tester, find.byTooltip('Personnes'));
 
     await tap(tester, find.text('Ali'));
+    await tap(tester, find.byTooltip('Modifier'));
     await tap(tester, find.byTooltip('Supprimer'));
     expect(
       find.text(
@@ -387,8 +388,10 @@ void main() {
     expect(people.every((p) => p.deletedAt == null), isTrue);
 
     // Awa, sans dette, se supprime toujours.
-    await tap(tester, find.byType(BackButton));
+    await tap(tester, find.byType(BackButton)); // fiche → détail
+    await tap(tester, find.byType(BackButton)); // détail → liste
     await tap(tester, find.text('Awa'));
+    await tap(tester, find.byTooltip('Modifier'));
     await tap(tester, find.byTooltip('Supprimer'));
     expect(find.text('Personne supprimée'), findsOneWidget);
   });

@@ -24,7 +24,7 @@ La base SQLite locale est la source de vérité de l'interface. Code : `lib/data
 | `app_meta` | v1 | non | Valeurs propres à l'appareil : `device_id`, `default_currency` (code ISO de la devise par défaut, XOF si absent ou inconnu) |
 | `categories` | v2, `archived_at` en v4 | oui | Catégories de dépenses et de revenus ; `archived_at` non nul = archivée (plus proposée à la saisie, gardée par ses transactions) |
 | `transactions` | v3 | oui | Dépenses et revenus : montant positif (`amount_minor > 0`, le sens vient de `type`), devise, jour, catégorie, note, `source` (`manual`/`sms`), `external_ref` |
-| `people` | v5 | oui | Personnes des dettes et créances : `name` (1 à 50), `phone` facultatif (tel que saisi) |
+| `people` | v5 | oui | Personnes des dettes et créances : `name` (1 à 50), `phone` facultatif (tel que saisi). Solde net par personne calculé à partir des restes des dettes, par devise, jamais stocké (étape 2.7) |
 | `debts` | v6 | oui | Dettes et créances : `direction` (`i_owe` / `owed_to_me`), `person_id` (sans clé étrangère), montant positif (`amount_minor > 0`) et devise, `date`, `due_date` facultative (≥ `date`, vérifiée par l'application), note ; index `(deleted_at, date)`. Statut jamais stocké |
 | `repayments` | v7 | oui | Remboursements d'une dette : `debt_id` (sans clé étrangère), montant positif dans la devise de la dette, `date`, note ; index `(debt_id, deleted_at)`. Le reste à payer d'une dette = montant − somme des remboursements non supprimés (calculé, jamais stocké) |
 

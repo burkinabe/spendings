@@ -787,5 +787,39 @@
   "debtFormCurrencyLocked": "Devise figée : des remboursements existent.",
   "@debtFormCurrencyLocked": {
     "description": "Bulle d'aide du bouton devise inactif."
+  },
+  "personBalanceOwesMe": "Te doit {amount}",
+  "@personBalanceOwesMe": {
+    "description": "Solde net d'une personne qui me doit, dans une devise.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "personBalanceIOwe": "Tu lui dois {amount}",
+  "@personBalanceIOwe": {
+    "description": "Solde net envers une personne à qui je dois, dans une devise.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "personBalanceSettled": "Quitte",
+  "@personBalanceSettled": {
+    "description": "Solde net nul : rien à payer ni à recevoir avec cette personne."
+  },
+  "personDetailTitle": "Personne",
+  "@personDetailTitle": {
+    "description": "Titre de l'écran de détail d'une personne."
+  },
+  "personDetailEdit": "Modifier",
+  "@personDetailEdit": {
+    "description": "Bulle d'aide du bouton qui ouvre la fiche de la personne."
+  },
+  "personDetailNoDebts": "Aucune dette avec cette personne.",
+  "@personDetailNoDebts": {
+    "description": "Détail d'une personne sans dette ni créance."
   }
 }

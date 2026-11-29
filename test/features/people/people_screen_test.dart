@@ -94,6 +94,11 @@ void main() {
     expect(listedNames(tester), ['ali', 'Awa Traoré']);
     expect(find.text('AT'), findsOneWidget);
     expect(find.text('A'), findsOneWidget);
+    // Le solde remplace le téléphone dans la liste (D5 de la phase 2.7) ;
+    // le téléphone est affiché dans le détail.
+    expect(find.text('Quitte'), findsNWidgets(2));
+    expect(find.text('+226 70 12 34 56'), findsNothing);
+    await tap(tester, find.text('ali'));
     expect(find.text('+226 70 12 34 56'), findsOneWidget);
     final saved = await rows(db);
     expect(saved.map((r) => r.name), containsAll(['ali', 'Awa Traoré']));
@@ -147,7 +152,11 @@ void main() {
     );
     final before = (await rows(db)).single;
 
+    // Toucher ouvre le détail, « Modifier » ouvre la fiche (D5, D7 de la
+    // phase 2.7).
     await tap(tester, find.text('Ali'));
+    expect(appBarTitle('Personne'), findsOneWidget);
+    await tap(tester, find.byTooltip('Modifier'));
     expect(appBarTitle('Modifier la personne'), findsOneWidget);
     // La personne elle-même n'est pas un homonyme.
     expect(find.textContaining('Une autre personne'), findsNothing);
@@ -155,12 +164,13 @@ void main() {
     expect(find.text('Personne modifiée'), findsNothing);
     expect((await rows(db)).single, before);
 
-    await tap(tester, find.text('Ali'));
+    await tap(tester, find.byTooltip('Modifier'));
     await tester.enterText(find.byKey(_nameField), 'Ali Kaboré');
     await tester.enterText(find.byKey(_phoneField), '');
     await save(tester);
 
     expect(find.text('Personne modifiée'), findsOneWidget);
+    expect(find.text('Ali Kaboré'), findsOneWidget);
     final row = (await rows(db)).single;
     expect(row.name, 'Ali Kaboré');
     expect(row.phone, isNull);
@@ -173,8 +183,10 @@ void main() {
     );
 
     await tap(tester, find.text('Ali'));
+    await tap(tester, find.byTooltip('Modifier'));
     await tap(tester, find.byTooltip('Supprimer'));
 
+    // Retour à la liste, qui affiche le message (D7 de la phase 2.7).
     expect(find.text('Personne supprimée'), findsOneWidget);
     expect(find.byType(PersonTile), findsNothing);
     expect((await rows(db)).single.deletedAt, isNotNull);

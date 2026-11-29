@@ -13,6 +13,7 @@ import '../../transactions/domain/transaction.dart' show normalizeNote;
 import '../domain/debt.dart';
 import '../domain/debt_status.dart';
 import '../domain/debt_totals.dart';
+import '../domain/person_balance.dart';
 
 /// Une dette, sa personne (`null` si absente ou supprimée) et le total de
 /// ses remboursements non supprimés (D2 de la phase 2.4).
@@ -24,6 +25,9 @@ extension DebtWithPersonRemaining on DebtWithPerson {
 
   /// Statut au jour [today] (D2 de la phase 2.5).
   DebtStatus statusOn(LocalDate today) => debtStatus(debt, repaid, today);
+
+  /// La dette et son reste, pour le solde par personne (phase 2.7).
+  DebtRest get asDebtRest => (debt: debt, rest: rest);
 }
 
 /// Totaux d'une liste de dettes au jour [today] (retards compris).
@@ -389,6 +393,36 @@ final debtsByDirectionProvider =
             ],
           ),
     );
+
+/// Soldes nets de toutes les personnes par `personId`, en direct (D5 et D8
+/// de la phase 2.7). Une personne absente de la table est quitte.
+final personBalancesProvider = Provider<AsyncValue<Map<String, List<Money>>>>(
+  (ref) => ref
+      .watch(debtsProvider)
+      .whenData((debts) => balancesByPerson(debts.map((e) => e.asDebtRest))),
+);
+
+/// Dettes non supprimées d'une personne, dans l'ordre de [debtsProvider]
+/// (D6 de la phase 2.7).
+final debtsForPersonProvider =
+    Provider.family<AsyncValue<List<DebtWithPerson>>, String>(
+      (ref, personId) => ref
+          .watch(debtsProvider)
+          .whenData(
+            (debts) => [
+              for (final entry in debts)
+                if (entry.debt.personId == personId) entry,
+            ],
+          ),
+    );
+
+/// Solde net d'une personne, en direct ; vide si elle est quitte (D1–D4 de
+/// la phase 2.7).
+final personBalanceProvider = Provider.family<AsyncValue<List<Money>>, String>(
+  (ref, personId) => ref
+      .watch(debtsForPersonProvider(personId))
+      .whenData((debts) => personBalance(debts.map((e) => e.asDebtRest))),
+);
 
 /// Sous-onglet choisi dans l'onglet Dettes, en mémoire (D2 de la phase
 /// 2.3) : « Je dois » au démarrage.

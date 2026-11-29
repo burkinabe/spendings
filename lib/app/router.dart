@@ -12,6 +12,7 @@ import '../features/debts/presentation/debt_form_screen.dart';
 import '../features/debts/presentation/debts_screen.dart';
 import '../features/debts/presentation/repayment_form_screen.dart';
 import '../features/people/presentation/people_screen.dart';
+import '../features/people/presentation/person_detail_screen.dart';
 import '../features/people/presentation/person_form_screen.dart';
 import '../features/settings/presentation/settings_screen.dart';
 import '../features/transactions/domain/transaction.dart';
@@ -62,6 +63,9 @@ abstract final class AppRoutes {
 
   /// Modification de la personne [id].
   static String editPerson(String id) => '$people/$id/edit';
+
+  /// Détail de la personne [id] (D6 de la phase 2.7).
+  static String personDetail(String id) => '$people/$id';
 
   static const categoriesSegment = 'categories';
   static const categories = '$settings/$categoriesSegment';
@@ -154,6 +158,14 @@ final routerProvider = Provider<GoRouter>((ref) {
                         parentNavigatorKey: rootNavigatorKey,
                         builder: (context, state) => PersonFormScreen(
                           personId: state.pathParameters['id'],
+                        ),
+                      ),
+                      // Après « new » : « :id » ne doit pas l'avaler.
+                      GoRoute(
+                        path: ':id',
+                        parentNavigatorKey: rootNavigatorKey,
+                        builder: (context, state) => PersonDetailScreen(
+                          personId: state.pathParameters['id']!,
                         ),
                       ),
                     ],
