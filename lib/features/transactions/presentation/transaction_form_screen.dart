@@ -418,8 +418,9 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
 
 /// Grille des catégories du type choisi : une touche pour choisir.
 ///
-/// Une catégorie choisie absente de la grille (supprimée) reste choisie et
-/// s'affiche comme « Catégorie inconnue » (D3 de la phase 1.5).
+/// Une catégorie choisie absente de la grille reste choisie, en tête : avec
+/// son nom et la mention « archivée » si elle est archivée (D3 de la phase
+/// 1.7), sinon comme « Catégorie inconnue » (D3 de la phase 1.5).
 class _CategoryGrid extends ConsumerWidget {
   const _CategoryGrid({
     required this.type,
@@ -444,8 +445,15 @@ class _CategoryGrid extends ConsumerWidget {
         spacing: 4,
         runSpacing: 8,
         children: [
-          if (selectedId != null && !value.any((c) => c.id == selectedId))
-            const _UnknownCategoryChoice(),
+          if (selectedId case final id? when !value.any((c) => c.id == id))
+            switch (ref.watch(categoryByIdProvider(id))) {
+              AsyncData(value: final category?) => _CategoryChoice(
+                category: category,
+                selected: true,
+                onTap: () {},
+              ),
+              _ => const _UnknownCategoryChoice(),
+            },
           for (final category in value)
             _CategoryChoice(
               category: category,
@@ -476,7 +484,10 @@ class _CategoryChoice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => _ChoiceTile(
-    name: category.displayName(context.l10n),
+    name: category.isArchived
+        ? '${category.displayName(context.l10n)} '
+              '(${context.l10n.categoryArchivedLabel})'
+        : category.displayName(context.l10n),
     color: Color(category.color),
     icon: CategoryIcons.resolve(category.icon),
     selected: selected,

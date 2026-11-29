@@ -30,7 +30,7 @@ class AppDatabase extends _$AppDatabase {
   static const _deviceIdKey = 'device_id';
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -42,6 +42,9 @@ class AppDatabase extends _$AppDatabase {
       from2To3: (m, schema) async {
         await m.createTable(schema.transactions);
         await m.createIndex(schema.transactionsDeletedAtDate);
+      },
+      from3To4: (m, schema) async {
+        await m.addColumn(schema.categories, schema.categories.archivedAt);
       },
     ),
     beforeOpen: (details) async {

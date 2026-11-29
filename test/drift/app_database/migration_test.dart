@@ -11,6 +11,7 @@ import 'generated/schema.dart';
 import 'generated/schema_v1.dart' as v1;
 import 'generated/schema_v2.dart' as v2;
 import 'generated/schema_v3.dart' as v3;
+import 'generated/schema_v4.dart' as v4;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -117,4 +118,65 @@ void main() {
       },
     );
   });
+
+  test(
+    'v3 → v4 conserve catégories et transactions, ajoute archived_at',
+    () async {
+      const deviceId = '0b1c2d3e-4f50-4a6b-8c7d-9e0f1a2b3c4d';
+      const transactionId = '1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d';
+      final food = defaultCategories.first;
+      final renamedAt = DateTime.utc(2026, 11, 20).toIso8601String();
+
+      await verifier.testWithDataIntegrity(
+        oldVersion: 3,
+        newVersion: 4,
+        createOld: v3.DatabaseAtV3.new,
+        createNew: v4.DatabaseAtV4.new,
+        openTestedDatabase: AppDatabase.new,
+        createItems: (batch, oldDb) {
+          batch.insert(
+            oldDb.categories,
+            v3.CategoriesCompanion.insert(
+              id: food.id,
+              updatedAt: renamedAt,
+              deviceId: deviceId,
+              key: Value(food.key),
+              name: const Value('Courses'),
+              type: food.type.name,
+              icon: food.icon,
+              color: food.color,
+              sortOrder: food.sortOrder,
+            ),
+          );
+          batch.insert(
+            oldDb.transactions,
+            v3.TransactionsCompanion.insert(
+              id: transactionId,
+              updatedAt: renamedAt,
+              deviceId: deviceId,
+              type: 'expense',
+              amountMinor: 1500,
+              currency: 'XOF',
+              date: '2026-11-20',
+              categoryId: food.id,
+              note: const Value('Marché'),
+            ),
+          );
+        },
+        validateItems: (newDb) async {
+          final categories = await newDb.select(newDb.categories).get();
+          expect(categories, hasLength(defaultCategories.length));
+          expect(categories.every((c) => c.archivedAt == null), isTrue);
+          final renamed = categories.singleWhere((c) => c.id == food.id);
+          expect(renamed.name, 'Courses');
+          expect(renamed.updatedAt, DateTime.utc(2026, 11, 20));
+          final transactions = await newDb.select(newDb.transactions).get();
+          expect(transactions, hasLength(1));
+          expect(transactions.single.categoryId, food.id);
+          expect(transactions.single.amountMinor, 1500);
+          expect(transactions.single.note, 'Marché');
+        },
+      );
+    },
+  );
 }

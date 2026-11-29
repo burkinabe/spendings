@@ -23,4 +23,8 @@ class Categories extends Table with SyncColumns {
   IntColumn get color => integer()();
 
   IntColumn get sortOrder => integer()();
+
+  /// Archivage (UTC) : la catégorie n'est plus proposée à la saisie mais
+  /// ses transactions la gardent ; `null` = active. Distinct de `deletedAt`.
+  DateTimeColumn get archivedAt => dateTime().nullable()();
 }
