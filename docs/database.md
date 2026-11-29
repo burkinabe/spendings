@@ -21,7 +21,7 @@ La base SQLite locale est la source de vérité de l'interface. Code : `lib/data
 
 | Table | Version | Synchronisée | Rôle |
 |---|---|---|---|
-| `app_meta` | v1 | non | Valeurs propres à l'appareil : `device_id`, `default_currency` (code ISO de la devise par défaut, XOF si absent ou inconnu) |
+| `app_meta` | v1 | non | Valeurs propres à l'appareil : `device_id`, `default_currency` (code ISO de la devise par défaut, XOF si absent ou inconnu), `debts_show_settled` (`true` / `false`, dettes soldées affichées dans les listes ; masquées si absent ou inconnu), `debts_sort` (`recent` / `due_date`, tri des listes de dettes ; `recent` si absent ou inconnu) |
 | `categories` | v2, `archived_at` en v4 | oui | Catégories de dépenses et de revenus ; `archived_at` non nul = archivée (plus proposée à la saisie, gardée par ses transactions) |
 | `transactions` | v3 | oui | Dépenses et revenus : montant positif (`amount_minor > 0`, le sens vient de `type`), devise, jour, catégorie, note, `source` (`manual`/`sms`), `external_ref` |
 | `people` | v5 | oui | Personnes des dettes et créances : `name` (1 à 50), `phone` facultatif (tel que saisi). Solde net par personne calculé à partir des restes des dettes, par devise, jamais stocké (étape 2.7) |
