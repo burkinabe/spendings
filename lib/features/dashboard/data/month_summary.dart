@@ -58,11 +58,17 @@ List<CurrencySummary> orderSummaries(
   Currency defaultCurrency,
 ) {
   final ordered = summaries.toList()
-    ..sort((a, b) {
-      final aDefault = a.currency == defaultCurrency;
-      final bDefault = b.currency == defaultCurrency;
-      if (aDefault != bDefault) return aDefault ? -1 : 1;
-      return a.currency.code.compareTo(b.currency.code);
-    });
+    ..sort(
+      (a, b) => compareDefaultFirst(a.currency, b.currency, defaultCurrency),
+    );
   return List.unmodifiable(ordered);
+}
+
+/// Ordre des devises de l'Accueil : [defaultCurrency] d'abord, puis les
+/// autres par code (D3 de la phase 3.1, D2 de la phase 3.2).
+int compareDefaultFirst(Currency a, Currency b, Currency defaultCurrency) {
+  final aDefault = a == defaultCurrency;
+  final bDefault = b == defaultCurrency;
+  if (aDefault != bDefault) return aDefault ? -1 : 1;
+  return a.code.compareTo(b.code);
 }
