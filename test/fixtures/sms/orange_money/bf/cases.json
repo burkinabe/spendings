@@ -1,0 +1,174 @@
+{
+  "parserVersion": 1,
+  "notes": "SMS réels Orange Money Burkina, anonymisés : noms, numéros, références (hors date/heure) et soldes remplacés. Montants en XOF, unités mineures (0 décimale). occurredAt : date et heure lues dans la référence (UTC+0).",
+  "cases": [
+    {
+      "id": "transfer_sent_zero_fees",
+      "origin": "real-anonymised",
+      "sender": "OrangeMoney",
+      "receivedAt": "2026-11-30T13:29:40Z",
+      "body": "Cher client, vous avez transfere 5,000.00 FCFA, Frais: 0.0 FCFA, Taxe:  FCFA au numero 70000001,ISSOUFOU. Votre solde est de  1234.0881 FCFA. ID Trans: PP261130.1329.10000001. Pour toute reclamation contactez par appel le 127 ou whatsapp 07000121. Orange Money BF",
+      "expected": {
+        "kind": "transferSent",
+        "direction": "outgoing",
+        "amount": 5000,
+        "fees": 0,
+        "counterparty": "ISSOUFOU",
+        "reference": "PP261130.1329.10000001",
+        "occurredAt": "2026-11-30T13:29:00Z"
+      }
+    },
+    {
+      "id": "merchant_payment",
+      "origin": "real-anonymised",
+      "sender": "OrangeMoney",
+      "receivedAt": "2026-11-30T07:40:15Z",
+      "body": "Votre paiement de 2,625.00 FCFA a ACCEPTEUR BOUTIQUE EXEMPLE ACCEPTEUR BOUTIQUE EXEMPLE a ete effectue avec succes. Votre solde est de : 4321.0881 Trans id: MP261130.0740.10000002.",
+      "expected": {
+        "kind": "merchantPayment",
+        "direction": "outgoing",
+        "amount": 2625,
+        "fees": 0,
+        "counterparty": "ACCEPTEUR BOUTIQUE EXEMPLE",
+        "reference": "MP261130.0740.10000002",
+        "occurredAt": "2026-11-30T07:40:00Z"
+      }
+    },
+    {
+      "id": "cash_in_agent",
+      "origin": "real-anonymised",
+      "sender": "OrangeMoney",
+      "receivedAt": "2026-11-29T13:07:30Z",
+      "body": "Cher client, vous avez recu 25000.0 FCFA, Frais:  FCFA, Taxe:  FCFA de 7000003 AGENT EXEMPLE SERVICES. Votre solde est de 25500.0881 FCFA. ID Trans: CI261129.1307.10000003. Merci d'utiliser Orange Money.",
+      "expected": {
+        "kind": "cashIn",
+        "direction": "incoming",
+        "amount": 25000,
+        "fees": 0,
+        "counterparty": "AGENT EXEMPLE SERVICES",
+        "reference": "CI261129.1307.10000003",
+        "occurredAt": "2026-11-29T13:07:00Z"
+      }
+    },
+    {
+      "id": "transfer_received",
+      "origin": "real-anonymised",
+      "sender": "OrangeMoney",
+      "receivedAt": "2026-11-27T23:34:20Z",
+      "body": "Vous avez recu 10000.0 FCFA, Frais:  FCFA, Taxe:  FCFA du 70000004,AWA KABORE. Le solde de votre compte est de 10500.0881 FCFA Trans ID: PP261127.2334.10000004. Flashez le QR CODE marchand avec Max it pour plus de facilite : https://onelink.to/nn64xw",
+      "expected": {
+        "kind": "transferReceived",
+        "direction": "incoming",
+        "amount": 10000,
+        "fees": 0,
+        "counterparty": "AWA KABORE",
+        "reference": "PP261127.2334.10000004",
+        "occurredAt": "2026-11-27T23:34:00Z"
+      }
+    },
+    {
+      "id": "internet_bundle_self",
+      "origin": "real-anonymised",
+      "sender": "OrangeMoney",
+      "receivedAt": "2026-11-27T23:36:10Z",
+      "body": "Votre paiement de 4,200.00 FCFA a Forfait Internet a ete effectue avec succes. Votre solde est de : 6300.0881 Trans id: MP261127.2336.10000005.",
+      "expected": {
+        "kind": "airtime",
+        "direction": "outgoing",
+        "amount": 4200,
+        "fees": 0,
+        "counterparty": null,
+        "reference": "MP261127.2336.10000005",
+        "occurredAt": "2026-11-27T23:36:00Z"
+      }
+    },
+    {
+      "id": "cash_out_agent",
+      "origin": "real-anonymised",
+      "sender": "OrangeMoney",
+      "receivedAt": "2026-10-06T15:48:45Z",
+      "body": "Vous avez retire 120,000.00 FCFA aupres de l agent 7000006 AGENT EXEMPLE RETRAIT, Trans ID : CO261006.1548.10000006. Votre solde est de : 8000.1881 FCFA. Telechargez la nouvelle application Orange Money : https://onelink.to/trqvq2",
+      "expected": {
+        "kind": "cashOut",
+        "direction": "outgoing",
+        "amount": 120000,
+        "fees": 0,
+        "counterparty": "AGENT EXEMPLE RETRAIT",
+        "reference": "CO261006.1548.10000006",
+        "occurredAt": "2026-10-06T15:48:00Z"
+      }
+    },
+    {
+      "id": "airtime_self",
+      "origin": "real-anonymised",
+      "sender": "OrangeMoney",
+      "receivedAt": "2026-11-14T08:49:05Z",
+      "body": "Votre paiement de 1,000.00 FCFA a UNITE AIRTIME a ete effectue avec succes. Votre solde est de : 18000.5881 Trans id: MP261114.0849.10000007.",
+      "expected": {
+        "kind": "airtime",
+        "direction": "outgoing",
+        "amount": 1000,
+        "fees": 0,
+        "counterparty": null,
+        "reference": "MP261114.0849.10000007",
+        "occurredAt": "2026-11-14T08:49:00Z"
+      }
+    },
+    {
+      "id": "airtime_other_number_2023_format",
+      "origin": "real-anonymised",
+      "sender": "OrangeMoney",
+      "receivedAt": "2023-10-13T17:44:30Z",
+      "body": "Vous avez envoye 1050 FCFA d unites Orange au numero 70000008 avec 300% de bonus sur les valeurs de moins de 10000F utilisable vers Orange. Votre solde est de 7000 FCFA. Bonus valable 7 jours pour les recharges de 10 000F et plus et 10 jours pour les autres valeurs. TRANS ID: MO231013.1744.I10008.",
+      "expected": {
+        "kind": "airtime",
+        "direction": "outgoing",
+        "amount": 1050,
+        "fees": 0,
+        "counterparty": "70000008",
+        "reference": "MO231013.1744.I10008",
+        "occurredAt": "2023-10-13T17:44:00Z"
+      }
+    },
+    {
+      "id": "reject_failed_payment_cancelled",
+      "origin": "real-anonymised",
+      "sender": "OrangeMoney",
+      "receivedAt": "2026-11-12T20:59:30Z",
+      "body": "L annulation du paiement pour Merchant Payment pour ID de commande ayant echoue 100000-200000-300000 a reussi pour un montant de 8,600.00 avec ID de transaction MP261112.2059.10000009",
+      "expected": null
+    },
+    {
+      "id": "reject_user_blocked",
+      "origin": "real-anonymised",
+      "sender": "OrangeMoney",
+      "receivedAt": "2020-02-12T18:35:30Z",
+      "body": "La transactions a echoue. ID Trans: ES200212.1835.B10010. Raison: L'utilisateur est bloque..",
+      "expected": null
+    },
+    {
+      "id": "reject_insufficient_balance",
+      "origin": "real-anonymised",
+      "sender": "OrangeMoney",
+      "receivedAt": "2022-09-30T22:18:30Z",
+      "body": "Trans ID: MP220930.2218.P10011. La transaction a echoue, Votre solde est insuffisant pour effectuer cette transaction. Merci de bien vouloir  appeler le 127.",
+      "expected": null
+    },
+    {
+      "id": "reject_minimum_balance_reached",
+      "origin": "real-anonymised",
+      "sender": "OrangeMoney",
+      "receivedAt": "2022-11-11T22:01:30Z",
+      "body": "Trans ID: MP221111.2201.S10012. La transaction a echoue, Votre transaction a echouee car vous avez atteint votre solde minimum.",
+      "expected": null
+    },
+    {
+      "id": "reject_balance_unavailable",
+      "origin": "real-anonymised",
+      "sender": "OrangeMoney",
+      "receivedAt": "2023-07-24T08:48:30Z",
+      "body": "La transactions a echoue. ID Trans: OG230724.0848.U10013. Raison: equilibre pas disponible pour completer la transaction..",
+      "expected": null
+    }
+  ]
+}
