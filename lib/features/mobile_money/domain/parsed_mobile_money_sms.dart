@@ -1,7 +1,7 @@
 import '../../../core/money/money.dart';
 
 /// Opérateur Mobile Money à l'origine d'un SMS.
-enum MobileMoneyOperator { orangeMoney }
+enum MobileMoneyOperator { orangeMoney, moovMoney }
 
 /// Nature de l'opération décrite par le SMS.
 enum MobileMoneyKind {
