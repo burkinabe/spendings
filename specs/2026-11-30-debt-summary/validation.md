@@ -57,18 +57,19 @@ flutter test
 
 Installer avec `adb install -r` (données conservées).
 
-- [ ] La carte « Dettes » est sous le résumé du mois ; « Je dois » et « On
+- [x] La carte « Dettes » est sous le résumé du mois ; « Je dois » et « On
       me doit » correspondent aux totaux de l'onglet Dettes (soldées
       exclues).
-- [ ] Le nombre en retard est juste et en rouge.
-- [ ] Toucher « Je dois » ouvre Dettes sur « Je dois » ; « On me doit »
+- [x] Le nombre en retard est juste et en rouge.
+- [x] Toucher « Je dois » ouvre Dettes sur « Je dois » ; « On me doit »
       sur « On me doit ».
-- [ ] Changer de mois ne change pas la carte des dettes.
-- [ ] Enregistrer un remboursement qui solde une dette en retard : au
+- [x] Changer de mois ne change pas la carte des dettes.
+- [x] Enregistrer un remboursement qui solde une dette en retard : au
       retour sur l'Accueil, le total et le nombre en retard baissent.
-- [ ] Un mois sans transaction montre le message en carte, avec la carte
+- [x] Un mois sans transaction montre le message en carte, avec la carte
       des dettes en dessous.
-- [ ] Téléphone en anglais : libellés en anglais.
+- [x] Téléphone en anglais : libellés en anglais.
+      → Revue faite sur le Pixel 8 Pro le 2026-11-30.
 
 ## 5. Conformité aux specs
 
