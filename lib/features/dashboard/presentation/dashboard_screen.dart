@@ -10,12 +10,15 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/local_date.dart';
 import '../../../core/money/money.dart';
 import '../../../core/widgets/empty_state.dart';
+import '../../debts/data/debt_repository.dart';
+import '../../debts/domain/debt.dart';
 import '../../settings/data/settings_repository.dart';
 import '../../transactions/data/transaction_list.dart';
 import '../../transactions/domain/transaction_filter.dart';
 import '../../transactions/domain/transaction_summary.dart';
 import '../../transactions/presentation/amount_format.dart';
 import '../../transactions/presentation/transaction_filters.dart';
+import '../data/debt_summary.dart';
 import '../data/month_summary.dart';
 
 /// Accueil : résumé du mois choisi, une carte par devise (D1 à D7 de la
@@ -55,36 +58,38 @@ class DashboardScreen extends ConsumerWidget {
         ref.watch(hasAnyTransactionProvider),
         ref.watch(monthSummaryProvider),
       )) {
-        // Aucune transaction dans l'application (D6).
-        (AsyncData(value: false), _) => EmptyState(
-          key: const Key('dashboardFirstExpense'),
-          icon: Icons.savings_outlined,
-          message: l10n.dashboardFirstExpense,
-          action: FilledButton.icon(
-            onPressed: () => context.push(AppRoutes.newTransaction),
-            icon: const Icon(Icons.add),
-            label: Text(l10n.dashboardAddExpense),
+        // Aucune transaction dans l'application (D6 de 3.1), en carte pour
+        // laisser la place aux dettes (D5 de 3.2).
+        (AsyncData(value: false), _) => _DashboardList([
+          _EmptyCard(
+            key: const Key('dashboardFirstExpense'),
+            icon: Icons.savings_outlined,
+            message: l10n.dashboardFirstExpense,
+            action: FilledButton.icon(
+              onPressed: () => context.push(AppRoutes.newTransaction),
+              icon: const Icon(Icons.add),
+              label: Text(l10n.dashboardAddExpense),
+            ),
           ),
-        ),
-        // Aucune transaction ce mois-ci (D6).
-        (_, AsyncData(value: [])) => EmptyState(
-          key: const Key('dashboardEmptyMonth'),
-          icon: Icons.event_busy_outlined,
-          message: l10n.dashboardNoTransactions(monthLabel),
-        ),
-        (_, AsyncData(:final value)) => ListView(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-          children: [
-            for (final summary in orderSummaries(value, defaultCurrency))
-              MonthSummaryCard(
-                summary,
-                // Code de devise seulement s'il y a plusieurs cartes (D3).
-                showCurrency: value.length > 1,
-                semanticLabel: l10n.dashboardShowTransactions(monthLabel),
-                onTap: () => _openTransactions(context, ref, month),
-              ),
-          ],
-        ),
+        ]),
+        // Aucune transaction ce mois-ci (D6 de 3.1).
+        (_, AsyncData(value: [])) => _DashboardList([
+          _EmptyCard(
+            key: const Key('dashboardEmptyMonth'),
+            icon: Icons.event_busy_outlined,
+            message: l10n.dashboardNoTransactions(monthLabel),
+          ),
+        ]),
+        (_, AsyncData(:final value)) => _DashboardList([
+          for (final summary in orderSummaries(value, defaultCurrency))
+            MonthSummaryCard(
+              summary,
+              // Code de devise seulement s'il y a plusieurs cartes (D3).
+              showCurrency: value.length > 1,
+              semanticLabel: l10n.dashboardShowTransactions(monthLabel),
+              onTap: () => _openTransactions(context, ref, month),
+            ),
+        ]),
         (_, AsyncError()) => Center(child: Text(l10n.transactionsLoadError)),
         _ => const Center(child: CircularProgressIndicator()),
       },
@@ -181,6 +186,181 @@ class MonthSummaryCard extends StatelessWidget {
                 ),
               ],
             ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Liste de l'Accueil : [top] (résumé du mois ou état vide), puis la carte
+/// des dettes (D1 et D5 de la phase 3.2).
+class _DashboardList extends StatelessWidget {
+  const _DashboardList(this.top);
+
+  final List<Widget> top;
+
+  @override
+  Widget build(BuildContext context) => ListView(
+    padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+    children: [...top, const DebtSummarySection()],
+  );
+}
+
+/// État vide de l'Accueil en carte, au-dessus des dettes (D5 de la phase
+/// 3.2).
+class _EmptyCard extends StatelessWidget {
+  const _EmptyCard({
+    required this.icon,
+    required this.message,
+    this.action,
+    super.key,
+  });
+
+  final IconData icon;
+  final String message;
+  final Widget? action;
+
+  @override
+  Widget build(BuildContext context) => Card(
+    margin: const EdgeInsets.only(bottom: 12),
+    child: EmptyState(icon: icon, message: message, action: action),
+  );
+}
+
+/// Carte des dettes ouvertes, masquée sans dette ouverte, pendant le
+/// chargement ou en erreur (D5 et D6 de la phase 3.2).
+class DebtSummarySection extends ConsumerWidget {
+  const DebtSummarySection({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return switch (ref.watch(debtSummaryProvider)) {
+      AsyncData(:final value) when !value.isEmpty => DebtSummaryCard(
+        value,
+        onTap: (direction) {
+          // Sous-onglet du sens touché, puis onglet Dettes (D4).
+          ref.read(debtTabProvider.notifier).select(direction);
+          context.go(AppRoutes.debts);
+        },
+      ),
+      _ => const SizedBox.shrink(),
+    };
+  }
+}
+
+/// Résumé des dettes ouvertes : « Je dois » et « On me doit », reste par
+/// devise et nombre en retard (D2 de la phase 3.2).
+class DebtSummaryCard extends StatelessWidget {
+  const DebtSummaryCard(this.summary, {required this.onTap, super.key});
+
+  final DebtSummary summary;
+  final ValueChanged<DebtDirection> onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    return Card(
+      key: const Key('debtSummary'),
+      margin: const EdgeInsets.only(bottom: 12),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+            child: Text(
+              l10n.dashboardDebtsTitle,
+              style: theme.textTheme.titleMedium,
+            ),
+          ),
+          for (final direction in DebtDirection.values)
+            _DebtSideRow(
+              direction: direction,
+              side: summary.side(direction),
+              onTap: () => onTap(direction),
+            ),
+          const SizedBox(height: 8),
+        ],
+      ),
+    );
+  }
+}
+
+class _DebtSideRow extends StatelessWidget {
+  const _DebtSideRow({
+    required this.direction,
+    required this.side,
+    required this.onTap,
+  });
+
+  final DebtDirection direction;
+  final DebtSideSummary side;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final iOwe = direction == DebtDirection.iOwe;
+    final label = iOwe ? l10n.debtDirectionIOwe : l10n.debtDirectionOwedToMe;
+    final name = direction.sqlName;
+    final amountStyle = theme.textTheme.titleMedium?.copyWith(
+      color: iOwe ? null : AppColors.of(context).income,
+    );
+
+    return Semantics(
+      button: true,
+      label: l10n.dashboardShowDebts(label),
+      child: InkWell(
+        key: Key('debtSide:$name'),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 12,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(label, style: theme.textTheme.bodyLarge),
+                    // Retards en rouge (D2, texte de la phase 2.5).
+                    if (side.overdue > 0)
+                      Text(
+                        l10n.debtsOverdueCount(side.overdue),
+                        key: Key('debtOverdue:$name'),
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.error,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  if (side.isEmpty)
+                    Text(
+                      l10n.dashboardDebtsNothing,
+                      key: Key('debtNothing:$name'),
+                      style: theme.textTheme.bodyLarge?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  for (final total in side.totals)
+                    Text(
+                      formatSigned(iOwe ? -total : total, locale),
+                      key: Key('debtTotal:$name:${total.currency.code}'),
+                      style: amountStyle,
+                    ),
+                ],
+              ),
+            ],
           ),
         ),
       ),

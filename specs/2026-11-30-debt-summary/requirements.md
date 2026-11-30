@@ -54,3 +54,11 @@ dettes** : ce que je dois, ce qu'on me doit, combien sont en retard
 - Pas de migration de schéma.
 - Textes de l'interface uniquement via les fichiers ARB (FR, EN).
 - Riverpod pour l'état.
+
+## Ajustements pendant l'implémentation
+
+- **Titre de la carte** : « Dettes en cours » (EN « Open debts ») plutôt
+  que « Dettes », pour dire que les soldées n'y sont pas (D3).
+- **D4** : l'écran Dettes, gardé en vie par son onglet, ne lisait le
+  sous-onglet mémorisé qu'à sa création ; il écoute maintenant
+  `debtTabProvider` pour suivre le sens touché sur l'Accueil.

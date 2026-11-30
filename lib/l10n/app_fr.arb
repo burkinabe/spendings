@@ -37,6 +37,23 @@
       }
     }
   },
+  "dashboardDebtsTitle": "Dettes en cours",
+  "@dashboardDebtsTitle": {
+    "description": "Accueil : titre de la carte du résumé des dettes ouvertes."
+  },
+  "dashboardDebtsNothing": "Rien",
+  "@dashboardDebtsNothing": {
+    "description": "Accueil : ligne Je dois ou On me doit sans dette ouverte."
+  },
+  "dashboardShowDebts": "Voir : {side}",
+  "@dashboardShowDebts": {
+    "description": "Libellé d'accessibilité d'une ligne du résumé des dettes ; side est Je dois ou On me doit.",
+    "placeholders": {
+      "side": {
+        "type": "String"
+      }
+    }
+  },
   "dashboardShowTransactions": "Voir les transactions de {month}",
   "@dashboardShowTransactions": {
     "description": "Libellé d'accessibilité d'une carte du résumé : ouvre les transactions du mois.",
