@@ -111,6 +111,11 @@ class _DebtsScreenState extends ConsumerState<DebtsScreen>
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    // Sens choisi ailleurs (Accueil, D4 de la phase 3.2) : l'écran, gardé
+    // en vie par l'onglet, suit.
+    ref.listen(debtTabProvider, (_, direction) {
+      if (_tabs.index != direction.index) _tabs.index = direction.index;
+    });
     return ScaffoldMessenger(
       key: _messengerKey,
       child: Scaffold(
