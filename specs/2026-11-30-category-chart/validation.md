@@ -27,24 +27,26 @@ flutter analyze
 flutter test
 ```
 
-- [ ] Formatage conforme, analyse sans aucun problème.
-- [ ] Tous les tests passent, y compris les 420 tests existants (adaptés
+- [x] Formatage conforme, analyse sans aucun problème.
+- [x] Tous les tests passent, y compris les 420 tests existants (adaptés
       si besoin, voir 3.3 du plan).
+      → 445 tests verts sur copie propre le 2026-11-30 ; aucun test
+      existant à adapter.
 
 ## 2. Couverture attendue par les tests
 
-- [ ] **Données** : totaux SQL justes ; mois voisins, revenus et
+- [x] **Données** : totaux SQL justes ; mois voisins, revenus et
       supprimées exclus ; archivées incluses ; devise par défaut seule,
       autres devises listées ; top 5 + « Autres » (≤ 5, 6, 7+, égalités) ;
       catégorie introuvable dans « Autres » ; mise à jour en direct.
-- [ ] **Pourcentages** : la somme des pourcentages affichés fait toujours
+- [x] **Pourcentages** : la somme des pourcentages affichés fait toujours
       100 (plus fort reste), sur de nombreux cas dont des parts minuscules
       et des égalités ; « < 1 % ».
-- [ ] **Écran** : carte entre le mois et les dettes ; montants,
+- [x] **Écran** : carte entre le mois et les dettes ; montants,
       pourcentages, ordre ; « Autres » ; mention d'une autre devise ; suit
       le mois ; masquée sans dépense ; toucher une ligne ou « Autres »
       ouvre Transactions filtré ; mise à jour après un ajout ; anglais.
-- [ ] **360 dp** : test de widget à 360 dp de large, en FR et en EN, avec
+- [x] **360 dp** : test de widget à 360 dp de large, en FR et en EN, avec
       des noms de catégories longs et de grands montants : aucun
       débordement.
 
@@ -58,7 +60,7 @@ flutter test
 
 ## 4. Pull request et CI
 
-- [ ] Branche poussée, pull request ouverte vers `main`.
+- [x] Branche poussée, pull request ouverte vers `main`.
 - [ ] CI verte sur la pull request (analyse, tests, build Android).
 
 ## 5. Revue manuelle sur le Pixel 8 Pro
@@ -78,13 +80,15 @@ Installer avec `adb install -r` (données conservées).
 
 ## 6. Conformité aux specs
 
-- [ ] Aucune migration ; aucune addition entre devises ; aucun `double`
+- [x] Aucune migration ; aucune addition entre devises ; aucun `double`
       pour l'argent.
-- [ ] Décisions D1–D8 de [requirements.md](requirements.md) respectées (ou
+- [x] Décisions D1–D8 de [requirements.md](requirements.md) respectées (ou
       modification notée dans ce dossier).
-- [ ] `specs/roadmap.md` à jour (3.3 cochée, lien vers ce dossier).
+      → D4 (égalités), D5 (« < 1 % ») et correction de la carte du mois :
+      notés dans requirements.md.
+- [x] `specs/roadmap.md` à jour (3.3 cochée, lien vers ce dossier).
 
 ## 7. Fusion
 
-- [ ] Commits clairs sur la branche, arbre de travail propre.
+- [x] Commits clairs sur la branche, arbre de travail propre.
 - [ ] Pull request fusionnée dans `main`, branche supprimée.
