@@ -23,6 +23,7 @@ import '../data/category_breakdown.dart';
 import '../data/debt_summary.dart';
 import '../data/month_summary.dart';
 import 'category_chart_card.dart';
+import 'monthly_trend_card.dart';
 
 /// Accueil : résumé du mois choisi, une carte par devise (D1 à D7 de la
 /// phase 3.1).
@@ -239,7 +240,14 @@ class _DashboardList extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ListView(
     padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-    children: [...top, chart, const DebtSummarySection()],
+    // Évolution sous le graphique, au-dessus des dettes (D1 de la phase
+    // 3.4).
+    children: [
+      ...top,
+      chart,
+      const MonthlyTrendSection(),
+      const DebtSummarySection(),
+    ],
   );
 }
 
