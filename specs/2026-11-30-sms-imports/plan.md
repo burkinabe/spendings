@@ -36,7 +36,7 @@ Chaque groupe se termine par `dart format`, `flutter analyze` et `flutter test` 
 ## 4. Finalisation
 
 4.1. ✅ `docs/database.md` : table `sms_imports`, version 9, locale (D9).
-4.2. Cocher l'étape 4.4 dans `specs/roadmap.md` avec le lien vers ce
+4.2. ✅ Cocher l'étape 4.4 dans `specs/roadmap.md` avec le lien vers ce
      dossier.
 4.3. Copie propre, pousser la branche, ouvrir la pull request, dérouler
      [validation.md](validation.md) (dont la mise à jour sur le Pixel),
