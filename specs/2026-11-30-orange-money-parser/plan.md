@@ -15,7 +15,7 @@ Chaque groupe se termine par `dart format`, `flutter analyze` et `flutter test` 
 1.3. ✅ 5 SMS réels d'échec (dont une annulation de paiement échoué)
      anonymisés et ajoutés avec `expected: null`. OTP, promo, autre
      opérateur et texte vide : cas synthétiques ajoutés au groupe 3.
-1.4. L'utilisateur relit le tableau des résultats attendus.
+1.4. ✅ L'utilisateur relit le tableau des résultats attendus.
 
 ## 2. Modèle
 
@@ -42,7 +42,7 @@ Chaque groupe se termine par `dart format`, `flutter analyze` et `flutter test` 
 
 ## 4. Finalisation
 
-4.1. Cocher l'étape 4.2 dans `specs/roadmap.md` avec le lien vers ce
+4.1. ✅ Cocher l'étape 4.2 dans `specs/roadmap.md` avec le lien vers ce
      dossier.
 4.2. Copie propre, pousser la branche, ouvrir la pull request, dérouler
      [validation.md](validation.md), puis fusionner la PR dans `main`.
