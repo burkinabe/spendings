@@ -56,7 +56,7 @@ flutter test
 
 ## 3. Pull request et CI
 
-- [ ] Branche poussée, pull request ouverte vers `main`.
+- [x] Branche poussée, pull request ouverte vers `main`.
 - [ ] CI verte sur la pull request (analyse, tests, build Android).
 
 ## 4. Revue manuelle sur le Pixel 8 Pro
@@ -64,15 +64,17 @@ flutter test
 **Mise à jour par-dessus** la version installée, avec les vraies données
 (`adb install -r`, sans désinstaller).
 
-- [ ] Aucune donnée perdue après la mise à jour.
-- [ ] Coller quelques SMS réels Orange Money et Moov Money : ils
+- [x] Aucune donnée perdue après la mise à jour.
+- [x] Coller quelques SMS réels Orange Money et Moov Money : ils
       apparaissent dans « À valider » avec le bon montant, sens, frais et
       contrepartie ; le badge suit.
-- [ ] Valider : la transaction (et les frais) apparaissent dans la liste
+- [x] Valider : la transaction (et les frais) apparaissent dans la liste
       avec le badge « SMS » ; totaux du tableau de bord à jour.
-- [ ] Ignorer, puis « Annuler » : la proposition revient.
-- [ ] Coller deux fois le même SMS : « Déjà connu ».
-- [ ] Téléphone en anglais : textes en anglais, rien ne déborde.
+- [x] Ignorer, puis « Annuler » : la proposition revient.
+- [x] Coller deux fois le même SMS : « Déjà connu ».
+- [x] Téléphone en anglais : textes en anglais, rien ne déborde.
+      → Revue faite sur le Pixel 8 Pro le 2026-11-30, mise à jour
+      par-dessus la version 4.4, confirmée par l'utilisateur.
 
 ## 5. Conformité aux specs
 
