@@ -58,15 +58,16 @@ flutter test
 
 Installer avec `adb install -r` (données conservées).
 
-- [ ] La carte « Évolution sur 6 mois » est sous le graphique par
+- [x] La carte « Évolution sur 6 mois » est sous le graphique par
       catégorie ; les 6 derniers mois s'affichent, le mois choisi en gras.
-- [ ] Les barres du mois choisi correspondent aux revenus et dépenses de
+- [x] Les barres du mois choisi correspondent aux revenus et dépenses de
       la carte du mois.
-- [ ] ‹ › déplace la fenêtre ; toucher un mois passé le choisit pour tout
+- [x] ‹ › déplace la fenêtre ; toucher un mois passé le choisit pour tout
       l'Accueil.
-- [ ] Les graduations de l'axe sont lisibles.
-- [ ] Avec TalkBack : la description du graphique est lue.
-- [ ] Téléphone en anglais : mois et libellés en anglais.
+- [x] Les graduations de l'axe sont lisibles.
+- [x] Avec TalkBack : la description du graphique est lue.
+- [x] Téléphone en anglais : mois et libellés en anglais.
+      → Revue faite sur le Pixel 8 Pro le 2026-11-30.
 
 ## 5. Conformité aux specs
 
