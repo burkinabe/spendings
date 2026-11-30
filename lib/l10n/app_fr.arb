@@ -20,9 +20,31 @@
   "@navSettings": {
     "description": "Onglet et titre de l'écran des réglages."
   },
-  "dashboardEmpty": "Votre résumé du mois apparaîtra ici.",
-  "@dashboardEmpty": {
-    "description": "Message affiché sur l'accueil tant qu'il n'y a aucune donnée."
+  "dashboardFirstExpense": "Ajoutez votre première dépense.",
+  "@dashboardFirstExpense": {
+    "description": "Accueil sans aucune transaction : invitation à saisir une première dépense."
+  },
+  "dashboardAddExpense": "Ajouter une dépense",
+  "@dashboardAddExpense": {
+    "description": "Bouton de l'accueil vide qui ouvre le formulaire de dépense."
+  },
+  "dashboardNoTransactions": "Aucune transaction en {month}.",
+  "@dashboardNoTransactions": {
+    "description": "Accueil : mois affiché sans transaction ; month est le mois en toutes lettres.",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardShowTransactions": "Voir les transactions de {month}",
+  "@dashboardShowTransactions": {
+    "description": "Libellé d'accessibilité d'une carte du résumé : ouvre les transactions du mois.",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
   },
   "transactionsEmpty": "Aucune dépense ni rentrée d'argent pour le moment.",
   "@transactionsEmpty": {
