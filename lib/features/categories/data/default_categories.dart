@@ -19,6 +19,12 @@ String appUuid(String name) => const Uuid().v5(_namespace, name);
 /// UUID déterministe d'une catégorie par défaut, identique sur tout appareil.
 String defaultCategoryId(String key) => appUuid('category:$key');
 
+/// Clé de la catégorie « Frais Mobile Money » (étape 4.1).
+const mobileMoneyFeesKey = 'mobile_money_fees';
+
+/// Clé de la catégorie « Autres dépenses ».
+const otherExpenseKey = 'other_expense';
+
 /// Catégories créées au premier lancement. Ne pas changer une clé existante.
 final List<Category> defaultCategories = List.unmodifiable(
   [
@@ -33,12 +39,15 @@ final List<Category> defaultCategories = List.unmodifiable(
     ('shopping', CategoryType.expense, 'shopping', 0xFFAD1457),
     ('leisure', CategoryType.expense, 'leisure', 0xFF2E7D32),
     ('family_gifts', CategoryType.expense, 'family', 0xFF8E24AA),
-    ('other_expense', CategoryType.expense, 'other', 0xFF546E7A),
+    (otherExpenseKey, CategoryType.expense, 'other', 0xFF546E7A),
     // Revenus
     ('salary', CategoryType.income, 'salary', 0xFF2E7D32),
     ('business', CategoryType.income, 'business', 0xFF00695C),
     ('gift_received', CategoryType.income, 'gift', 0xFFC2185B),
     ('other_income', CategoryType.income, 'other', 0xFF546E7A),
+    // Ajoutée à l'étape 4.1, en fin de liste pour ne changer l'ordre
+    // d'aucune catégorie existante.
+    (mobileMoneyFeesKey, CategoryType.expense, 'wallet', 0xFFF57C00),
   ].indexed.map(
     (entry) => Category(
       id: defaultCategoryId(entry.$2.$1),

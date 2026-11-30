@@ -58,3 +58,14 @@ reconnaissables à l'écran.
   et ne stocke aucun texte brut.
 - Migration testée (Drift `make-migrations`, `docs/database.md`).
 - Textes de l'interface uniquement via les fichiers ARB (FR, EN).
+
+## Ajustements pendant l'implémentation
+
+- **D3** : `mobileMoneyFeesCategory` renvoie `null` si aucune catégorie de
+  dépense n'est active (toutes archivées) ; 4.5 devra gérer ce cas.
+- **D5** : le défaut SQL de `source` est écrit en littéral (`'manual'`)
+  dans la table, au lieu de `TransactionSource.manual.name`. L'export du
+  schéma v8 par `drift_dev` ne peut pas exécuter le code (Flutter est
+  atteint par les imports) et recopiait l'expression telle quelle, ce qui
+  ne compilait pas dans les schémas de test. Même valeur, même SQL ; un
+  test vérifie que le défaut vaut `TransactionSource.manual`.

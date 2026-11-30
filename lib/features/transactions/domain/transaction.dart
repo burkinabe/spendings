@@ -19,6 +19,9 @@ const defaultCurrency = Currency.xof;
 /// Montant maximal accepté, en unités mineures.
 const maxAmountMinorUnits = 999999999999;
 
+/// Longueur maximale d'une référence opérateur (D4 de la phase 4.1).
+const maxExternalRefLength = 100;
+
 /// Une dépense ou une rentrée d'argent.
 final class Transaction {
   Transaction({
@@ -37,6 +40,27 @@ final class Transaction {
         'amount',
         'Le montant doit être positif et au plus $maxAmountMinorUnits',
       );
+    }
+    // Référence opérateur : seulement pour un SMS, non vide, bornée (D4 de
+    // la phase 4.1).
+    if (externalRef case final ref?) {
+      if (source != TransactionSource.sms) {
+        throw ArgumentError.value(
+          ref,
+          'externalRef',
+          'Une référence opérateur exige la source sms',
+        );
+      }
+      if (ref.isEmpty ||
+          ref.trim() != ref ||
+          ref.length > maxExternalRefLength) {
+        throw ArgumentError.value(
+          ref,
+          'externalRef',
+          'Référence vide, avec des espaces autour ou de plus de '
+              '$maxExternalRefLength caractères',
+        );
+      }
     }
   }
 

@@ -9,6 +9,8 @@ import 'sync_columns.dart';
 /// Voir `specs/2026-11-28-add-expense/requirements.md`.
 @DataClassName('TransactionRow')
 @TableIndex(name: 'transactions_deleted_at_date', columns: {#deletedAt, #date})
+// Recherche par référence opérateur (dédoublonnage, étape 4.4).
+@TableIndex(name: 'transactions_external_ref', columns: {#externalRef})
 class Transactions extends Table with SyncColumns {
   TextColumn get type => textEnum<TransactionType>()();
 
@@ -31,9 +33,10 @@ class Transactions extends Table with SyncColumns {
 
   TextColumn get note => text().nullable().withLength(min: 1, max: 200)();
 
-  TextColumn get source => textEnum<TransactionSource>().withDefault(
-    Constant(TransactionSource.manual.name),
-  )();
+  /// Défaut écrit en littéral (`TransactionSource.manual.name`) : l'export
+  /// du schéma par `drift_dev` (analyse statique) le recopie tel quel.
+  TextColumn get source =>
+      textEnum<TransactionSource>().withDefault(const Constant('manual'))();
 
   /// Référence de l'opérateur Mobile Money (étape 4).
   TextColumn get externalRef => text().nullable()();

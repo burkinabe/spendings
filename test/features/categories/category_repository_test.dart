@@ -41,6 +41,8 @@ void main() {
       'leisure',
       'family_gifts',
       'other_expense',
+      // Ajoutée à l'étape 4.1, en fin de liste.
+      'mobile_money_fees',
     ]);
     expect(income.map((c) => c.key), [
       'salary',
@@ -114,7 +116,8 @@ void main() {
         icon: 'bus',
         color: 0xFF1565C0,
       );
-      expect(second.sortOrder, 11);
+      // Après « Frais Mobile Money » (ordre 15, étape 4.1).
+      expect(second.sortOrder, 16);
     });
 
     test('modifier : nom, icône, couleur ; updatedAt croissant', () async {

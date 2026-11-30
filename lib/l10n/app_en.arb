@@ -29,7 +29,7 @@
   "categoriesExpenses": "Expenses",
   "categoriesIncome": "Income",
   "categoriesLoadError": "Could not load categories.",
-  "categoryDefaultName": "{key, select, food{Food} transport{Transport} housing{Housing} utilities{Utilities} phone_internet{Phone & Internet} health{Health} education{Education} shopping{Shopping} leisure{Leisure} family_gifts{Family & gifts} other_expense{Other expenses} salary{Salary} business{Business} gift_received{Gifts received} other_income{Other income} other{Category}}",
+  "categoryDefaultName": "{key, select, food{Food} transport{Transport} housing{Housing} utilities{Utilities} phone_internet{Phone & Internet} health{Health} education{Education} shopping{Shopping} leisure{Leisure} family_gifts{Family & gifts} other_expense{Other expenses} salary{Salary} business{Business} gift_received{Gifts received} other_income{Other income} mobile_money_fees{Mobile Money fees} other{Category}}",
   "transactionsAdd": "Add transaction",
   "transactionsLoadError": "Could not load transactions.",
   "transactionFormExpenseTitle": "New expense",

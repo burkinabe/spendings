@@ -6,6 +6,7 @@ import '../../../core/clock.dart';
 import '../../../data/database/app_database.dart';
 import '../../../data/database/database_providers.dart';
 import '../domain/category.dart';
+import 'default_categories.dart';
 
 /// Accès aux catégories stockées dans la base locale.
 class CategoryRepository {
@@ -52,6 +53,22 @@ class CategoryRepository {
       _db.categories,
     )..where((t) => t.id.equals(id) & t.deletedAt.isNull())).getSingleOrNull();
     return row == null ? null : toDomain(row);
+  }
+
+  /// Catégorie des frais Mobile Money (D3 de la phase 4.1) : « Frais Mobile
+  /// Money » si elle est active, sinon « Autres dépenses », sinon la
+  /// première catégorie de dépense active ; `null` s'il n'y en a aucune.
+  Future<Category?> mobileMoneyFeesCategory() async {
+    final active = await watchByType(CategoryType.expense).first;
+    for (final id in [
+      defaultCategoryId(mobileMoneyFeesKey),
+      defaultCategoryId(otherExpenseKey),
+    ]) {
+      for (final category in active) {
+        if (category.id == id) return category;
+      }
+    }
+    return active.firstOrNull;
   }
 
   /// La catégorie non supprimée [id], archivée ou non, en direct.

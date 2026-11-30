@@ -8,14 +8,14 @@ import 'package:spendings/features/categories/domain/category.dart';
 
 void main() {
   group('defaultCategories', () {
-    test('11 dépenses et 4 revenus, clés et IDs uniques', () {
+    test('12 dépenses et 4 revenus, clés et IDs uniques', () {
       final byType = {
         for (final type in CategoryType.values)
           type: defaultCategories.where((c) => c.type == type).length,
       };
-      expect(byType, {CategoryType.expense: 11, CategoryType.income: 4});
-      expect(defaultCategories.map((c) => c.key).toSet(), hasLength(15));
-      expect(defaultCategories.map((c) => c.id).toSet(), hasLength(15));
+      expect(byType, {CategoryType.expense: 12, CategoryType.income: 4});
+      expect(defaultCategories.map((c) => c.key).toSet(), hasLength(16));
+      expect(defaultCategories.map((c) => c.id).toSet(), hasLength(16));
     });
 
     test('IDs déterministes (UUID v5 stables)', () {
@@ -48,10 +48,10 @@ void main() {
 
     Future<List<CategoryRow>> rows() => db.select(db.categories).get();
 
-    test('une base neuve contient les 15 catégories par défaut', () async {
+    test('une base neuve contient les 16 catégories par défaut', () async {
       final all = await rows();
 
-      expect(all, hasLength(15));
+      expect(all, hasLength(16));
       expect(all.every((r) => r.name == null), isTrue);
       expect(all.every((r) => r.deletedAt == null), isTrue);
       expect(all.every((r) => r.deviceId == seedDeviceId), isTrue);
@@ -90,7 +90,7 @@ void main() {
         db.categories,
       )..where((t) => t.id.equals(foodId))).getSingle();
       expect(food.deletedAt, deletedAt);
-      expect(await rows(), hasLength(15));
+      expect(await rows(), hasLength(16));
     });
 
     test('un nom modifié par l\'utilisateur est conservé', () async {

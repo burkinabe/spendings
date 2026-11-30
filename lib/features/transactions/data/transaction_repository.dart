@@ -30,12 +30,19 @@ class TransactionRepository {
   ///
   /// Le type de la catégorie n'est pas vérifié ici : c'est le rôle du
   /// formulaire (D4 de la phase 1.4).
+  ///
+  /// Une transaction importée d'un SMS a la [source] `sms` et, si l'opérateur
+  /// en donne une, sa référence [externalRef] (espaces autour retirés) ;
+  /// une référence sans source `sms`, vide ou trop longue est refusée
+  /// (D4 de la phase 4.1).
   Future<Transaction> addTransaction({
     required TransactionType type,
     required Money amount,
     required LocalDate date,
     required String categoryId,
     String? note,
+    TransactionSource source = TransactionSource.manual,
+    String? externalRef,
   }) async {
     final transaction = Transaction(
       id: const Uuid().v4(),
@@ -44,6 +51,8 @@ class TransactionRepository {
       date: date,
       categoryId: categoryId,
       note: normalizeNote(note),
+      source: source,
+      externalRef: externalRef?.trim(),
     );
     await _db
         .into(_db.transactions)
@@ -76,6 +85,9 @@ class TransactionRepository {
 
   /// Modifie la transaction active [id] ; renvoie `false` si elle n'existe
   /// plus (rien n'est alors écrit, D5 et D11 de la phase 1.5).
+  ///
+  /// La source et la référence opérateur ne changent jamais (D4 de la phase
+  /// 4.1).
   Future<bool> updateTransaction({
     required String id,
     required TransactionType type,
