@@ -157,15 +157,24 @@ class MonthSummaryCard extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.symmetric(vertical: 2),
           child: Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
+            spacing: 12,
             children: [
-              Expanded(child: Text(label, style: theme.textTheme.bodyLarge)),
-              Text(
-                formatSigned(amount, locale),
-                key: key,
-                style: (style ?? theme.textTheme.bodyLarge)?.copyWith(
-                  color: colorOf(amount),
+              Text(label, style: theme.textTheme.bodyLarge),
+              // Montant réduit seulement s'il ne tient pas (écran étroit,
+              // très grand montant ; test à 360 dp de la phase 3.3).
+              Expanded(
+                child: Align(
+                  alignment: Alignment.centerRight,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      formatSigned(amount, locale),
+                      key: key,
+                      style: (style ?? theme.textTheme.bodyLarge)?.copyWith(
+                        color: colorOf(amount),
+                      ),
+                    ),
+                  ),
                 ),
               ),
             ],

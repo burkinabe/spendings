@@ -57,3 +57,14 @@ les graphiques ; il n'est pas encore dans le projet.
 - Textes de l'interface uniquement via les fichiers ARB (FR, EN), montants
   et pourcentages localisés.
 - `fl_chart` pour les graphiques (tech-stack) ; Riverpod pour l'état.
+
+## Ajustements pendant l'implémentation
+
+- **D4** : à égalité de montant, ordre des catégories (`sortOrder`) plutôt
+  que par nom : le nom affiché dépend de la langue.
+- **D5** : « < 1 % » pour toute part non nulle dont le pourcentage arrondi
+  vaut 0 (une part de 0,5 % pile peut tomber à 0 avec le plus fort reste).
+- **Carte du mois (3.1)** : le test à 360 dp a révélé que le montant
+  débordait à côté de son libellé avec un mois d'environ un milliard de
+  F CFA. Le montant se réduit désormais s'il ne tient pas (comme ceux du
+  graphique).
