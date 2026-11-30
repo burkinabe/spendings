@@ -15,6 +15,9 @@ import '../domain/transaction_summary.dart';
 /// Total d'une catégorie dans une devise.
 typedef CategoryTotal = ({String categoryId, Money total});
 
+/// Revenus et dépenses d'un mois dans une devise.
+typedef MonthlyTotal = ({YearMonth month, Money income, Money expense});
+
 /// Accès aux transactions stockées dans la base locale.
 class TransactionRepository {
   TransactionRepository(this._db, this._now);
@@ -323,6 +326,44 @@ class TransactionRepository {
               ),
           ],
         );
+  }
+
+  /// Revenus et dépenses actifs de chaque mois de [from] à [to] inclus, par
+  /// devise, en direct (D4 de la phase 3.4). Les mois sans transaction sont
+  /// absents ; les devises ne sont jamais additionnées.
+  Stream<List<MonthlyTotal>> watchMonthlyTotals(YearMonth from, YearMonth to) {
+    return _db
+        .customSelect(
+          'SELECT substr(date, 1, 7) AS month, currency, '
+          'SUM(CASE type WHEN ? THEN amount_minor ELSE 0 END) AS income, '
+          'SUM(CASE type WHEN ? THEN amount_minor ELSE 0 END) AS expense '
+          'FROM transactions '
+          'WHERE deleted_at IS NULL AND date BETWEEN ? AND ? '
+          'GROUP BY month, currency '
+          'ORDER BY month, currency',
+          variables: [
+            Variable.withString(TransactionType.income.name),
+            Variable.withString(TransactionType.expense.name),
+            Variable.withString(from.firstDay.toIso()),
+            Variable.withString(to.lastDay.toIso()),
+          ],
+          readsFrom: {_db.transactions},
+        )
+        .watch()
+        .map((rows) => [for (final row in rows) _monthlyTotal(row)]);
+  }
+
+  static MonthlyTotal _monthlyTotal(QueryRow row) {
+    final month = row.read<String>('month'); // « 2026-11 »
+    final currency = Currency.fromCode(row.read<String>('currency'));
+    return (
+      month: YearMonth(
+        int.parse(month.substring(0, 4)),
+        int.parse(month.substring(5)),
+      ),
+      income: Money(row.read<int>('income'), currency),
+      expense: Money(row.read<int>('expense'), currency),
+    );
   }
 
   /// Transactions actives qui passent [filter], pour les requêtes typées.
