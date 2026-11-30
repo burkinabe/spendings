@@ -82,4 +82,10 @@ parseur d'après l'expéditeur : les étapes 4.4 à 4.8 n'appelleront que lui.
 
 ## Ajustements pendant l'implémentation
 
-_(à compléter si une décision change)_
+- **D13** : rien n'est extrait. Le seul code commun (décimales nulles, au
+  plus 15 chiffres) tient en quelques lignes et dépend du séparateur de
+  chaque opérateur ; l'extraire aurait touché le parseur Orange sans
+  gain. À revoir au troisième parseur.
+- **Tests** : un chargeur de fixtures partagé
+  (`test/features/mobile_money/fixture_cases.dart`) sert aux tests Moov
+  et du point d'entrée ; le test Orange de 4.2 reste inchangé.

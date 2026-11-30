@@ -15,26 +15,26 @@ Chaque groupe se termine par `dart format`, `flutter analyze` et `flutter test` 
 
 ## 2. Socle commun
 
-2.1. `MobileMoneyOperator.moovMoney` (D2).
-2.2. Si utile, extraire la vérification commune des montants (D13) ; les
+2.1. ✅ `MobileMoneyOperator.moovMoney` (D2).
+2.2. ✅ Si utile, extraire la vérification commune des montants (D13) ; les
      tests Orange passent à l'identique.
 
 ## 3. Moov Money
 
-3.1. Lecture des montants Moov (D4) ; tests dédiés (`15 000,00`, espace
+3.1. ✅ Lecture des montants Moov (D4) ; tests dédiés (`15 000,00`, espace
      insécable, `0,00`, décimales non nulles, illisible).
-3.2. `parseMoovMoneyBfSms` : nature par phrase, montant, frais,
+3.2. ✅ `parseMoovMoneyBfSms` : nature par phrase, montant, frais,
      contrepartie, référence, date (D3, D5–D7).
-3.3. Rejets (D8) et absence d'exception sur toute entrée ; cas
+3.3. ✅ Rejets (D8) et absence d'exception sur toute entrée ; cas
      synthétiques échec, code, promo, texte vide, sans référence.
-3.4. `moovMoneyBfParserVersion` et `isMoovMoneySender` (D10).
-3.5. Test piloté par `cases.json` ; robustesse (majuscules, retours à la
+3.4. ✅ `moovMoneyBfParserVersion` et `isMoovMoneySender` (D10).
+3.5. ✅ Test piloté par `cases.json` ; robustesse (majuscules, retours à la
      ligne, espaces multiples).
 
 ## 4. Point d'entrée
 
-4.1. `parseMobileMoneySms` et `isMobileMoneySender` (D11).
-4.2. Tests : chaque fixture Orange et Moov passe par le point d'entrée
+4.1. ✅ `parseMobileMoneySms` et `isMobileMoneySender` (D11).
+4.2. ✅ Tests : chaque fixture Orange et Moov passe par le point d'entrée
      avec son expéditeur ; expéditeur inconnu → `null` ; texte d'un
      opérateur avec l'expéditeur de l'autre → `null` ; chaque parseur
      renvoie `null` sur les fixtures de l'autre.
