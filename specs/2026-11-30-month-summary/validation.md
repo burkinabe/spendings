@@ -52,16 +52,16 @@ flutter test
 
 Installer avec `adb install -r` (données conservées).
 
-- [ ] L'Accueil montre le mois en cours : revenus, dépenses et solde
+- [x] L'Accueil montre le mois en cours : revenus, dépenses et solde
       justes par rapport à l'onglet Transactions filtré sur ce mois.
-- [ ] ‹ et › changent de mois ; › est inactif sur le mois en cours.
-- [ ] Toucher la carte ouvre Transactions filtré sur le mois affiché.
-- [ ] Ajouter une dépense : la carte se met à jour au retour sur
+- [x] ‹ et › changent de mois ; › est inactif sur le mois en cours.
+- [x] Toucher la carte ouvre Transactions filtré sur le mois affiché.
+- [x] Ajouter une dépense : la carte se met à jour au retour sur
       l'Accueil.
-- [ ] Un mois sans transaction affiche le message dédié.
-- [ ] Avec une transaction dans une autre devise : deux cartes, la devise
+- [x] Un mois sans transaction affiche le message dédié.
+- [x] Avec une transaction dans une autre devise : deux cartes, la devise
       par défaut en premier.
-- [ ] Téléphone en anglais : mois, libellés et messages en anglais.
+- [x] Téléphone en anglais : mois, libellés et messages en anglais.
 
 ## 5. Conformité aux specs
 
