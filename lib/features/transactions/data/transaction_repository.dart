@@ -12,6 +12,9 @@ import '../domain/transaction.dart';
 import '../domain/transaction_filter.dart';
 import '../domain/transaction_summary.dart';
 
+/// Total d'une catégorie dans une devise.
+typedef CategoryTotal = ({String categoryId, Money total});
+
 /// Accès aux transactions stockées dans la base locale.
 class TransactionRepository {
   TransactionRepository(this._db, this._now);
@@ -284,6 +287,37 @@ class TransactionRepository {
                 ),
                 expense: Money(
                   row.read<int>('expense'),
+                  Currency.fromCode(row.read<String>('currency')),
+                ),
+              ),
+          ],
+        );
+  }
+
+  /// Total des dépenses actives de [month] par catégorie et par devise, en
+  /// direct (D3 de la phase 3.3). Les devises ne sont jamais additionnées.
+  Stream<List<CategoryTotal>> watchExpensesByCategory(YearMonth month) {
+    final where = _sqlWhere(
+      TransactionFilter(month: month, type: TransactionType.expense),
+    );
+    return _db
+        .customSelect(
+          'SELECT category_id, currency, SUM(amount_minor) AS total '
+          'FROM transactions '
+          'WHERE ${where.sql} '
+          'GROUP BY category_id, currency '
+          'ORDER BY category_id, currency',
+          variables: where.variables,
+          readsFrom: {_db.transactions},
+        )
+        .watch()
+        .map(
+          (rows) => [
+            for (final row in rows)
+              (
+                categoryId: row.read<String>('category_id'),
+                total: Money(
+                  row.read<int>('total'),
                   Currency.fromCode(row.read<String>('currency')),
                 ),
               ),

@@ -14,12 +14,15 @@ import '../../debts/data/debt_repository.dart';
 import '../../debts/domain/debt.dart';
 import '../../settings/data/settings_repository.dart';
 import '../../transactions/data/transaction_list.dart';
+import '../../transactions/domain/transaction.dart';
 import '../../transactions/domain/transaction_filter.dart';
 import '../../transactions/domain/transaction_summary.dart';
 import '../../transactions/presentation/amount_format.dart';
 import '../../transactions/presentation/transaction_filters.dart';
+import '../data/category_breakdown.dart';
 import '../data/debt_summary.dart';
 import '../data/month_summary.dart';
+import 'category_chart_card.dart';
 
 /// Accueil : résumé du mois choisi, une carte par devise (D1 à D7 de la
 /// phase 3.1).
@@ -39,6 +42,11 @@ class DashboardScreen extends ConsumerWidget {
     final defaultCurrency =
         ref.watch(defaultCurrencyProvider).value ??
         SettingsRepository.fallbackCurrency;
+
+    // Graphique du mois, entre le résumé et les dettes (D1 de la phase 3.3).
+    final chart = CategoryChartSection(
+      onSliceTap: (slice) => _openCategories(context, ref, month, slice),
+    );
 
     return Scaffold(
       appBar: AppBar(
@@ -60,7 +68,7 @@ class DashboardScreen extends ConsumerWidget {
       )) {
         // Aucune transaction dans l'application (D6 de 3.1), en carte pour
         // laisser la place aux dettes (D5 de 3.2).
-        (AsyncData(value: false), _) => _DashboardList([
+        (AsyncData(value: false), _) => _DashboardList(chart: chart, [
           _EmptyCard(
             key: const Key('dashboardFirstExpense'),
             icon: Icons.savings_outlined,
@@ -73,14 +81,14 @@ class DashboardScreen extends ConsumerWidget {
           ),
         ]),
         // Aucune transaction ce mois-ci (D6 de 3.1).
-        (_, AsyncData(value: [])) => _DashboardList([
+        (_, AsyncData(value: [])) => _DashboardList(chart: chart, [
           _EmptyCard(
             key: const Key('dashboardEmptyMonth'),
             icon: Icons.event_busy_outlined,
             message: l10n.dashboardNoTransactions(monthLabel),
           ),
         ]),
-        (_, AsyncData(:final value)) => _DashboardList([
+        (_, AsyncData(:final value)) => _DashboardList(chart: chart, [
           for (final summary in orderSummaries(value, defaultCurrency))
             MonthSummaryCard(
               summary,
@@ -94,6 +102,22 @@ class DashboardScreen extends ConsumerWidget {
         _ => const Center(child: CircularProgressIndicator()),
       },
     );
+  }
+
+  /// Onglet Transactions filtré sur [month], les dépenses et les catégories
+  /// de [slice] (D7 de la phase 3.3).
+  void _openCategories(
+    BuildContext context,
+    WidgetRef ref,
+    YearMonth month,
+    BreakdownSlice slice,
+  ) {
+    ref.read(transactionFilterProvider.notifier)
+      ..clear()
+      ..setMonth(month)
+      ..setType(TransactionType.expense, const [])
+      ..setCategories(slice.categoryIds);
+    context.go(AppRoutes.transactions);
   }
 
   /// Onglet Transactions filtré sur [month] seulement (D5).
@@ -133,15 +157,24 @@ class MonthSummaryCard extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.symmetric(vertical: 2),
           child: Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
+            spacing: 12,
             children: [
-              Expanded(child: Text(label, style: theme.textTheme.bodyLarge)),
-              Text(
-                formatSigned(amount, locale),
-                key: key,
-                style: (style ?? theme.textTheme.bodyLarge)?.copyWith(
-                  color: colorOf(amount),
+              Text(label, style: theme.textTheme.bodyLarge),
+              // Montant réduit seulement s'il ne tient pas (écran étroit,
+              // très grand montant ; test à 360 dp de la phase 3.3).
+              Expanded(
+                child: Align(
+                  alignment: Alignment.centerRight,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      formatSigned(amount, locale),
+                      key: key,
+                      style: (style ?? theme.textTheme.bodyLarge)?.copyWith(
+                        color: colorOf(amount),
+                      ),
+                    ),
+                  ),
                 ),
               ),
             ],
@@ -196,14 +229,17 @@ class MonthSummaryCard extends StatelessWidget {
 /// Liste de l'Accueil : [top] (résumé du mois ou état vide), puis la carte
 /// des dettes (D1 et D5 de la phase 3.2).
 class _DashboardList extends StatelessWidget {
-  const _DashboardList(this.top);
+  const _DashboardList(this.top, {required this.chart});
 
   final List<Widget> top;
+
+  /// Graphique par catégorie (phase 3.3), entre [top] et les dettes.
+  final Widget chart;
 
   @override
   Widget build(BuildContext context) => ListView(
     padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-    children: [...top, const DebtSummarySection()],
+    children: [...top, chart, const DebtSummarySection()],
   );
 }
 
