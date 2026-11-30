@@ -16,6 +16,7 @@ import 'generated/schema_v5.dart' as v5;
 import 'generated/schema_v6.dart' as v6;
 import 'generated/schema_v7.dart' as v7;
 import 'generated/schema_v8.dart' as v8;
+import 'generated/schema_v9.dart' as v9;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -403,6 +404,94 @@ void main() {
             )
             .getSingle();
         expect(index.read<String>('sql'), contains('external_ref'));
+      },
+    );
+  });
+
+  test('v8 → v9 conserve transactions et catégories, crée sms_imports '
+      'vide avec ses index', () async {
+    const deviceId = '0b1c2d3e-4f50-4a6b-8c7d-9e0f1a2b3c4d';
+    const manualId = '4d5e6f70-8192-4a0b-9c2d-3e4f5a6b7c8d';
+    const smsId = '5e6f7081-92a3-4b1c-8d3e-4f5a6b7c8d9e';
+    final food = defaultCategories.first;
+    const at = '2026-11-20T00:00:00.000Z';
+
+    await verifier.testWithDataIntegrity(
+      oldVersion: 8,
+      newVersion: 9,
+      createOld: v8.DatabaseAtV8.new,
+      createNew: v9.DatabaseAtV9.new,
+      openTestedDatabase: AppDatabase.new,
+      createItems: (batch, oldDb) {
+        batch.insert(
+          oldDb.categories,
+          v8.CategoriesCompanion.insert(
+            id: food.id,
+            updatedAt: at,
+            deviceId: deviceId,
+            key: Value(food.key),
+            name: const Value('Courses'),
+            type: food.type.name,
+            icon: food.icon,
+            color: food.color,
+            sortOrder: food.sortOrder,
+          ),
+        );
+        batch.insertAll(oldDb.transactions, [
+          v8.TransactionsCompanion.insert(
+            id: manualId,
+            updatedAt: at,
+            deviceId: deviceId,
+            type: 'expense',
+            amountMinor: 2500,
+            currency: 'XOF',
+            date: '2026-11-20',
+            categoryId: food.id,
+            note: const Value('Marché'),
+          ),
+          v8.TransactionsCompanion.insert(
+            id: smsId,
+            updatedAt: at,
+            deviceId: deviceId,
+            type: 'expense',
+            amountMinor: 5000,
+            currency: 'XOF',
+            date: '2026-11-20',
+            categoryId: food.id,
+            source: const Value('sms'),
+            externalRef: const Value('PP261130.1329.10000001'),
+          ),
+        ]);
+      },
+      validateItems: (newDb) async {
+        final transactions = await newDb.select(newDb.transactions).get();
+        expect(
+          transactions.map((t) => t.id),
+          unorderedEquals([manualId, smsId]),
+        );
+        final sms = transactions.singleWhere((t) => t.id == smsId);
+        expect(sms.source, 'sms');
+        expect(sms.externalRef, 'PP261130.1329.10000001');
+
+        final categories = await newDb.select(newDb.categories).get();
+        expect(categories, hasLength(defaultCategories.length));
+        expect(categories.singleWhere((c) => c.id == food.id).name, 'Courses');
+
+        expect(await newDb.select(newDb.smsImports).get(), isEmpty);
+
+        final indexes = await newDb
+            .customSelect(
+              "SELECT name, sql FROM sqlite_master WHERE type = 'index' "
+              "AND tbl_name = 'sms_imports'",
+            )
+            .get();
+        final names = indexes.map((r) => r.read<String>('name')).toList();
+        expect(names, contains('sms_imports_status_occurred_at'));
+        // L'index unique de dedup_key est créé par la contrainte UNIQUE.
+        expect(
+          names.any((n) => n.startsWith('sqlite_autoindex_sms_imports')),
+          isTrue,
+        );
       },
     );
   });
