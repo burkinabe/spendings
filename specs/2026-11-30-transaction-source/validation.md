@@ -62,12 +62,14 @@ flutter test
 **Mise à jour par-dessus** la version installée, avec les vraies données
 (`adb install -r`, sans désinstaller).
 
-- [ ] Aucune donnée perdue : transactions, catégories, dettes et réglages
+- [x] Aucune donnée perdue : transactions, catégories, dettes et réglages
       identiques après la mise à jour.
-- [ ] « Frais Mobile Money » apparaît une seule fois, en fin de liste des
+- [x] « Frais Mobile Money » apparaît une seule fois, en fin de liste des
       dépenses (Catégories et formulaire).
-- [ ] Les transactions existantes n'ont pas de badge « SMS ».
-- [ ] Téléphone en anglais : « Mobile Money fees ».
+- [x] Les transactions existantes n'ont pas de badge « SMS ».
+- [x] Téléphone en anglais : « Mobile Money fees ».
+      → Mise à jour par-dessus la version 3.4 et revue faites sur le Pixel 8
+      Pro le 2026-11-30.
 
 ## 5. Conformité aux specs
 
