@@ -40,7 +40,7 @@ L'ordre suit le choix : **dépenses/revenus d'abord** (en local), puis **dettes/
 ## Étape 3 — Tableau de bord
 
 - **3.1 Résumé du mois** ✅ — total revenus, total dépenses, solde. Spec : [2026-11-30-month-summary](2026-11-30-month-summary/).
-- **3.2 Résumé des dettes** — total que je dois, total qu'on me doit, nombre en retard.
+- **3.2 Résumé des dettes** ✅ — total que je dois, total qu'on me doit, nombre en retard. Spec : [2026-11-30-debt-summary](2026-11-30-debt-summary/).
 - **3.3 Graphique par catégorie** — répartition des dépenses du mois.
 - **3.4 Évolution mensuelle** — revenus vs dépenses sur 6 mois.
 
