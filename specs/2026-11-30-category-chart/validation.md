@@ -67,16 +67,17 @@ flutter test
 
 Installer avec `adb install -r` (données conservées).
 
-- [ ] La carte « Dépenses par catégorie » est entre le résumé du mois et
+- [x] La carte « Dépenses par catégorie » est entre le résumé du mois et
       les dettes ; le total au centre égale les dépenses de la carte du
       mois (devise par défaut).
-- [ ] Les couleurs et icônes correspondent aux catégories ; ordre du plus
+- [x] Les couleurs et icônes correspondent aux catégories ; ordre du plus
       gros au plus petit ; pourcentages qui font 100 %.
-- [ ] Toucher une catégorie ouvre Transactions filtré sur ce mois et
+- [x] Toucher une catégorie ouvre Transactions filtré sur ce mois et
       cette catégorie ; « Autres » sur les catégories regroupées.
-- [ ] ‹ › : le graphique suit le mois ; masqué sur un mois sans dépense.
-- [ ] Avec une dépense dans une autre devise : la mention apparaît.
-- [ ] Téléphone en anglais : libellés en anglais.
+- [x] ‹ › : le graphique suit le mois ; masqué sur un mois sans dépense.
+- [x] Avec une dépense dans une autre devise : la mention apparaît.
+- [x] Téléphone en anglais : libellés en anglais.
+      → Revue faite sur le Pixel 8 Pro le 2026-11-30.
 
 ## 6. Conformité aux specs
 
