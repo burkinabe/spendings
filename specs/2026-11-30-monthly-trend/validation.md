@@ -1,0 +1,80 @@
+# Étape 3.4 — Évolution mensuelle : validation
+
+La branche `feat/monthly-trend` peut être fusionnée dans `main` quand
+**toutes** les cases ci-dessous sont cochées.
+
+## 1. Vérifications automatiques (en local)
+
+Sur une copie propre (fichiers suivis par git uniquement), comme en CI :
+
+```powershell
+flutter pub get
+```
+
+```powershell
+dart run build_runner build
+```
+
+```powershell
+dart format --output=none --set-exit-if-changed lib test
+```
+
+```powershell
+flutter analyze
+```
+
+```powershell
+flutter test
+```
+
+- [ ] Formatage conforme, analyse sans aucun problème.
+- [ ] Tous les tests passent, y compris les 445 tests existants (adaptés
+      si besoin, voir 3.3 du plan).
+
+## 2. Couverture attendue par les tests
+
+- [ ] **Données** : fenêtre de 6 mois se terminant au mois choisi ; mois
+      hors fenêtre et supprimées exclus ; mois vides à 0 ; devise par
+      défaut seule, autres devises listées ; mise à jour en direct.
+- [ ] **Passage d'année** : une fenêtre finissant en février 2027 couvre
+      septembre 2026 à février 2027, avec les bons totaux.
+- [ ] **Écran** : place sous le graphique par catégorie ; 6 mois et leurs
+      libellés ; mois choisi en gras ; barres justes ; ‹ › déplace la
+      fenêtre ; toucher un mois le choisit ; mention d'une autre devise ;
+      masquée sans transaction ; anglais.
+- [ ] **Lecteur d'écran** : la description liste chaque mois avec ses
+      revenus et dépenses ; chaque mois est un bouton « Choisir … ».
+- [ ] **360 dp** : test de widget à 360 dp de large, en FR et en EN, avec
+      de très grands montants : aucun débordement.
+
+## 3. Pull request et CI
+
+- [ ] Branche poussée, pull request ouverte vers `main`.
+- [ ] CI verte sur la pull request (analyse, tests, build Android).
+
+## 4. Revue manuelle sur le Pixel 8 Pro
+
+Installer avec `adb install -r` (données conservées).
+
+- [ ] La carte « Évolution sur 6 mois » est sous le graphique par
+      catégorie ; les 6 derniers mois s'affichent, le mois choisi en gras.
+- [ ] Les barres du mois choisi correspondent aux revenus et dépenses de
+      la carte du mois.
+- [ ] ‹ › déplace la fenêtre ; toucher un mois passé le choisit pour tout
+      l'Accueil.
+- [ ] Les graduations de l'axe sont lisibles.
+- [ ] Avec TalkBack : la description du graphique est lue.
+- [ ] Téléphone en anglais : mois et libellés en anglais.
+
+## 5. Conformité aux specs
+
+- [ ] Aucune migration ; aucune addition entre devises ; aucun `double`
+      pour l'argent.
+- [ ] Décisions D1–D7 de [requirements.md](requirements.md) respectées (ou
+      modification notée dans ce dossier).
+- [ ] `specs/roadmap.md` à jour (3.4 cochée, lien vers ce dossier).
+
+## 6. Fusion
+
+- [ ] Commits clairs sur la branche, arbre de travail propre.
+- [ ] Pull request fusionnée dans `main`, branche supprimée.
