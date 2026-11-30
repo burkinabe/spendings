@@ -240,6 +240,18 @@ class TransactionRepository {
         });
   }
 
+  /// Vrai, en direct, s'il existe au moins une transaction non supprimée
+  /// (état vide de l'Accueil, D6 de la phase 3.1).
+  Stream<bool> watchHasAny() => _db
+      .customSelect(
+        'SELECT EXISTS (SELECT 1 FROM transactions '
+        'WHERE deleted_at IS NULL) AS has_any',
+        readsFrom: {_db.transactions},
+      )
+      .watchSingle()
+      .map((row) => row.read<bool>('has_any'))
+      .distinct();
+
   /// Revenus, dépenses et solde de **toutes** les transactions actives qui
   /// passent [filter], une entrée par devise triée par code (D9 de la
   /// phase 1.6).
