@@ -43,7 +43,7 @@ Chaque groupe se termine par `dart format`, `flutter analyze` et `flutter test` 
 
 ## 5. Finalisation
 
-5.1. Cocher l'étape 4.5 dans `specs/roadmap.md` avec le lien vers ce
+5.1. ✅ Cocher l'étape 4.5 dans `specs/roadmap.md` avec le lien vers ce
      dossier.
 5.2. Copie propre, pousser la branche, ouvrir la pull request, dérouler
      [validation.md](validation.md) (dont la revue sur le Pixel), puis
