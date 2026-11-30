@@ -53,7 +53,8 @@ flutter test
 `flutter build apk --release`, fichier `app-release.apk` :
 
 - [x] Avant `fl_chart` (sur `main`) : 62 879 261 octets (60,0 Mo).
-- [ ] Après (sur la branche) : … Mo (écart : … Mo).
+- [x] Après (sur la branche) : 63 288 889 octets (60,4 Mo) ; écart :
+      +409 628 octets (≈ 0,4 Mo), code de l'étape compris.
 
 ## 4. Pull request et CI
 
