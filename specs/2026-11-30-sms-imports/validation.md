@@ -27,29 +27,31 @@ flutter analyze
 flutter test
 ```
 
-- [ ] Formatage conforme, analyse sans aucun problème.
-- [ ] Tous les tests passent, y compris les 623 tests existants.
+- [x] Formatage conforme, analyse sans aucun problème.
+- [x] Tous les tests passent, y compris les 623 tests existants.
+      → 659 tests verts sur copie propre le 2026-11-30 (36 nouveaux).
+      Adapté : le test de version du schéma (8 → 9, liste des tables).
 
 ## 2. Couverture attendue par les tests
 
-- [ ] **Migration v8 → v9** : depuis le schéma v8 réel avec des données,
+- [x] **Migration v8 → v9** : depuis le schéma v8 réel avec des données,
       tout est conservé, table `sms_imports` et index créés ; schéma v9
       validé.
-- [ ] **Contraintes** : montant > 0, frais ≥ 0, `dedup_key` unique.
-- [ ] **Clé de dédoublonnage** : référence d'abord ; empreinte sinon
+- [x] **Contraintes** : montant > 0, frais ≥ 0, `dedup_key` unique.
+- [x] **Clé de dédoublonnage** : référence d'abord ; empreinte sinon
       (montant, minute, contrepartie normalisée) ; opérateurs distingués.
-- [ ] **Import** : chaque fixture réelle Orange et Moov reconnue donne une
+- [x] **Import** : chaque fixture réelle Orange et Moov reconnue donne une
       ligne `pending` avec les bons champs ; les rejets ne stockent rien.
-- [ ] **Doublons** : même SMS deux fois → `duplicate` ; après acceptation
+- [x] **Doublons** : même SMS deux fois → `duplicate` ; après acceptation
       ou refus → toujours `duplicate` ; référence déjà portée par une
       transaction SMS (même supprimée) → `duplicate`.
-- [ ] **Rien de stocké** : expéditeur inconnu, SMS non reconnu, texte de
+- [x] **Rien de stocké** : expéditeur inconnu, SMS non reconnu, texte de
       plus de 2 000 caractères → `unrecognised`, table inchangée.
-- [ ] **Texte brut** : présent en `pending`, effacé après `markAccepted`
+- [x] **Texte brut** : présent en `pending`, effacé après `markAccepted`
       ou `markIgnored`.
-- [ ] **Transitions** : décider une ligne déjà décidée ou inconnue lève
+- [x] **Transitions** : décider une ligne déjà décidée ou inconnue lève
       une erreur ; `decided_at` et `transaction_id` renseignés.
-- [ ] **Lecture** : `watchPending` trié du plus récent au plus ancien,
+- [x] **Lecture** : `watchPending` trié du plus récent au plus ancien,
       `watchPendingCount` suit les imports et les décisions.
 
 ## 3. Pull request et CI
@@ -70,18 +72,20 @@ flutter test
 
 ## 5. Conformité aux specs
 
-- [ ] Aucune transaction créée par cette étape ; aucun SMS lu depuis
+- [x] Aucune transaction créée par cette étape ; aucun SMS lu depuis
       l'appareil.
-- [ ] `sms_imports` sans `SyncColumns`, notée « non synchronisée » dans
+- [x] `sms_imports` sans `SyncColumns`, notée « non synchronisée » dans
       `docs/database.md`.
-- [ ] Une seule migration (v8 → v9), testée ; `docs/database.md` à jour.
-- [ ] Aucune donnée personnelle ajoutée au dépôt (tests sur les fixtures
+- [x] Une seule migration (v8 → v9), testée ; `docs/database.md` à jour.
+- [x] Aucune donnée personnelle ajoutée au dépôt (tests sur les fixtures
       anonymisées existantes).
-- [ ] Décisions D1–D10 de [requirements.md](requirements.md) respectées
+- [x] Décisions D1–D10 de [requirements.md](requirements.md) respectées
       (ou modification notée dans ce dossier).
-- [ ] `specs/roadmap.md` à jour (4.4 cochée, lien vers ce dossier).
+      → Limites de l'expéditeur, de la référence et de la contrepartie,
+      index unique automatique : notés dans requirements.md.
+- [x] `specs/roadmap.md` à jour (4.4 cochée, lien vers ce dossier).
 
 ## 6. Fusion
 
-- [ ] Commits clairs sur la branche, arbre de travail propre.
+- [x] Commits clairs sur la branche, arbre de travail propre.
 - [ ] Pull request fusionnée dans `main`, branche supprimée.

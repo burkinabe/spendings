@@ -70,4 +70,12 @@ décision de l'utilisateur. Aucun écran : la boîte « À valider » vient en
 
 ## Ajustements pendant l'implémentation
 
-_(à compléter si une décision change)_
+- **D2 / D4** : précisions de limites, non prévues par la spec. Expéditeur
+  gardé sans espaces autour, 1 à 100 caractères (vide ou plus long →
+  `unrecognised`, il ne peut de toute façon pas être reconnu) ; référence
+  de plus de 100 caractères → `unrecognised` (elle ne tiendrait pas dans
+  `transactions.external_ref`) ; contrepartie de plus de 100 caractères
+  tronquée à 100.
+- **D2** : la contrainte `UNIQUE` de `dedup_key` crée l'index unique
+  automatique de SQLite (`sqlite_autoindex_sms_imports_*`) ; il n'est pas
+  nommé dans le schéma.
