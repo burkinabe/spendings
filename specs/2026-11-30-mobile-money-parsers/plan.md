@@ -41,7 +41,7 @@ Chaque groupe se termine par `dart format`, `flutter analyze` et `flutter test` 
 
 ## 5. Finalisation
 
-5.1. `specs/roadmap.md` : 4.3 renommée et cochée avec le lien vers ce
+5.1. ✅ `specs/roadmap.md` : 4.3 renommée et cochée avec le lien vers ce
      dossier ; ligne « autres opérateurs et pays » en étape 7 (D9).
 5.2. Copie propre, pousser la branche, ouvrir la pull request, dérouler
      [validation.md](validation.md), puis fusionner la PR dans `main`.
