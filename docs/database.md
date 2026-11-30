@@ -23,7 +23,7 @@ La base SQLite locale est la source de vérité de l'interface. Code : `lib/data
 |---|---|---|---|
 | `app_meta` | v1 | non | Valeurs propres à l'appareil : `device_id`, `default_currency` (code ISO de la devise par défaut, XOF si absent ou inconnu), `debts_show_settled` (`true` / `false`, dettes soldées affichées dans les listes ; masquées si absent ou inconnu), `debts_sort` (`recent` / `due_date`, tri des listes de dettes ; `recent` si absent ou inconnu) |
 | `categories` | v2, `archived_at` en v4 | oui | Catégories de dépenses et de revenus ; `archived_at` non nul = archivée (plus proposée à la saisie, gardée par ses transactions) |
-| `transactions` | v3 | oui | Dépenses et revenus : montant positif (`amount_minor > 0`, le sens vient de `type`), devise, jour, catégorie, note, `source` (`manual`/`sms`), `external_ref` |
+| `transactions` | v3, index `external_ref` en v8 | oui | Dépenses et revenus : montant positif (`amount_minor > 0`, le sens vient de `type`), devise, jour, catégorie, note, `source` (`manual` par défaut, `sms` pour une transaction importée d'un SMS Mobile Money), `external_ref` (référence de l'opérateur, seulement avec `sms`, 1 à 100 caractères, vérifiée par l'application ; jamais modifiée). Index `(deleted_at, date)` et index non unique `(external_ref)` : l'unicité des références relève du dédoublonnage (étape 4.4) |
 | `people` | v5 | oui | Personnes des dettes et créances : `name` (1 à 50), `phone` facultatif (tel que saisi). Solde net par personne calculé à partir des restes des dettes, par devise, jamais stocké (étape 2.7) |
 | `debts` | v6 | oui | Dettes et créances : `direction` (`i_owe` / `owed_to_me`), `person_id` (sans clé étrangère), montant positif (`amount_minor > 0`) et devise, `date`, `due_date` facultative (≥ `date`, vérifiée par l'application), note ; index `(deleted_at, date)`. Statut jamais stocké |
 | `repayments` | v7 | oui | Remboursements d'une dette : `debt_id` (sans clé étrangère), montant positif dans la devise de la dette, `date`, note ; index `(debt_id, deleted_at)`. Le reste à payer d'une dette = montant − somme des remboursements non supprimés (calculé, jamais stocké) |
@@ -97,7 +97,9 @@ sont insérées dans `beforeOpen`, à **chaque ouverture**, après les migration
 Ne jamais pré-remplir dans une étape de migration (`fromXToY`) : ce code
 s'exécute avec les classes de tables **actuelles** et casserait dès qu'une
 version suivante modifie la table. Pour livrer une nouvelle catégorie par
-défaut, il suffit de l'ajouter à la liste (avec une nouvelle clé).
+défaut, il suffit de l'ajouter **à la fin** de la liste (avec une nouvelle
+clé), pour ne changer l'ordre d'aucune catégorie existante : c'est ainsi
+qu'est arrivée « Frais Mobile Money » (`mobile_money_fees`, étape 4.1).
 
 ## Générer le code
 
@@ -134,25 +136,17 @@ dart run build_runner build
 
 5. Compléter les tests générés (données avant/après) et lancer `flutter test`.
 
-**Export en analyse statique.** Si `make-migrations` affiche « Dart library
-'dart:ui' is not available » (les tables importent du code qui dépend de
-Flutter), il retombe sur une analyse statique : la valeur par défaut de
-`transactions.source` est alors exportée en `Constant(TransactionSource…)`,
-que le code généré ne compile pas. Remplacer cette seule ligne
-`default_dart` par celle du schéma précédent
-(`const CustomExpression('\'manual\'')`), puis régénérer :
-
-```powershell
-dart run drift_dev schema steps drift_schemas/app_database lib/data/database/app_database.steps.dart
-```
-
-```powershell
-dart run drift_dev schema generate --data-classes --companions drift_schemas/app_database test/drift/app_database/generated/
-```
+**Export en analyse statique.** `make-migrations` affiche « Dart library
+'dart:ui' is not available » : les tables importent du code qui dépend de
+Flutter, et l'export retombe sur une analyse statique, qui recopie les
+expressions Dart telles quelles. Les valeurs par défaut des colonnes
+doivent donc être des **littéraux** (`const Constant('manual')`), jamais
+une expression comme `Constant(TransactionSource.manual.name)`, que le code
+généré des tests ne compilerait pas (corrigé à l'étape 4.1).
 
 Les fichiers `drift_schemas/*.json` sont versionnés : ils décrivent chaque
-schéma publié et ne doivent pas être modifiés à la main une fois publiés
-(seule exception : la correction ci-dessus, avant le premier commit).
+schéma publié et ne doivent pas être modifiés à la main une fois publiés.
+
 
 ## Suppression d'une dette
 
