@@ -76,7 +76,7 @@ class TransactionFilterBar extends ConsumerWidget {
           ),
         ),
         if (month != null)
-          _MonthBar(
+          MonthBar(
             month: month,
             canGoNext: month.isBefore(thisMonth),
             onChanged: notifier.setMonth,
@@ -159,11 +159,14 @@ class _TypeChip extends StatelessWidget {
 }
 
 /// Barre « ‹ novembre 2026 › » ; › inactive sur le mois en cours (D5).
-class _MonthBar extends StatelessWidget {
-  const _MonthBar({
+/// Partagée par le filtre des transactions et l'Accueil (D1 de la phase
+/// 3.1).
+class MonthBar extends StatelessWidget {
+  const MonthBar({
     required this.month,
     required this.canGoNext,
     required this.onChanged,
+    super.key,
   });
 
   final YearMonth month;
