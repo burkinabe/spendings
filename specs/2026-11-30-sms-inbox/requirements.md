@@ -64,4 +64,21 @@ elle propose aussi de **coller le texte d'un SMS**.
 
 ## Ajustements pendant l'implémentation
 
-_(à compléter si une décision change)_
+- **D5** : la note des frais est la contrepartie seule, comme la
+  transaction principale (pas « Frais » + contrepartie) : le dépôt n'a pas
+  accès aux traductions et la catégorie « Frais Mobile Money » dit déjà
+  ce que c'est.
+- **D8 / D10** : `undoDecision(id, {transactionIds})` reçoit les
+  identifiants renvoyés par `accept` : la ligne `sms_imports` ne garde que
+  la transaction principale, pas celle des frais.
+- **D9** : sur « Ajouter », un SMS reconnu ferme l'écran et la boîte
+  affiche « Ajouté à valider » ; « Déjà connu » et « SMS non reconnu »
+  s'affichent sous le champ, l'écran reste ouvert pour corriger.
+- **D7** : le choix de catégorie est une feuille avec la liste des
+  catégories actives du type (pas la grille du formulaire).
+- **Catégories** : `CategoryRepository.activeByType` (lecture simple) est
+  ajouté et utilisé par `mobileMoneyFeesCategory` à la place de
+  `watchByType(type).first` : le premier événement d'un flux Drift
+  n'arrive jamais sous l'horloge simulée des tests de widgets, ce qui
+  bloquait la suggestion et la validation dans ces tests. Même requête,
+  même résultat.

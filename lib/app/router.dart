@@ -11,6 +11,8 @@ import '../features/debts/presentation/debt_detail_screen.dart';
 import '../features/debts/presentation/debt_form_screen.dart';
 import '../features/debts/presentation/debts_screen.dart';
 import '../features/debts/presentation/repayment_form_screen.dart';
+import '../features/mobile_money/presentation/sms_inbox_screen.dart';
+import '../features/mobile_money/presentation/sms_paste_screen.dart';
 import '../features/people/presentation/people_screen.dart';
 import '../features/people/presentation/person_detail_screen.dart';
 import '../features/people/presentation/person_form_screen.dart';
@@ -37,6 +39,16 @@ abstract final class AppRoutes {
 
   /// Modification de la transaction [id] (D1 de la phase 1.5).
   static String editTransaction(String id) => '$transactions/$id/edit';
+
+  static const smsInboxSegment = 'inbox';
+
+  /// Boîte « À valider » (D1 de la phase 4.5).
+  static const smsInbox = '$transactions/$smsInboxSegment';
+
+  static const smsPasteSegment = 'paste';
+
+  /// Coller un SMS (D9 de la phase 4.5).
+  static const smsPaste = '$smsInbox/$smsPasteSegment';
 
   /// Nouvelle dette ou créance (D4 de la phase 2.2).
   static const newDebt = '$debts/new';
@@ -121,6 +133,18 @@ final routerProvider = Provider<GoRouter>((ref) {
                     builder: (context, state) => TransactionFormScreen(
                       transactionId: state.pathParameters['id'],
                     ),
+                  ),
+                  GoRoute(
+                    path: AppRoutes.smsInboxSegment,
+                    parentNavigatorKey: rootNavigatorKey,
+                    builder: (context, state) => const SmsInboxScreen(),
+                    routes: [
+                      GoRoute(
+                        path: AppRoutes.smsPasteSegment,
+                        parentNavigatorKey: rootNavigatorKey,
+                        builder: (context, state) => const SmsPasteScreen(),
+                      ),
+                    ],
                   ),
                 ],
               ),
