@@ -56,19 +56,23 @@ flutter test
 
 ## 3. Pull request et CI
 
-- [ ] Branche poussée, pull request ouverte vers `main`.
-- [ ] CI verte sur la pull request (analyse, tests, build Android).
+- [x] Branche poussée, pull request ouverte vers `main`.
+- [x] CI verte sur la pull request (analyse, tests, build Android).
+      → Analyse et tests, build Android verts le 2026-11-30 (build iOS
+      ignoré).
 
 ## 4. Revue manuelle sur le Pixel 8 Pro
 
 **Mise à jour par-dessus** la version installée, avec les vraies données
 (`adb install -r`, sans désinstaller).
 
-- [ ] L'application démarre ; aucune donnée perdue : transactions,
+- [x] L'application démarre ; aucune donnée perdue : transactions,
       catégories, dettes, personnes et réglages identiques après la mise
       à jour.
-- [ ] Rien ne change à l'écran (aucune fonctionnalité visible à cette
+- [x] Rien ne change à l'écran (aucune fonctionnalité visible à cette
       étape).
+      → Mise à jour par-dessus la version 4.3 faite sur le Pixel 8 Pro le
+      2026-11-30, confirmée par l'utilisateur.
 
 ## 5. Conformité aux specs
 
