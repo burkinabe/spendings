@@ -91,4 +91,11 @@ anonymisés** fournis par l'utilisateur.
 
 ## Ajustements pendant l'implémentation
 
-_(à compléter si une décision change)_
+- **D2** : le champ s'appelle `mobileOperator` (et non `operator`, mot
+  réservé de Dart dans une déclaration de classe).
+- **D5** : les frais du modèle = `Frais` + `Taxe` (les deux sont prélevés
+  par l'opérateur ; vides dans tous les SMS réels). Une taxe illisible
+  rejette le SMS comme des frais illisibles.
+- **D12** : la référence est **obligatoire** (la nature en dépend) ; un
+  SMS sans référence est rejeté. `reference` reste nullable dans le modèle
+  pour les autres opérateurs (4.3).

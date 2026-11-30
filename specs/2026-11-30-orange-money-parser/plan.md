@@ -19,24 +19,24 @@ Chaque groupe se termine par `dart format`, `flutter analyze` et `flutter test` 
 
 ## 2. Modèle
 
-2.1. `lib/features/mobile_money/domain/parsed_mobile_money_sms.dart` :
+2.1. ✅ `lib/features/mobile_money/domain/parsed_mobile_money_sms.dart` :
      `MobileMoneyOperator`, `MobileMoneyKind`, `MobileMoneyDirection`,
      `ParsedMobileMoneySms` avec `==`, `hashCode`, `toString` (D2).
-2.2. Tests : égalité, montant strictement positif, frais et montant dans
+2.2. ✅ Tests : égalité, montant strictement positif, frais et montant dans
      la même devise (assertion).
 
 ## 3. Parseur
 
-3.1. Lecture des montants XOF (D5) ; tests dédiés (`5,000.00`,
+3.1. ✅ Lecture des montants XOF (D5) ; tests dédiés (`5,000.00`,
      `25000.0`, `1050`, frais vides ou `0.0`, décimales non nulles et
      montants illisibles → refus).
-3.2. `parseOrangeMoneyBfSms` : nature par préfixe de référence (D12),
+3.2. ✅ `parseOrangeMoneyBfSms` : nature par préfixe de référence (D12),
      frais, contrepartie, référence, date tirée de la référence (D3, D4,
      D6, D7).
-3.3. Rejets explicites (D8) et absence d'exception sur toute entrée
+3.3. ✅ Rejets explicites (D8) et absence d'exception sur toute entrée
      (texte vide, très long, caractères inattendus).
-3.4. `orangeMoneyBfParserVersion` et `isOrangeMoneySender` (D9, D10).
-3.5. Test piloté par `cases.json` : chaque fixture donne exactement le
+3.4. ✅ `orangeMoneyBfParserVersion` et `isOrangeMoneySender` (D9, D10).
+3.5. ✅ Test piloté par `cases.json` : chaque fixture donne exactement le
      résultat attendu ; plus un test de robustesse sur des variations
      (majuscules, retours à la ligne, espaces multiples).
 
