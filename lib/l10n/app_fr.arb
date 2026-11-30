@@ -93,6 +93,43 @@
       }
     }
   },
+  "trendTitle": "Évolution sur 6 mois",
+  "@trendTitle": {
+    "description": "Accueil : titre de la carte revenus vs dépenses sur 6 mois."
+  },
+  "trendOtherCurrencies": "Revenus et dépenses en {codes} non inclus",
+  "@trendOtherCurrencies": {
+    "description": "Accueil : mention sous l'évolution ; codes est la liste des codes de devise (ex. EUR, USD).",
+    "placeholders": {
+      "codes": {
+        "type": "String"
+      }
+    }
+  },
+  "trendMonthSemantics": "{month} : revenus {income}, dépenses {expense}",
+  "@trendMonthSemantics": {
+    "description": "Lecteur d'écran : un mois de l'évolution ; month est le mois en toutes lettres, income et expense des montants formatés.",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "income": {
+        "type": "String"
+      },
+      "expense": {
+        "type": "String"
+      }
+    }
+  },
+  "trendSelectMonth": "Choisir {month}",
+  "@trendSelectMonth": {
+    "description": "Lecteur d'écran : bouton d'un mois de l'évolution ; month est le mois en toutes lettres.",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
   "dashboardShowTransactions": "Voir les transactions de {month}",
   "@dashboardShowTransactions": {
     "description": "Libellé d'accessibilité d'une carte du résumé : ouvre les transactions du mois.",

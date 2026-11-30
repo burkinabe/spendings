@@ -25,6 +25,11 @@ class DashboardMonthNotifier extends Notifier<YearMonth> {
   void next() {
     if (!isCurrent) state = state.next;
   }
+
+  /// Choisit [month] (toucher un mois de l'évolution, D5 de la phase 3.4),
+  /// sans dépasser le mois en cours.
+  void select(YearMonth month) =>
+      state = month.isAfter(_current) ? _current : month;
 }
 
 final dashboardMonthProvider =
