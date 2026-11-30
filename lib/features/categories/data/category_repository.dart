@@ -19,20 +19,31 @@ class CategoryRepository {
   /// par ordre puis nom : celles proposées à la saisie et dans les filtres.
   ///
   /// Le flux émet de nouveau à chaque modification de la table.
-  Stream<List<Category>> watchByType(CategoryType type) {
-    final query = _db.select(_db.categories)
-      ..where(
-        (t) =>
-            t.type.equalsValue(type) &
-            t.deletedAt.isNull() &
-            t.archivedAt.isNull(),
-      )
-      ..orderBy([
-        (t) => OrderingTerm.asc(t.sortOrder),
-        (t) => OrderingTerm.asc(t.name),
-      ]);
-    return query.watch().map((rows) => rows.map(toDomain).toList());
-  }
+  Stream<List<Category>> watchByType(CategoryType type) =>
+      _activeByType(type).watch().map((rows) => rows.map(toDomain).toList());
+
+  /// Catégories actives d'un type, lues une fois (même ordre que
+  /// [watchByType]).
+  ///
+  /// Lecture simple plutôt que `watchByType(type).first` : le premier
+  /// événement d'un flux Drift n'arrive jamais sous l'horloge simulée des
+  /// tests de widgets.
+  Future<List<Category>> activeByType(CategoryType type) async =>
+      (await _activeByType(type).get()).map(toDomain).toList();
+
+  SimpleSelectStatement<$CategoriesTable, CategoryRow> _activeByType(
+    CategoryType type,
+  ) => _db.select(_db.categories)
+    ..where(
+      (t) =>
+          t.type.equalsValue(type) &
+          t.deletedAt.isNull() &
+          t.archivedAt.isNull(),
+    )
+    ..orderBy([
+      (t) => OrderingTerm.asc(t.sortOrder),
+      (t) => OrderingTerm.asc(t.name),
+    ]);
 
   /// Catégories archivées (non supprimées) : dépenses puis revenus, chacune
   /// dans l'ordre.
@@ -59,7 +70,7 @@ class CategoryRepository {
   /// Money » si elle est active, sinon « Autres dépenses », sinon la
   /// première catégorie de dépense active ; `null` s'il n'y en a aucune.
   Future<Category?> mobileMoneyFeesCategory() async {
-    final active = await watchByType(CategoryType.expense).first;
+    final active = await activeByType(CategoryType.expense);
     for (final id in [
       defaultCategoryId(mobileMoneyFeesKey),
       defaultCategoryId(otherExpenseKey),

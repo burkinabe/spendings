@@ -968,5 +968,147 @@
   "debtsAllSettledOwedToMe": "Toutes vos créances sont remboursées.",
   "@debtsAllSettledOwedToMe": {
     "description": "Onglet « On me doit » vide parce que toutes les créances soldées sont masquées."
+  },
+  "smsInboxTitle": "À valider",
+  "@smsInboxTitle": {
+    "description": "Titre de la boîte des opérations Mobile Money détectées dans les SMS."
+  },
+  "smsInboxOpen": "{count, plural, =0{À valider} =1{À valider : 1 opération} other{À valider : {count} opérations}}",
+  "@smsInboxOpen": {
+    "description": "Bulle d'aide et libellé d'accessibilité du bouton « À valider » de l'écran Transactions.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "smsInboxEmpty": "Aucune opération Mobile Money à valider.",
+  "@smsInboxEmpty": {
+    "description": "Boîte « À valider » vide."
+  },
+  "smsInboxLoadError": "Impossible de charger les opérations.",
+  "@smsInboxLoadError": {
+    "description": "Erreur de chargement de la boîte « À valider »."
+  },
+  "smsKind": "{kind, select, transferSent{Envoi} transferReceived{Réception} cashOut{Retrait} cashIn{Dépôt} merchantPayment{Paiement} airtime{Crédit / forfait} other{Opération}}",
+  "@smsKind": {
+    "description": "Nature d'une opération Mobile Money détectée.",
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "smsOperator": "{operator, select, orangeMoney{Orange Money} moovMoney{Moov Money} other{Mobile Money}}",
+  "@smsOperator": {
+    "description": "Nom de l'opérateur Mobile Money.",
+    "placeholders": {
+      "operator": {
+        "type": "String"
+      }
+    }
+  },
+  "smsInboxFees": "Frais : {amount}",
+  "@smsInboxFees": {
+    "description": "Frais prélevés par l'opérateur, sur une carte de la boîte « À valider ».",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "smsInboxCashNote": "Mouvement entre espèces et portefeuille : seuls les frais sont enregistrés.",
+  "@smsInboxCashNote": {
+    "description": "Explication sur une carte de dépôt ou de retrait."
+  },
+  "smsInboxCategory": "Catégorie : {name}. Toucher pour changer",
+  "@smsInboxCategory": {
+    "description": "Libellé d'accessibilité de la puce de catégorie suggérée.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "smsInboxChooseCategory": "Choisir la catégorie",
+  "@smsInboxChooseCategory": {
+    "description": "Titre de la feuille de choix de catégorie avant de valider."
+  },
+  "smsInboxNoCategory": "Aucune catégorie disponible",
+  "@smsInboxNoCategory": {
+    "description": "Puce de catégorie quand aucune catégorie active du bon type n'existe."
+  },
+  "smsInboxAccept": "Valider",
+  "@smsInboxAccept": {
+    "description": "Bouton qui crée la transaction détectée."
+  },
+  "smsInboxIgnore": "Ignorer",
+  "@smsInboxIgnore": {
+    "description": "Bouton qui écarte l'opération détectée."
+  },
+  "smsInboxShowSms": "Voir le SMS",
+  "@smsInboxShowSms": {
+    "description": "Bouton qui affiche le texte brut du SMS."
+  },
+  "smsInboxHideSms": "Masquer le SMS",
+  "@smsInboxHideSms": {
+    "description": "Bouton qui masque le texte brut du SMS."
+  },
+  "smsInboxAccepted": "Opération validée",
+  "@smsInboxAccepted": {
+    "description": "Message après la validation d'une opération détectée."
+  },
+  "smsInboxIgnored": "Opération ignorée",
+  "@smsInboxIgnored": {
+    "description": "Message après avoir ignoré une opération détectée."
+  },
+  "smsInboxNoActiveCategory": "Aucune catégorie active : réactivez-en une dans Catégories.",
+  "@smsInboxNoActiveCategory": {
+    "description": "Validation impossible faute de catégorie active."
+  },
+  "smsInboxGone": "Cette opération a déjà été traitée.",
+  "@smsInboxGone": {
+    "description": "La proposition n'est plus en attente."
+  },
+  "smsPasteTitle": "Coller un SMS",
+  "@smsPasteTitle": {
+    "description": "Titre et bouton de l'écran qui importe un SMS collé."
+  },
+  "smsPasteLabel": "Texte du SMS de confirmation",
+  "@smsPasteLabel": {
+    "description": "Champ du texte du SMS à importer."
+  },
+  "smsPasteFromClipboard": "Coller",
+  "@smsPasteFromClipboard": {
+    "description": "Bouton qui colle le presse-papiers dans le champ."
+  },
+  "smsPasteOperator": "Opérateur",
+  "@smsPasteOperator": {
+    "description": "Choix de l'opérateur du SMS collé."
+  },
+  "smsPasteAdd": "Ajouter",
+  "@smsPasteAdd": {
+    "description": "Bouton qui importe le SMS collé."
+  },
+  "smsPasteImported": "Ajouté à valider",
+  "@smsPasteImported": {
+    "description": "Message après l'import d'un SMS collé."
+  },
+  "smsPasteDuplicate": "Déjà connu : cette opération a déjà été ajoutée.",
+  "@smsPasteDuplicate": {
+    "description": "SMS collé déjà importé."
+  },
+  "smsPasteUnrecognised": "SMS non reconnu : ce n'est pas une confirmation {operator} lisible.",
+  "@smsPasteUnrecognised": {
+    "description": "SMS collé que le parseur ne reconnaît pas.",
+    "placeholders": {
+      "operator": {
+        "type": "String"
+      }
+    }
+  },
+  "smsPasteRequired": "Collez ou saisissez le texte du SMS.",
+  "@smsPasteRequired": {
+    "description": "Champ du SMS vide."
   }
 }

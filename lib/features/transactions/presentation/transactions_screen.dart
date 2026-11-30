@@ -9,6 +9,7 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/local_date.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../categories/presentation/category_icons.dart';
+import '../../mobile_money/presentation/sms_inbox_screen.dart';
 import '../data/transaction_list.dart';
 import '../data/transaction_repository.dart';
 import '../domain/day_group.dart';
@@ -44,7 +45,11 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
     return ScaffoldMessenger(
       key: _messengerKey,
       child: Scaffold(
-        appBar: AppBar(title: Text(l10n.navTransactions)),
+        appBar: AppBar(
+          title: Text(l10n.navTransactions),
+          // Opérations Mobile Money à valider (D1 de la phase 4.5).
+          actions: const [SmsInboxButton()],
+        ),
         floatingActionButton: FloatingActionButton(
           tooltip: l10n.transactionsAdd,
           onPressed: () => _open(AppRoutes.newTransaction),

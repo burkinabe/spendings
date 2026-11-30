@@ -1,4 +1,28 @@
+import '../../categories/domain/category.dart';
 import 'parsed_mobile_money_sms.dart';
+
+/// Dépôt ou retrait : mouvement entre espèces et portefeuille, ni dépense
+/// ni revenu ; seuls ses frais sont enregistrés (D4 de la phase 4.5).
+bool isCashMovement(MobileMoneyKind kind) =>
+    kind == MobileMoneyKind.cashIn || kind == MobileMoneyKind.cashOut;
+
+/// Sortant → dépense, entrant → revenu (D3 de la phase 4.5).
+CategoryType categoryTypeOf(MobileMoneyDirection direction) =>
+    switch (direction) {
+      MobileMoneyDirection.outgoing => CategoryType.expense,
+      MobileMoneyDirection.incoming => CategoryType.income,
+    };
+
+/// Aucune catégorie active du [type] demandé : la validation est
+/// impossible (D5 de la phase 4.5).
+final class NoActiveCategoryException implements Exception {
+  const NoActiveCategoryException(this.type);
+
+  final CategoryType type;
+
+  @override
+  String toString() => 'NoActiveCategoryException(${type.name})';
+}
 
 /// Où en est une opération détectée dans un SMS.
 enum SmsImportStatus {
