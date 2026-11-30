@@ -130,6 +130,14 @@
       }
     }
   },
+  "transactionSmsBadge": "SMS",
+  "@transactionSmsBadge": {
+    "description": "Étiquette d'une transaction importée d'un SMS Mobile Money."
+  },
+  "transactionSmsImported": "Importée d'un SMS",
+  "@transactionSmsImported": {
+    "description": "Provenance d'une transaction importée d'un SMS Mobile Money (détail et lecteur d'écran)."
+  },
   "dashboardShowTransactions": "Voir les transactions de {month}",
   "@dashboardShowTransactions": {
     "description": "Libellé d'accessibilité d'une carte du résumé : ouvre les transactions du mois.",

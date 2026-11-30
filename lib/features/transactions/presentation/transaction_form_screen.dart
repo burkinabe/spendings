@@ -349,6 +349,29 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
       children: [
+        // Provenance d'une transaction importée (D6 de la phase 4.1).
+        if (_original?.source == TransactionSource.sms) ...[
+          Row(
+            key: const Key('smsOrigin'),
+            spacing: 8,
+            children: [
+              Icon(
+                Icons.sms_outlined,
+                size: 18,
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+              Expanded(
+                child: Text(
+                  l10n.transactionSmsImported,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+        ],
         SegmentedButton<TransactionType>(
           key: const Key('typeSelector'),
           showSelectedIcon: false,

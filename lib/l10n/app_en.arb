@@ -9,6 +9,8 @@
   "dashboardAddExpense": "Add an expense",
   "dashboardNoTransactions": "No transactions in {month}.",
   "dashboardShowTransactions": "Show transactions for {month}",
+  "transactionSmsBadge": "SMS",
+  "transactionSmsImported": "Imported from an SMS",
   "trendTitle": "Last 6 months",
   "trendOtherCurrencies": "Income and expenses in {codes} not included",
   "trendMonthSemantics": "{month}: income {income}, expenses {expense}",
