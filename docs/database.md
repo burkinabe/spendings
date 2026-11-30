@@ -16,6 +16,9 @@ La base SQLite locale est la source de vérité de l'interface. Code : `lib/data
   **pas de clé étrangère SQL** : à la synchronisation, les enregistrements
   arrivent dans n'importe quel ordre.
 - `app_meta` contient les valeurs propres à l'appareil, jamais synchronisées.
+- `sms_imports` est **purement locale** (pas de `SyncColumns`) : l'export
+  vers Drive (étape 6.2) doit l'exclure. Les SMS ne quittent jamais le
+  téléphone.
 
 ## Tables
 
@@ -27,6 +30,7 @@ La base SQLite locale est la source de vérité de l'interface. Code : `lib/data
 | `people` | v5 | oui | Personnes des dettes et créances : `name` (1 à 50), `phone` facultatif (tel que saisi). Solde net par personne calculé à partir des restes des dettes, par devise, jamais stocké (étape 2.7) |
 | `debts` | v6 | oui | Dettes et créances : `direction` (`i_owe` / `owed_to_me`), `person_id` (sans clé étrangère), montant positif (`amount_minor > 0`) et devise, `date`, `due_date` facultative (≥ `date`, vérifiée par l'application), note ; index `(deleted_at, date)`. Statut jamais stocké |
 | `repayments` | v7 | oui | Remboursements d'une dette : `debt_id` (sans clé étrangère), montant positif dans la devise de la dette, `date`, note ; index `(debt_id, deleted_at)`. Le reste à payer d'une dette = montant − somme des remboursements non supprimés (calculé, jamais stocké) |
+| `sms_imports` | v9 | **non** | Opérations Mobile Money détectées dans les SMS (étape 4.4) : opérateur, pays, nature, sens, `amount_minor > 0`, `fees_minor ≥ 0`, devise, contrepartie et référence facultatives (1 à 100), `occurred_at` et `received_at` (instants UTC), expéditeur, `parser_version`, `status` (`pending` / `accepted` / `ignored`), `transaction_id` (sans clé étrangère), `created_at`, `decided_at`. `raw_body` (≤ 2 000) n'existe que tant que la ligne est `pending`, effacé à la décision. `dedup_key` **unique** : `<opérateur>\|ref\|<RÉFÉRENCE>`, sinon empreinte `<opérateur>\|fp\|<montant><devise>\|<minute UTC>\|<contrepartie normalisée>`. Lignes décidées gardées sans limite (dédoublonnage). Index `(status, occurred_at)` |
 
 ## Requêtes de la liste des transactions
 

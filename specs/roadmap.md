@@ -49,7 +49,7 @@ L'ordre suit le choix : **dépenses/revenus d'abord** (en local), puis **dettes/
 - **4.1 Transactions avec source** ✅ — colonnes `source` (`manual`/`sms`) et `externalRef` sur `transactions`, catégorie par défaut « Frais Mobile Money ». Spec : [2026-11-30-transaction-source](2026-11-30-transaction-source/).
 - **4.2 Parseur Orange Money** ✅ — fonction pure SMS → transaction détectée (sens, montant, frais, contrepartie, référence), Burkina Faso ; tests sur fixtures anonymisées. Spec : [2026-11-30-orange-money-parser](2026-11-30-orange-money-parser/).
 - **4.3 Parseur Moov Money et point d'entrée** ✅ — parseur Moov Money Burkina Faso, mêmes tests ; `parseMobileMoneySms` choisit le parseur d'après l'expéditeur. Wave et MTN MoMo reportés en 7.7. Spec : [2026-11-30-mobile-money-parsers](2026-11-30-mobile-money-parsers/).
-- **4.4 Table `sms_imports` et dédoublonnage** — stockage local non synchronisé, référence opérateur ou empreinte ; tests.
+- **4.4 Table `sms_imports` et dédoublonnage** ✅ — stockage local non synchronisé, référence opérateur ou empreinte, `importSms` ; tests. Spec : [2026-11-30-sms-imports](2026-11-30-sms-imports/).
 - **4.5 Boîte « À valider »** — liste des transactions détectées, validation en un geste (catégorie suggérée), ignorer ; frais en dépense séparée.
 - **4.6 Activation et permissions** — écran d'explication, demande `RECEIVE_SMS` / `READ_SMS`, réglage pour désactiver ; masqué sur iOS.
 - **4.7 Réception en temps réel** — canal natif Kotlin (`BroadcastReceiver`), file d'attente quand l'app est fermée, traitement à l'ouverture.

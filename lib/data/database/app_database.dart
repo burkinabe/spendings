@@ -6,6 +6,8 @@ import '../../core/local_date.dart';
 import '../../features/categories/data/default_categories.dart';
 import '../../features/categories/domain/category.dart';
 import '../../features/debts/domain/debt.dart';
+import '../../features/mobile_money/domain/parsed_mobile_money_sms.dart';
+import '../../features/mobile_money/domain/sms_import.dart';
 import '../../features/transactions/domain/transaction.dart';
 import 'app_database.steps.dart';
 import 'tables/app_meta.dart';
@@ -13,6 +15,7 @@ import 'tables/categories.dart';
 import 'tables/debts.dart';
 import 'tables/people.dart';
 import 'tables/repayments.dart';
+import 'tables/sms_imports.dart';
 import 'tables/transactions.dart';
 
 part 'app_database.g.dart';
@@ -23,7 +26,15 @@ part 'app_database.g.dart';
 /// lancer `dart run drift_dev make-migrations`, puis écrire l'étape dans
 /// [migration] (voir `docs/database.md`).
 @DriftDatabase(
-  tables: [AppMeta, Categories, Transactions, People, Debts, Repayments],
+  tables: [
+    AppMeta,
+    Categories,
+    Transactions,
+    People,
+    Debts,
+    Repayments,
+    SmsImports,
+  ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
@@ -36,7 +47,7 @@ class AppDatabase extends _$AppDatabase {
   static const _deviceIdKey = 'device_id';
 
   @override
-  int get schemaVersion => 8;
+  int get schemaVersion => 9;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -68,6 +79,12 @@ class AppDatabase extends _$AppDatabase {
         // catégorie « Frais Mobile Money » est ajoutée par
         // seedDefaultCategories, comme toute nouvelle catégorie par défaut.
         await m.createIndex(schema.transactionsExternalRef);
+      },
+      from8To9: (m, schema) async {
+        // Table locale des SMS Mobile Money détectés (phase 4.4). L'index
+        // unique de dedup_key fait partie de la table.
+        await m.createTable(schema.smsImports);
+        await m.createIndex(schema.smsImportsStatusOccurredAt);
       },
     ),
     beforeOpen: (details) async {
