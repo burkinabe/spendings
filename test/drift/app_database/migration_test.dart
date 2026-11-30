@@ -1,6 +1,6 @@
 // dart format width=80
 // ignore_for_file: unused_local_variable, unused_import
-import 'package:drift/drift.dart';
+import 'package:drift/drift.dart' hide isNull;
 import 'package:drift_dev/api/migrations_native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendings/data/database/app_database.dart';
@@ -15,6 +15,7 @@ import 'generated/schema_v4.dart' as v4;
 import 'generated/schema_v5.dart' as v5;
 import 'generated/schema_v6.dart' as v6;
 import 'generated/schema_v7.dart' as v7;
+import 'generated/schema_v8.dart' as v8;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -331,6 +332,77 @@ void main() {
         expect(debts.single.dueDate, '2026-12-20');
         expect((await newDb.select(newDb.people).get()).single.name, 'Ali');
         expect(await newDb.select(newDb.repayments).get(), isEmpty);
+      },
+    );
+  });
+
+  test('v7 → v8 conserve transactions et catégories, indexe la référence, '
+      'ajoute « Frais Mobile Money » une fois', () async {
+    const deviceId = '0b1c2d3e-4f50-4a6b-8c7d-9e0f1a2b3c4d';
+    const transactionId = '4d5e6f70-8192-4a0b-9c2d-3e4f5a6b7c8d';
+    final food = defaultCategories.first;
+    final at = DateTime.utc(2026, 11, 20);
+
+    await verifier.testWithDataIntegrity(
+      oldVersion: 7,
+      newVersion: 8,
+      createOld: v7.DatabaseAtV7.new,
+      createNew: v8.DatabaseAtV8.new,
+      openTestedDatabase: AppDatabase.new,
+      createItems: (batch, oldDb) {
+        batch.insert(
+          oldDb.categories,
+          v7.CategoriesCompanion.insert(
+            id: food.id,
+            updatedAt: at,
+            deviceId: deviceId,
+            key: Value(food.key),
+            name: const Value('Courses'),
+            type: food.type.name,
+            icon: food.icon,
+            color: food.color,
+            sortOrder: food.sortOrder,
+          ),
+        );
+        batch.insert(
+          oldDb.transactions,
+          v7.TransactionsCompanion.insert(
+            id: transactionId,
+            updatedAt: at,
+            deviceId: deviceId,
+            type: 'expense',
+            amountMinor: 2500,
+            currency: 'XOF',
+            date: '2026-11-20',
+            categoryId: food.id,
+            note: const Value('Marché'),
+          ),
+        );
+      },
+      validateItems: (newDb) async {
+        final transaction =
+            (await newDb.select(newDb.transactions).get()).single;
+        expect(transaction.id, transactionId);
+        expect(transaction.amountMinor, 2500);
+        expect(transaction.note, 'Marché');
+        expect(transaction.source, 'manual');
+        expect(transaction.externalRef, isNull);
+
+        final categories = await newDb.select(newDb.categories).get();
+        expect(categories, hasLength(defaultCategories.length));
+        expect(categories.singleWhere((c) => c.id == food.id).name, 'Courses');
+        final fees = categories.where((c) => c.key == mobileMoneyFeesKey);
+        expect(fees, hasLength(1));
+        expect(fees.single.sortOrder, 15);
+        expect(fees.single.type, 'expense');
+
+        final index = await newDb
+            .customSelect(
+              "SELECT sql FROM sqlite_master WHERE type = 'index' "
+              "AND name = 'transactions_external_ref'",
+            )
+            .getSingle();
+        expect(index.read<String>('sql'), contains('external_ref'));
       },
     );
   });

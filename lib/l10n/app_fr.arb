@@ -130,6 +130,14 @@
       }
     }
   },
+  "transactionSmsBadge": "SMS",
+  "@transactionSmsBadge": {
+    "description": "Étiquette d'une transaction importée d'un SMS Mobile Money."
+  },
+  "transactionSmsImported": "Importée d'un SMS",
+  "@transactionSmsImported": {
+    "description": "Provenance d'une transaction importée d'un SMS Mobile Money (détail et lecteur d'écran)."
+  },
   "dashboardShowTransactions": "Voir les transactions de {month}",
   "@dashboardShowTransactions": {
     "description": "Libellé d'accessibilité d'une carte du résumé : ouvre les transactions du mois.",
@@ -167,7 +175,7 @@
   "@categoriesLoadError": {
     "description": "Message affiché si la lecture des catégories échoue."
   },
-  "categoryDefaultName": "{key, select, food{Alimentation} transport{Transport} housing{Logement} utilities{Factures (eau, électricité)} phone_internet{Téléphone et Internet} health{Santé} education{Éducation} shopping{Achats} leisure{Loisirs} family_gifts{Famille et dons} other_expense{Autres dépenses} salary{Salaire} business{Ventes et activité} gift_received{Cadeaux reçus} other_income{Autres revenus} other{Catégorie}}",
+  "categoryDefaultName": "{key, select, food{Alimentation} transport{Transport} housing{Logement} utilities{Factures (eau, électricité)} phone_internet{Téléphone et Internet} health{Santé} education{Éducation} shopping{Achats} leisure{Loisirs} family_gifts{Famille et dons} other_expense{Autres dépenses} salary{Salaire} business{Ventes et activité} gift_received{Cadeaux reçus} other_income{Autres revenus} mobile_money_fees{Frais Mobile Money} other{Catégorie}}",
   "@categoryDefaultName": {
     "description": "Nom traduit d'une catégorie par défaut, selon sa clé stable.",
     "placeholders": {

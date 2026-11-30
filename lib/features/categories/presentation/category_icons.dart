@@ -43,6 +43,8 @@ abstract final class CategoryIcons {
     'savings': Icons.savings,
     'bank': Icons.account_balance,
     'transfer': Icons.swap_horiz,
+    // Ajoutée à l'étape 4.1 (« Frais Mobile Money »).
+    'wallet': Icons.account_balance_wallet,
   };
 
   /// Icône du nom donné, ou [fallback] s'il est inconnu.

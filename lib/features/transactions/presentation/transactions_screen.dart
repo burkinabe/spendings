@@ -15,6 +15,7 @@ import '../domain/day_group.dart';
 import '../domain/transaction.dart';
 import 'amount_format.dart';
 import 'day_label.dart';
+import 'sms_badge.dart';
 import 'transaction_filters.dart';
 import 'transaction_form_screen.dart';
 
@@ -359,9 +360,20 @@ class TransactionTile extends StatelessWidget {
           size: 20,
         ),
       ),
-      title: Text(
-        category?.displayName(context.l10n) ??
-            context.l10n.transactionsUnknownCategory,
+      title: Row(
+        spacing: 8,
+        children: [
+          Flexible(
+            child: Text(
+              category?.displayName(context.l10n) ??
+                  context.l10n.transactionsUnknownCategory,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          // Importée d'un SMS (D6 de la phase 4.1).
+          if (transaction.source == TransactionSource.sms) const SmsBadge(),
+        ],
       ),
       subtitle: note == null
           ? null

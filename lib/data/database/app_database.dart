@@ -36,7 +36,7 @@ class AppDatabase extends _$AppDatabase {
   static const _deviceIdKey = 'device_id';
 
   @override
-  int get schemaVersion => 7;
+  int get schemaVersion => 8;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -62,6 +62,12 @@ class AppDatabase extends _$AppDatabase {
       from6To7: (m, schema) async {
         await m.createTable(schema.repayments);
         await m.createIndex(schema.repaymentsDebtIdDeletedAt);
+      },
+      from7To8: (m, schema) async {
+        // Index de la référence opérateur (D5 de la phase 4.1). La
+        // catégorie « Frais Mobile Money » est ajoutée par
+        // seedDefaultCategories, comme toute nouvelle catégorie par défaut.
+        await m.createIndex(schema.transactionsExternalRef);
       },
     ),
     beforeOpen: (details) async {
