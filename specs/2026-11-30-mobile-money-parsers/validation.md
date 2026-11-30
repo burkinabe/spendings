@@ -61,8 +61,10 @@ flutter test
 
 ## 3. Pull request et CI
 
-- [ ] Branche poussée, pull request ouverte vers `main`.
-- [ ] CI verte sur la pull request (analyse, tests, build Android).
+- [x] Branche poussée, pull request ouverte vers `main`.
+- [x] CI verte sur la pull request (analyse, tests, build Android).
+      → Analyse et tests, build Android verts le 2026-11-30 (build iOS
+      ignoré).
 
 ## 4. Vérification sur SMS réels (Pixel 8 Pro)
 
