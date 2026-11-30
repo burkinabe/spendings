@@ -188,10 +188,21 @@ void main() {
     final snackBar = tester.getRect(find.byType(SnackBar));
     expect(fab.bottom, lessThanOrEqualTo(snackBar.top));
 
-    final titles = tester
-        .widgetList<ListTile>(find.byType(ListTile))
-        .map((tile) => (tile.title! as Text).data)
-        .toList();
+    // Le titre est une ligne (nom, puis badge « SMS » éventuel, étape
+    // 4.1) : on lit son premier texte.
+    final titles = [
+      for (final tile in find.byType(ListTile).evaluate())
+        tester
+            .widget<Text>(
+              find
+                  .descendant(
+                    of: find.byWidget((tile.widget as ListTile).title!),
+                    matching: find.byType(Text),
+                  )
+                  .first,
+            )
+            .data,
+    ];
     expect(titles, ['Santé', 'Transport']);
   });
 
