@@ -57,7 +57,9 @@ flutter test
 ## 3. Pull request et CI
 
 - [x] Branche poussée, pull request ouverte vers `main`.
-- [ ] CI verte sur la pull request (analyse, tests, build Android).
+- [x] CI verte sur la pull request (analyse, tests, build Android).
+      → Analyse et tests, build Android verts le 2026-11-30 (build iOS
+      ignoré).
 
 ## 4. Revue manuelle sur le Pixel 8 Pro
 
