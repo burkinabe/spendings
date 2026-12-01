@@ -45,7 +45,7 @@ et `./gradlew testDebugUnitTest` verts.
 
 ## 4. Finalisation
 
-4.1. Cocher l'étape 4.8 dans `specs/roadmap.md` avec le lien vers ce
+4.1. ✅ Cocher l'étape 4.8 dans `specs/roadmap.md` avec le lien vers ce
      dossier.
 4.2. Copie propre, pousser la branche, ouvrir la pull request, dérouler
      [validation.md](validation.md) (revue sur le Pixel), puis fusionner
