@@ -1,6 +1,17 @@
 import 'dart:async';
 
 import 'package:spendings/features/mobile_money/data/native_sms_channel.dart';
+import 'package:spendings/features/mobile_money/data/parsers/mobile_money_sms_parser.dart';
+
+/// Un SMS de la fausse boîte de réception (tous expéditeurs).
+class FakeInboxRow {
+  FakeInboxRow(this.id, this.address, this.body, this.date);
+
+  final int id;
+  final String address;
+  final String body;
+  final DateTime date;
+}
 
 /// Faux récepteur natif : une file en mémoire et un interrupteur.
 class FakeNativeSmsChannel implements NativeSmsChannel {
@@ -17,6 +28,20 @@ class FakeNativeSmsChannel implements NativeSmsChannel {
 
   /// Retient `pending()` jusqu'à ce que le test la libère.
   Completer<void>? gate;
+
+  /// Fausse boîte de réception, lue par [readInbox] comme le code natif :
+  /// période, ordre `(date, id)`, expéditeurs Mobile Money seulement.
+  final inbox = <FakeInboxRow>[];
+
+  /// Si non nul, levé par [readInbox] à l'appel numéro [readErrorAtCall]
+  /// (1 = premier appel).
+  Object? readError;
+  int readErrorAtCall = 1;
+  int readCalls = 0;
+  final readLimits = <int>[];
+
+  /// Retient `readInbox()` jusqu'à ce que le test la libère.
+  Completer<void>? readGate;
 
   final _queued = StreamController<void>.broadcast();
   var _nextId = 0;
@@ -65,4 +90,51 @@ class FakeNativeSmsChannel implements NativeSmsChannel {
 
   @override
   Stream<void> get queued => _queued.stream;
+
+  @override
+  Future<InboxPage> readInbox({
+    required DateTime from,
+    required DateTime to,
+    InboxCursor? after,
+    int limit = inboxPageSize,
+  }) async {
+    readCalls++;
+    readLimits.add(limit);
+    if (readGate case final g?) await g.future;
+    if (readError case final e? when readCalls >= readErrorAtCall) throw e;
+    final fromMs = from.millisecondsSinceEpoch;
+    final toMs = to.millisecondsSinceEpoch;
+    final rows =
+        inbox.where((r) {
+          final d = r.date.millisecondsSinceEpoch;
+          if (d < fromMs || d >= toMs) return false;
+          if (after == null) return true;
+          return d > after.date || (d == after.date && r.id > after.id);
+        }).toList()..sort((a, b) {
+          final byDate = a.date.compareTo(b.date);
+          return byDate != 0 ? byDate : a.id.compareTo(b.id);
+        });
+    final kept = <InboxSms>[];
+    var scanned = 0;
+    for (final r in rows) {
+      scanned++;
+      if (!isMobileMoneySender(r.address)) continue;
+      kept.add(
+        InboxSms(
+          id: r.id,
+          sender: r.address,
+          body: r.body,
+          receivedAt: r.date.toUtc(),
+        ),
+      );
+      if (kept.length == limit) {
+        return InboxPage(
+          messages: kept,
+          next: InboxCursor(date: r.date.millisecondsSinceEpoch, id: r.id),
+          scanned: scanned,
+        );
+      }
+    }
+    return InboxPage(messages: kept, next: null, scanned: scanned);
+  }
 }

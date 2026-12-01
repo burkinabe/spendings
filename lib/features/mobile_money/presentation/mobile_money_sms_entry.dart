@@ -1,5 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../../../app/router.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../settings/data/settings_repository.dart';
@@ -7,6 +10,7 @@ import '../data/mobile_money_sms_providers.dart';
 import '../data/sms_permission_service.dart';
 import '../domain/mobile_money_sms_state.dart';
 import 'mobile_money_sms_screen.dart';
+import 'sms_history_import_screen.dart';
 
 /// Tuile « Mobile Money (SMS) » des Réglages : interrupteur et état (D1, D6,
 /// D7 de la phase 4.6). Absente hors Android ou tant que l'état est inconnu.
@@ -47,6 +51,8 @@ class MobileMoneySmsTile extends ConsumerWidget {
       messenger
         ..hideCurrentSnackBar()
         ..showSnackBar(SnackBar(content: Text(message)));
+      // Proposition d'import des 30 derniers jours (D3 de l'étape 4.8).
+      if (context.mounted) await offerSmsHistoryImport(context);
     }
   }
 
@@ -149,6 +155,8 @@ class MobileMoneySmsInboxCard extends ConsumerWidget {
                 onPressed: () async {
                   if (await openMobileMoneySmsActivation(context)) {
                     onActivated();
+                    // Proposition d'import (D3 de l'étape 4.8).
+                    if (context.mounted) await offerSmsHistoryImport(context);
                   }
                 },
                 child: Text(l10n.mobileMoneySmsActivate),
@@ -157,6 +165,27 @@ class MobileMoneySmsInboxCard extends ConsumerWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Tuile « Importer d'anciens SMS » des Réglages, sous l'interrupteur, seulement
+/// quand la lecture est active (D1 de l'étape 4.8).
+class SmsHistoryImportTile extends ConsumerWidget {
+  const SmsHistoryImportTile({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final state = ref.watch(mobileMoneySmsStateProvider).value;
+    if (state != MobileMoneySmsState.enabled) return const SizedBox.shrink();
+    final l10n = context.l10n;
+    return ListTile(
+      key: const Key('smsHistoryImportTile'),
+      leading: const Icon(Icons.history),
+      title: Text(l10n.smsHistoryTitle),
+      subtitle: Text(l10n.smsHistoryTileSubtitle),
+      trailing: const Icon(Icons.chevron_right),
+      onTap: () => context.push<void>(AppRoutes.smsHistoryImport),
     );
   }
 }

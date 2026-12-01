@@ -13,6 +13,7 @@ import '../features/debts/presentation/debts_screen.dart';
 import '../features/debts/presentation/repayment_form_screen.dart';
 import '../features/mobile_money/data/mobile_money_sms_providers.dart';
 import '../features/mobile_money/presentation/mobile_money_sms_screen.dart';
+import '../features/mobile_money/presentation/sms_history_import_screen.dart';
 import '../features/mobile_money/presentation/sms_inbox_screen.dart';
 import '../features/mobile_money/presentation/sms_paste_screen.dart';
 import '../features/people/presentation/people_screen.dart';
@@ -86,6 +87,12 @@ abstract final class AppRoutes {
   /// (Réglages ou boîte « À valider »).
   static const mobileMoneySms = '/mobile-money-sms';
 
+  /// Import des anciens SMS (D2 de la phase 4.8), premier niveau lui aussi.
+  static const smsHistoryImport = '/mobile-money-sms/import';
+
+  /// Même écran, import des 30 derniers jours lancé aussitôt (D3).
+  static const smsHistoryImportNow = '$smsHistoryImport?start=now';
+
   static const categoriesSegment = 'categories';
   static const categories = '$settings/$categoriesSegment';
 
@@ -112,6 +119,16 @@ final routerProvider = Provider<GoRouter>((ref) {
             ? null
             : AppRoutes.settings,
         builder: (context, state) => const MobileMoneySmsScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.smsHistoryImport,
+        parentNavigatorKey: rootNavigatorKey,
+        redirect: (context, state) => ref.read(mobileMoneySmsAvailableProvider)
+            ? null
+            : AppRoutes.settings,
+        builder: (context, state) => SmsHistoryImportScreen(
+          startImmediately: state.uri.queryParameters['start'] == 'now',
+        ),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) =>
