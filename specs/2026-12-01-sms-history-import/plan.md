@@ -18,14 +18,14 @@ et `./gradlew testDebugUnitTest` verts.
 
 ## 2. Import en Dart
 
-2.1. `NativeSmsChannel.readInbox` et page renvoyée ; faux canal avec une
+2.1. ✅ `NativeSmsChannel.readInbox` et page renvoyée ; faux canal avec une
      « boîte de réception » en mémoire (D9).
-2.2. `SmsHistoryImporter` : boucle de pages, `importSms`, comptes,
+2.2. ✅ `SmsHistoryImporter` : boucle de pages, `importSms`, comptes,
      progression, annulation, un seul import à la fois, refus hors
      `enabled` (D5, D7).
-2.3. Calcul de la période (choix rapides, dates, 12 mois au plus, jours
+2.3. ✅ Calcul de la période (choix rapides, dates, 12 mois au plus, jours
      entiers en heure locale) (D2).
-2.4. Tests : comptes (ajoutées, déjà connues dont opérations déjà
+2.4. ✅ Tests : comptes (ajoutées, déjà connues dont opérations déjà
      validées, non reconnues) ; pagination sur plusieurs pages ;
      annulation ; erreur de lecture ; réimport → 0 ajoutée ; bornes de
      période.
