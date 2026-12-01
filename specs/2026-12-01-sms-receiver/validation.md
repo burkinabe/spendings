@@ -35,34 +35,40 @@ flutter build apk --debug
 cd android; .\gradlew.bat testDebugUnitTest; cd ..
 ```
 
-- [ ] Formatage conforme, analyse sans aucun problème.
-- [ ] Tous les tests Dart passent, y compris les 747 tests existants
+- [x] Formatage conforme, analyse sans aucun problème.
+- [x] Tous les tests Dart passent, y compris les 747 tests existants
       (adaptés si besoin).
-- [ ] Tests unitaires Kotlin verts.
-- [ ] Build Android debug réussi ; `GeneratedPluginRegistrant` et le canal
+      → 768 tests verts sur copie propre le 2026-12-01 (747 existants,
+      non modifiés, + 21 nouveaux).
+- [x] Tests unitaires Kotlin verts.
+      → 19 tests (filtre 3, réassemblage 5, file 11) au commit final.
+- [x] Build Android debug réussi ; `GeneratedPluginRegistrant` et le canal
       `spendings/mobile_money_sms` présents (leçon de 4.6 : reconstruire
       après `flutter pub get`).
+      → Dans le dépôt de travail au commit final (sur la copie propre, le
+      téléchargement de sqlite3 depuis GitHub reste bloqué localement) ;
+      récepteur `enabled="false"` vérifié dans le manifeste fusionné.
 
 ## 2. Couverture attendue par les tests
 
-- [ ] **Filtre** : mêmes expéditeurs acceptés et refusés en Kotlin et en
+- [x] **Filtre** : mêmes expéditeurs acceptés et refusés en Kotlin et en
       Dart (`OrangeMoney`, `Orange Money`, `MOOV MONEY`… ; numéros et
       autres noms refusés).
-- [ ] **File** : ajout, lecture, acquittement partiel, vidage, limite de
+- [x] **File** : ajout, lecture, acquittement partiel, vidage, limite de
       500, ligne illisible ignorée sans perdre les autres.
-- [ ] **Traitement** : chaque entrée importée puis acquittée ; doublon et
+- [x] **Traitement** : chaque entrée importée puis acquittée ; doublon et
       SMS non reconnu acquittés sans proposition ; erreur d'import →
       entrée gardée.
-- [ ] **État** : rien traité ni activé hors `enabled` ; composant activé
+- [x] **État** : rien traité ni activé hors `enabled` ; composant activé
       et désactivé avec l'état ; désactivation ou permission retirée →
       file vidée, propositions conservées.
-- [ ] **Déclencheurs** : démarrage, retour au premier plan, événement ;
+- [x] **Déclencheurs** : démarrage, retour au premier plan, événement ;
       pas de double traitement.
-- [ ] **Hors Android** : aucun appel au canal.
+- [x] **Hors Android** : aucun appel au canal.
 
 ## 3. Pull request et CI
 
-- [ ] Branche poussée, pull request ouverte vers `main`.
+- [x] Branche poussée, pull request ouverte vers `main`.
 - [ ] CI verte sur la pull request (analyse, tests Dart, tests Kotlin,
       build Android).
 
@@ -108,17 +114,17 @@ sinon, le noter ici et s'appuyer sur la section 5 pour ce point.
 
 ## 6. Conformité aux specs
 
-- [ ] Aucun SMS d'un autre expéditeur stocké ni journalisé.
-- [ ] File dans `noBackupFilesDir`, jamais synchronisée ; vidée à la
+- [x] Aucun SMS d'un autre expéditeur stocké ni journalisé.
+- [x] File dans `noBackupFilesDir`, jamais synchronisée ; vidée à la
       désactivation.
-- [ ] Aucune transaction créée sans validation.
-- [ ] Aucune modification du schéma, aucune permission ni dépendance Dart
+- [x] Aucune transaction créée sans validation.
+- [x] Aucune modification du schéma, aucune permission ni dépendance Dart
       ajoutée.
-- [ ] Décisions D1–D10 de [requirements.md](requirements.md) respectées
+- [x] Décisions D1–D10 de [requirements.md](requirements.md) respectées
       (ou modification notée dans ce dossier).
-- [ ] `specs/roadmap.md` à jour (4.7 cochée, lien vers ce dossier).
+- [x] `specs/roadmap.md` à jour (4.7 cochée, lien vers ce dossier).
 
 ## 7. Fusion
 
-- [ ] Commits clairs sur la branche, arbre de travail propre.
+- [x] Commits clairs sur la branche, arbre de travail propre.
 - [ ] Pull request fusionnée dans `main`, branche supprimée.
