@@ -67,8 +67,10 @@ cd android; .\gradlew.bat testDebugUnitTest; cd ..
 ## 3. Pull request et CI
 
 - [x] Branche poussée, pull request ouverte vers `main`.
-- [ ] CI verte sur la pull request (analyse, tests Dart, tests Kotlin,
+- [x] CI verte sur la pull request (analyse, tests Dart, tests Kotlin,
       build Android).
+      → Verte le 2026-12-01 sur `6340766` ; `:app:testDebugUnitTest` bien
+      exécutée (build iOS ignoré).
 
 ## 4. Revue sur le Pixel 8 Pro
 
@@ -76,20 +78,22 @@ cd android; .\gradlew.bat testDebugUnitTest; cd ..
 (`adb install -r`, sans désinstaller, APK reconstruit après
 `flutter pub get`).
 
-- [ ] Aucune donnée perdue après la mise à jour.
-- [ ] **30 jours** : les propositions correspondent aux SMS Orange Money
+- [x] Aucune donnée perdue après la mise à jour.
+- [x] **30 jours** : les propositions correspondent aux SMS Orange Money
       et Moov Money visibles dans Messages sur cette période (montant,
       sens, frais, contrepartie) ; aucune pour les opérations déjà
       validées ou ignorées en 4.7 (comptées « déjà connues »).
-- [ ] **3 mois** : les SMS plus anciens s'ajoutent, ceux des 30 jours sont
+- [x] **3 mois** : les SMS plus anciens s'ajoutent, ceux des 30 jours sont
       « déjà connus ».
-- [ ] **Réimport** de la même période : « 0 ajoutée ».
-- [ ] **Annuler** pendant un import : arrêt propre, ce qui est importé
+- [x] **Réimport** de la même période : « 0 ajoutée ».
+- [x] **Annuler** pendant un import : arrêt propre, ce qui est importé
       reste.
-- [ ] **Proposition après activation** : désactiver puis réactiver la
+- [x] **Proposition après activation** : désactiver puis réactiver la
       lecture → le dialogue apparaît ; « Plus tard » ne fait rien.
-- [ ] Téléphone en anglais, 360 dp (taille d'affichage maximale) : rien ne
+- [x] Téléphone en anglais, 360 dp (taille d'affichage maximale) : rien ne
       déborde.
+      → Revue faite sur le Pixel 8 Pro le 2026-12-01, mise à jour
+      par-dessus la version 4.7, confirmée par l'utilisateur.
 
 ## 5. Conformité aux specs
 
