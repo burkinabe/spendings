@@ -11,6 +11,8 @@ import '../features/debts/presentation/debt_detail_screen.dart';
 import '../features/debts/presentation/debt_form_screen.dart';
 import '../features/debts/presentation/debts_screen.dart';
 import '../features/debts/presentation/repayment_form_screen.dart';
+import '../features/mobile_money/data/mobile_money_sms_providers.dart';
+import '../features/mobile_money/presentation/mobile_money_sms_screen.dart';
 import '../features/mobile_money/presentation/sms_inbox_screen.dart';
 import '../features/mobile_money/presentation/sms_paste_screen.dart';
 import '../features/people/presentation/people_screen.dart';
@@ -79,6 +81,11 @@ abstract final class AppRoutes {
   /// Détail de la personne [id] (D6 de la phase 2.7).
   static String personDetail(String id) => '$people/$id';
 
+  /// Explication et activation de la lecture des SMS (D3 de la phase 4.6).
+  /// Route de premier niveau : s'empile au-dessus de n'importe quel onglet
+  /// (Réglages ou boîte « À valider »).
+  static const mobileMoneySms = '/mobile-money-sms';
+
   static const categoriesSegment = 'categories';
   static const categories = '$settings/$categoriesSegment';
 
@@ -97,6 +104,15 @@ final routerProvider = Provider<GoRouter>((ref) {
     navigatorKey: rootNavigatorKey,
     initialLocation: AppRoutes.dashboard,
     routes: [
+      GoRoute(
+        path: AppRoutes.mobileMoneySms,
+        parentNavigatorKey: rootNavigatorKey,
+        // Hors Android : rien à activer (D8 de la phase 4.6).
+        redirect: (context, state) => ref.read(mobileMoneySmsAvailableProvider)
+            ? null
+            : AppRoutes.settings,
+        builder: (context, state) => const MobileMoneySmsScreen(),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) =>
             HomeShell(navigationShell: navigationShell),

@@ -77,6 +77,13 @@ sur l'état « activé » livré ici.
   `android/app/build.gradle.kts`. `targetSdk` et `minSdk` restent ceux de
   Flutter : aucun changement de comportement sur l'appareil. La CI doit
   disposer de la plateforme 37 (téléchargée par Gradle si absente).
+- **D3 / route** : `/mobile-money-sms`, route de **premier niveau** (pas
+  `/settings/mobile-money-sms`) : poussée depuis la boîte « À valider »
+  (onglet Transactions), une route de l'onglet Réglages changerait
+  d'onglet sous l'écran. Hors Android, elle redirige vers les Réglages
+  (D8). L'écran se ferme avec `true` une fois activé ; c'est l'appelant
+  (tuile ou carte, groupe 4) qui affiche le SnackBar « Lecture des SMS
+  activée ».
 - **iOS** : rien à configurer ; `permission_handler_apple` n'active aucune
   permission sans macro dans le `Podfile`, et la fonctionnalité est
   masquée sur iOS (D8).

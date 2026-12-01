@@ -235,5 +235,18 @@
   "smsPasteImported": "Added to review",
   "smsPasteDuplicate": "Already known: this operation was already added.",
   "smsPasteUnrecognised": "SMS not recognised: it isn't a readable {operator} confirmation.",
-  "smsPasteRequired": "Paste or type the SMS text."
+  "smsPasteRequired": "Paste or type the SMS text.",
+  "mobileMoneySmsTitle": "Mobile Money (SMS)",
+  "mobileMoneySmsHeadline": "Detect your Mobile Money transactions automatically",
+  "mobileMoneySmsPointSenders": "Only Orange Money and Moov Money confirmation texts are read; all other texts are ignored.",
+  "mobileMoneySmsPointLocal": "Your texts never leave your phone: they are analysed here, and their content is erased as soon as you decide.",
+  "mobileMoneySmsPointValidation": "Nothing is saved without you: each detected transaction waits for your approval in “To review”.",
+  "mobileMoneySmsPointDisable": "You can turn reading off at any time in Settings.",
+  "mobileMoneySmsAllow": "Allow access to texts",
+  "mobileMoneySmsLater": "Not now",
+  "mobileMoneySmsDenied": "Without access to texts, automatic detection is not possible. You can still paste a text.",
+  "mobileMoneySmsBlockedTitle": "Access to texts blocked",
+  "mobileMoneySmsBlockedBody": "Android no longer shows the request. To turn on detection, allow SMS in the app's settings.",
+  "mobileMoneySmsOpenSettings": "Open settings",
+  "mobileMoneySmsActivated": "Text reading turned on"
 }

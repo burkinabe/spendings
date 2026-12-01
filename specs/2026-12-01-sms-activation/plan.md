@@ -28,8 +28,9 @@ Chaque groupe se termine par `dart format`, `flutter analyze` et `flutter test` 
 
 ## 3. Écran d'explication et activation
 
-3.1. Route `/settings/mobile-money-sms` et écran d'explication (D3).
-3.2. Activation : demande, accord → réglage + SnackBar ; refus →
+3.1. ✅ Route `/mobile-money-sms` (premier niveau, voir ajustements) et
+     écran d'explication (D3).
+3.2. ✅ Activation : demande, accord → réglage + SnackBar ; refus →
      message ; refus définitif → dialogue « Ouvrir les réglages » ; relecture
      au retour (D4, D5).
 
