@@ -30,6 +30,18 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
+        <!-- Réception des SMS Mobile Money (étape 4.7). Désactivé par défaut :
+             l'app ne l'active que si l'utilisateur a activé la lecture des SMS
+             et accordé la permission. Seul le système peut l'appeler. -->
+        <receiver
+            android:name=".sms.MobileMoneySmsReceiver"
+            android:enabled="false"
+            android:exported="true"
+            android:permission="android.permission.BROADCAST_SMS">
+            <intent-filter>
+                <action android:name="android.provider.Telephony.SMS_RECEIVED" />
+            </intent-filter>
+        </receiver>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data

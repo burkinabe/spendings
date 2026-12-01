@@ -17,15 +17,15 @@ Chaque groupe se termine par `dart format`, `flutter analyze` et `flutter test` 
 
 ## 2. Récepteur et canal (Kotlin)
 
-2.1. `MobileMoneySmsReceiver` : parties regroupées par expéditeur et
+2.1. ✅ `MobileMoneySmsReceiver` : parties regroupées par expéditeur et
      concaténées, filtre, ajout à la file, événement si l'app tourne (D1,
      D2).
-2.2. Déclaration dans le manifeste, `enabled="false"`, permission
+2.2. ✅ Déclaration dans le manifeste, `enabled="false"`, permission
      `BROADCAST_SMS` (D1).
-2.3. `MethodChannel` et `EventChannel`, enregistrés dans
+2.3. ✅ `MethodChannel` et `EventChannel`, enregistrés dans
      `MainActivity.configureFlutterEngine` ; activation du composant (D4,
      D6).
-2.4. `flutter build apk --debug` vert.
+2.4. ✅ `flutter build apk --debug` vert.
 
 ## 3. Côté Dart
 
