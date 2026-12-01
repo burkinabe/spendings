@@ -49,3 +49,10 @@ kotlin {
 flutter {
     source = "../.."
 }
+
+dependencies {
+    // Tests unitaires JVM du récepteur SMS (étape 4.7). org.json d'android.jar
+    // n'est qu'un bouchon hors appareil : on teste avec la vraie bibliothèque.
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.json:json:20250517")
+}

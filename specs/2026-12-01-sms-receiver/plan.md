@@ -7,13 +7,13 @@ Chaque groupe se termine par `dart format`, `flutter analyze` et `flutter test` 
 
 ## 1. File et filtre natifs (Kotlin)
 
-1.1. Filtre des expéditeurs `isMobileMoneySender` (D2).
-1.2. `SmsQueue` : fichier JSON Lines dans `noBackupFilesDir`, ajout,
+1.1. ✅ Filtre des expéditeurs `isMobileMoneySender` (D2).
+1.2. ✅ `SmsQueue` : fichier JSON Lines dans `noBackupFilesDir`, ajout,
      lecture, acquittement, vidage, limite de 500, lignes illisibles
      ignorées (D3).
-1.3. Tests unitaires JVM (`android/app/src/test`) : filtre (mêmes
+1.3. ✅ Tests unitaires JVM (`android/app/src/test`) : filtre (mêmes
      expéditeurs que les tests Dart) et file.
-1.4. Job Android de la CI : `./gradlew testDebugUnitTest` (D10).
+1.4. ✅ Job Android de la CI : `./gradlew testDebugUnitTest` (D10).
 
 ## 2. Récepteur et canal (Kotlin)
 

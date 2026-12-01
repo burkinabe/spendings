@@ -66,6 +66,12 @@ jobs:
       - name: Build APK (debug)
         run: flutter build apk --debug
 
+      # Tests unitaires JVM du code natif (file et filtre SMS, étape 4.7).
+      # gradlew est généré par `flutter build apk` (non suivi par git).
+      - name: Tests Kotlin
+        working-directory: android
+        run: ./gradlew testDebugUnitTest --console=plain
+
   ios:
     name: Build iOS
     needs: check
