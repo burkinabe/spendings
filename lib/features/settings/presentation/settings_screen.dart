@@ -28,6 +28,7 @@ class SettingsScreen extends ConsumerWidget {
           ),
           const _CurrencyTile(),
           const MobileMoneySmsTile(),
+          const SmsHistoryImportTile(),
           if (ref.watch(isDebugBuildProvider)) const _DeveloperSection(),
         ],
       ),

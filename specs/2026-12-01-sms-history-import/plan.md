@@ -32,13 +32,13 @@ et `./gradlew testDebugUnitTest` verts.
 
 ## 3. Écrans
 
-3.1. Écran d'import : choix, dates, progression, annulation, résultat,
+3.1. ✅ Écran d'import : choix, dates, progression, annulation, résultat,
      « Voir » (D2, D5, D6).
-3.2. Accès : icône dans « À valider », tuile dans les Réglages, seulement
+3.2. ✅ Accès : icône dans « À valider », tuile dans les Réglages, seulement
      si `enabled` (D1).
-3.3. Proposition après l'activation (dialogue, import de 30 jours) (D3).
-3.4. Textes FR/EN (ARB) et accessibilité (D10).
-3.5. Tests de widget : accès selon l'état ; chaque choix ; dates
+3.3. ✅ Proposition après l'activation (dialogue, import de 30 jours) (D3).
+3.4. ✅ Textes FR/EN (ARB) et accessibilité (D10).
+3.5. ✅ Tests de widget : accès selon l'état ; chaque choix ; dates
      personnalisées ; progression et annulation ; résultat et « Voir » ;
      erreur ; proposition après activation (Importer, Plus tard) ;
      anglais ; **360 dp** FR et EN.

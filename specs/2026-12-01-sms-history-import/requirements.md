@@ -66,4 +66,10 @@ encore jamais servi.
 
 ## Ajustements pendant l'implémentation
 
-_(À compléter si une décision change.)_
+- **D2 / route** : `/mobile-money-sms/import` est une route de premier
+  niveau, voisine de `/mobile-money-sms` (même redirection hors Android) ;
+  `?start=now` lance aussitôt l'import des 30 jours (proposition D3).
+  Quitter l'écran pendant un import l'annule (ce qui est importé reste).
+- **D6** : « Voir » n'apparaît que si au moins une opération a été ajoutée ;
+  « Fermer » est toujours là. Après une annulation ou une erreur, le
+  message précède les comptes de ce qui a été importé.

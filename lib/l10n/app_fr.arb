@@ -1206,5 +1206,124 @@
   "mobileMoneySmsRequestError": "Impossible de demander l'accès aux SMS sur ce téléphone. Réessayez plus tard ; vous pouvez toujours coller un SMS.",
   "@mobileMoneySmsRequestError": {
     "description": "La demande de permission a échoué côté système."
+  },
+  "smsHistoryTitle": "Importer d'anciens SMS",
+  "@smsHistoryTitle": {
+    "description": "Titre de l'écran et des accès à l'import (phase 4.8)."
+  },
+  "smsHistoryTileSubtitle": "Proposer les opérations Mobile Money d'une période passée",
+  "@smsHistoryTileSubtitle": {
+    "description": "Sous-titre de la tuile des Réglages."
+  },
+  "smsHistoryIntro": "Les SMS Orange Money et Moov Money de la période choisie sont analysés sur le téléphone et proposés dans « À valider ». Les opérations déjà connues ne sont pas ajoutées deux fois.",
+  "@smsHistoryIntro": {
+    "description": "Explication en tête de l'écran d'import."
+  },
+  "smsHistoryLast7Days": "7 derniers jours",
+  "@smsHistoryLast7Days": {
+    "description": "Choix de période."
+  },
+  "smsHistoryLast30Days": "30 derniers jours",
+  "@smsHistoryLast30Days": {
+    "description": "Choix de période."
+  },
+  "smsHistoryLast3Months": "3 derniers mois",
+  "@smsHistoryLast3Months": {
+    "description": "Choix de période."
+  },
+  "smsHistoryCustom": "Choisir les dates…",
+  "@smsHistoryCustom": {
+    "description": "Choix de période personnalisée."
+  },
+  "smsHistoryCustomRange": "Du {start} au {end}",
+  "@smsHistoryCustomRange": {
+    "description": "Période personnalisée choisie.",
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "smsHistoryStart": "Importer",
+  "@smsHistoryStart": {
+    "description": "Bouton qui lance l'import."
+  },
+  "smsHistoryProgress": "{scanned, plural, =0{Lecture des SMS…} =1{1 SMS analysé} other{{scanned} SMS analysés}} · {found, plural, =0{aucune opération trouvée} =1{1 opération trouvée} other{{found} opérations trouvées}}",
+  "@smsHistoryProgress": {
+    "description": "Progression de l'import.",
+    "placeholders": {
+      "scanned": {
+        "type": "int"
+      },
+      "found": {
+        "type": "int"
+      }
+    }
+  },
+  "smsHistoryResultImported": "{count, plural, =1{1 opération ajoutée à valider} other{{count} opérations ajoutées à valider}}",
+  "@smsHistoryResultImported": {
+    "description": "Résultat : propositions ajoutées.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "smsHistoryResultDuplicates": "{count, plural, =1{1 déjà connue} other{{count} déjà connues}}",
+  "@smsHistoryResultDuplicates": {
+    "description": "Résultat : opérations déjà connues.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "smsHistoryResultUnrecognised": "{count, plural, =1{1 SMS non reconnu} other{{count} SMS non reconnus}}",
+  "@smsHistoryResultUnrecognised": {
+    "description": "Résultat : SMS non reconnus.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "smsHistoryResultNone": "Aucun SMS Mobile Money sur cette période.",
+  "@smsHistoryResultNone": {
+    "description": "Résultat : rien trouvé."
+  },
+  "smsHistoryCancelled": "Import annulé. Ce qui a été importé est conservé.",
+  "@smsHistoryCancelled": {
+    "description": "Résultat après annulation."
+  },
+  "smsHistoryReadError": "Impossible de lire les SMS de ce téléphone. Ce qui a été importé est conservé.",
+  "@smsHistoryReadError": {
+    "description": "Erreur de lecture."
+  },
+  "smsHistoryPermissionError": "L'accès aux SMS n'est plus accordé : réactivez la lecture dans les Réglages.",
+  "@smsHistoryPermissionError": {
+    "description": "Permission retirée pendant l'import."
+  },
+  "smsHistoryNotEnabled": "Activez d'abord la lecture des SMS dans les Réglages.",
+  "@smsHistoryNotEnabled": {
+    "description": "Import impossible : lecture désactivée."
+  },
+  "smsHistoryView": "Voir",
+  "@smsHistoryView": {
+    "description": "Bouton qui ouvre « À valider » après l'import."
+  },
+  "smsHistoryClose": "Fermer",
+  "@smsHistoryClose": {
+    "description": "Bouton qui ferme l'écran d'import."
+  },
+  "smsHistoryOfferTitle": "Importer aussi les anciens SMS ?",
+  "@smsHistoryOfferTitle": {
+    "description": "Titre de la proposition après l'activation."
+  },
+  "smsHistoryOfferBody": "Les SMS Orange Money et Moov Money des 30 derniers jours peuvent être proposés dans « À valider ».",
+  "@smsHistoryOfferBody": {
+    "description": "Texte de la proposition après l'activation."
   }
 }

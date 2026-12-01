@@ -11,7 +11,9 @@ import '../../categories/data/category_repository.dart';
 import '../../categories/domain/category.dart';
 import '../../categories/presentation/category_icons.dart';
 import '../../transactions/presentation/amount_format.dart';
+import '../data/mobile_money_sms_providers.dart';
 import '../data/sms_import_repository.dart';
+import '../domain/mobile_money_sms_state.dart';
 import '../domain/parsed_mobile_money_sms.dart';
 import '../domain/sms_import.dart';
 import 'mobile_money_sms_entry.dart';
@@ -60,6 +62,16 @@ class _SmsInboxScreenState extends ConsumerState<SmsInboxScreen> {
         appBar: AppBar(
           title: Text(l10n.smsInboxTitle),
           actions: [
+            // Import des anciens SMS, seulement si la lecture est active
+            // (D1 de l'étape 4.8).
+            if (ref.watch(mobileMoneySmsStateProvider).value ==
+                MobileMoneySmsState.enabled)
+              IconButton(
+                key: const Key('smsHistoryImportButton'),
+                tooltip: l10n.smsHistoryTitle,
+                icon: const Icon(Icons.history),
+                onPressed: () => context.push<void>(AppRoutes.smsHistoryImport),
+              ),
             IconButton(
               tooltip: l10n.smsPasteTitle,
               icon: const Icon(Icons.content_paste_go_outlined),

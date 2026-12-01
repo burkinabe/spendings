@@ -40,6 +40,9 @@ class FakeNativeSmsChannel implements NativeSmsChannel {
   int readCalls = 0;
   final readLimits = <int>[];
 
+  /// Retient `readInbox()` jusqu'à ce que le test la libère.
+  Completer<void>? readGate;
+
   final _queued = StreamController<void>.broadcast();
   var _nextId = 0;
 
@@ -97,6 +100,7 @@ class FakeNativeSmsChannel implements NativeSmsChannel {
   }) async {
     readCalls++;
     readLimits.add(limit);
+    if (readGate case final g?) await g.future;
     if (readError case final e? when readCalls >= readErrorAtCall) throw e;
     final fromMs = from.millisecondsSinceEpoch;
     final toMs = to.millisecondsSinceEpoch;
