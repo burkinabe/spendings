@@ -248,5 +248,15 @@
   "mobileMoneySmsBlockedTitle": "Access to texts blocked",
   "mobileMoneySmsBlockedBody": "Android no longer shows the request. To turn on detection, allow SMS in the app's settings.",
   "mobileMoneySmsOpenSettings": "Open settings",
-  "mobileMoneySmsActivated": "Text reading turned on"
+  "mobileMoneySmsActivated": "Text reading turned on",
+  "mobileMoneySmsStateDisabled": "Off",
+  "mobileMoneySmsStateEnabled": "On — only Orange Money and Moov Money texts are analysed, on the phone",
+  "mobileMoneySmsStateRevoked": "Permission removed in Android",
+  "mobileMoneySmsDisableTitle": "Turn off text reading?",
+  "mobileMoneySmsDisableBody": "The app will no longer analyse your texts. Transactions already waiting for review are kept. Android does not let the app remove its own access to texts: you can do it in Android settings.",
+  "mobileMoneySmsDisable": "Turn off",
+  "mobileMoneySmsDisabled": "Text reading turned off",
+  "mobileMoneySmsAndroidSettings": "Android settings",
+  "mobileMoneySmsInboxRevoked": "Access to texts was removed: automatic detection is paused.",
+  "mobileMoneySmsActivate": "Turn on"
 }

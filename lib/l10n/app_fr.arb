@@ -1162,5 +1162,45 @@
   "mobileMoneySmsActivated": "Lecture des SMS activée",
   "@mobileMoneySmsActivated": {
     "description": "Message après l'activation."
+  },
+  "mobileMoneySmsStateDisabled": "Désactivée",
+  "@mobileMoneySmsStateDisabled": {
+    "description": "Sous-titre de la tuile : lecture des SMS désactivée."
+  },
+  "mobileMoneySmsStateEnabled": "Activée — seuls les SMS Orange Money et Moov Money sont analysés, sur le téléphone",
+  "@mobileMoneySmsStateEnabled": {
+    "description": "Sous-titre de la tuile : lecture des SMS activée."
+  },
+  "mobileMoneySmsStateRevoked": "Autorisation retirée dans Android",
+  "@mobileMoneySmsStateRevoked": {
+    "description": "Sous-titre de la tuile : réglage activé mais permission retirée."
+  },
+  "mobileMoneySmsDisableTitle": "Désactiver la lecture des SMS ?",
+  "@mobileMoneySmsDisableTitle": {
+    "description": "Titre du dialogue de désactivation."
+  },
+  "mobileMoneySmsDisableBody": "L'application n'analysera plus vos SMS. Les opérations déjà à valider sont conservées. Android ne permet pas à l'application de retirer elle-même son accès aux SMS : vous pouvez le faire dans les réglages Android.",
+  "@mobileMoneySmsDisableBody": {
+    "description": "Texte du dialogue de désactivation."
+  },
+  "mobileMoneySmsDisable": "Désactiver",
+  "@mobileMoneySmsDisable": {
+    "description": "Bouton qui confirme la désactivation."
+  },
+  "mobileMoneySmsDisabled": "Lecture des SMS désactivée",
+  "@mobileMoneySmsDisabled": {
+    "description": "Message après la désactivation."
+  },
+  "mobileMoneySmsAndroidSettings": "Réglages Android",
+  "@mobileMoneySmsAndroidSettings": {
+    "description": "Action du message de désactivation : ouvre les réglages Android de l'app."
+  },
+  "mobileMoneySmsInboxRevoked": "L'accès aux SMS a été retiré : la détection automatique est en pause.",
+  "@mobileMoneySmsInboxRevoked": {
+    "description": "Carte de la boîte « À valider » quand la permission a été retirée."
+  },
+  "mobileMoneySmsActivate": "Activer",
+  "@mobileMoneySmsActivate": {
+    "description": "Bouton de la carte de la boîte « À valider »."
   }
 }

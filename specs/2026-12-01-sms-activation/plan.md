@@ -36,13 +36,13 @@ Chaque groupe se termine par `dart format`, `flutter analyze` et `flutter test` 
 
 ## 4. Points d'entrée et désactivation
 
-4.1. Tuile « Mobile Money (SMS) » dans les Réglages : interrupteur et
+4.1. ✅ Tuile « Mobile Money (SMS) » dans les Réglages : interrupteur et
      sous-titre d'état (D1, D6).
-4.2. Désactivation : dialogue de confirmation, réglage à `false`, bouton
+4.2. ✅ Désactivation : dialogue de confirmation, réglage à `false`, action
      « Ouvrir les réglages Android » (D7).
-4.3. Carte « Activer » en tête de la boîte « À valider » tant que l'état
+4.3. ✅ Carte « Activer » en tête de la boîte « À valider » tant que l'état
      n'est pas `enabled` (D2).
-4.4. Rien de tout cela hors Android (D8).
+4.4. ✅ Rien de tout cela hors Android (D8).
 
 ## 5. Textes et tests d'écran
 

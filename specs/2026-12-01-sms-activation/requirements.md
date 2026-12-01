@@ -84,6 +84,15 @@ sur l'état « activé » livré ici.
   (D8). L'écran se ferme avec `true` une fois activé ; c'est l'appelant
   (tuile ou carte, groupe 4) qui affiche le SnackBar « Lecture des SMS
   activée ».
+- **D7 / désactivation** : le dialogue n'a que « Annuler » et
+  « Désactiver » (trois boutons s'empilent mal à 360 dp). Après la
+  désactivation, le SnackBar « Lecture des SMS désactivée » porte l'action
+  « Réglages Android », seulement si la permission est encore accordée.
+  Le texte du dialogue explique qu'Android ne permet pas à l'app de
+  retirer elle-même son accès.
+- **D2 / carte** : affichée pour `disabled` et `permissionRevoked`, avec
+  un texte propre au second (« … la détection automatique est en
+  pause. »).
 - **iOS** : rien à configurer ; `permission_handler_apple` n'active aucune
   permission sans macro dans le `Podfile`, et la fonctionnalité est
   masquée sur iOS (D8).

@@ -14,6 +14,7 @@ import '../../transactions/presentation/amount_format.dart';
 import '../data/sms_import_repository.dart';
 import '../domain/parsed_mobile_money_sms.dart';
 import '../domain/sms_import.dart';
+import 'mobile_money_sms_entry.dart';
 
 /// Propositions en attente, de la plus récente à la plus ancienne.
 final pendingSmsImportsProvider = StreamProvider<List<SmsImport>>(
@@ -66,20 +67,32 @@ class _SmsInboxScreenState extends ConsumerState<SmsInboxScreen> {
             ),
           ],
         ),
-        body: switch (pending) {
-          AsyncData(:final value) => _list(
-            value.where((s) => !_busy.contains(s.id)).toList(),
-          ),
-          AsyncError() => Center(
-            child: Text(
-              l10n.smsInboxLoadError,
-              style: TextStyle(color: Theme.of(context).colorScheme.error),
+        body: Column(
+          children: [
+            MobileMoneySmsInboxCard(
+              onActivated: () => _show(l10n.mobileMoneySmsActivated),
             ),
-          ),
-          _ => const Center(child: CircularProgressIndicator()),
-        },
+            Expanded(child: _body(pending)),
+          ],
+        ),
       ),
     );
+  }
+
+  Widget _body(AsyncValue<List<SmsImport>> pending) {
+    final l10n = context.l10n;
+    return switch (pending) {
+      AsyncData(:final value) => _list(
+        value.where((s) => !_busy.contains(s.id)).toList(),
+      ),
+      AsyncError() => Center(
+        child: Text(
+          l10n.smsInboxLoadError,
+          style: TextStyle(color: Theme.of(context).colorScheme.error),
+        ),
+      ),
+      _ => const Center(child: CircularProgressIndicator()),
+    };
   }
 
   Widget _list(List<SmsImport> items) {
