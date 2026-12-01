@@ -1110,5 +1110,101 @@
   "smsPasteRequired": "Collez ou saisissez le texte du SMS.",
   "@smsPasteRequired": {
     "description": "Champ du SMS vide."
+  },
+  "mobileMoneySmsTitle": "Mobile Money (SMS)",
+  "@mobileMoneySmsTitle": {
+    "description": "Titre de l'écran d'activation de la lecture des SMS (phase 4.6)."
+  },
+  "mobileMoneySmsHeadline": "Détecter automatiquement vos opérations Mobile Money",
+  "@mobileMoneySmsHeadline": {
+    "description": "Titre principal de l'écran d'explication."
+  },
+  "mobileMoneySmsPointSenders": "Seuls les SMS de confirmation Orange Money et Moov Money sont lus ; tous les autres SMS sont ignorés.",
+  "@mobileMoneySmsPointSenders": {
+    "description": "Explication : expéditeurs analysés."
+  },
+  "mobileMoneySmsPointLocal": "Vos SMS ne quittent jamais votre téléphone : ils sont analysés ici, et leur texte est effacé dès que vous avez décidé.",
+  "@mobileMoneySmsPointLocal": {
+    "description": "Explication : confidentialité."
+  },
+  "mobileMoneySmsPointValidation": "Rien n'est enregistré sans vous : chaque opération détectée attend votre validation dans « À valider ».",
+  "@mobileMoneySmsPointValidation": {
+    "description": "Explication : validation explicite."
+  },
+  "mobileMoneySmsPointDisable": "Vous pouvez désactiver la lecture à tout moment dans les Réglages.",
+  "@mobileMoneySmsPointDisable": {
+    "description": "Explication : désactivation."
+  },
+  "mobileMoneySmsAllow": "Autoriser l'accès aux SMS",
+  "@mobileMoneySmsAllow": {
+    "description": "Bouton qui affiche la demande de permission Android."
+  },
+  "mobileMoneySmsLater": "Plus tard",
+  "@mobileMoneySmsLater": {
+    "description": "Bouton qui ferme l'écran sans rien demander."
+  },
+  "mobileMoneySmsDenied": "Sans accès aux SMS, la détection automatique est impossible. Vous pouvez toujours coller un SMS.",
+  "@mobileMoneySmsDenied": {
+    "description": "Message après un refus de la permission."
+  },
+  "mobileMoneySmsBlockedTitle": "Accès aux SMS bloqué",
+  "@mobileMoneySmsBlockedTitle": {
+    "description": "Titre du dialogue après un refus définitif."
+  },
+  "mobileMoneySmsBlockedBody": "Android n'affiche plus la demande. Pour activer la détection, autorisez les SMS dans les réglages de l'application.",
+  "@mobileMoneySmsBlockedBody": {
+    "description": "Texte du dialogue après un refus définitif."
+  },
+  "mobileMoneySmsOpenSettings": "Ouvrir les réglages",
+  "@mobileMoneySmsOpenSettings": {
+    "description": "Bouton qui ouvre la page de l'app dans les réglages Android."
+  },
+  "mobileMoneySmsActivated": "Lecture des SMS activée",
+  "@mobileMoneySmsActivated": {
+    "description": "Message après l'activation."
+  },
+  "mobileMoneySmsStateDisabled": "Désactivée",
+  "@mobileMoneySmsStateDisabled": {
+    "description": "Sous-titre de la tuile : lecture des SMS désactivée."
+  },
+  "mobileMoneySmsStateEnabled": "Activée — seuls les SMS Orange Money et Moov Money sont analysés, sur le téléphone",
+  "@mobileMoneySmsStateEnabled": {
+    "description": "Sous-titre de la tuile : lecture des SMS activée."
+  },
+  "mobileMoneySmsStateRevoked": "Autorisation retirée dans Android",
+  "@mobileMoneySmsStateRevoked": {
+    "description": "Sous-titre de la tuile : réglage activé mais permission retirée."
+  },
+  "mobileMoneySmsDisableTitle": "Désactiver la lecture des SMS ?",
+  "@mobileMoneySmsDisableTitle": {
+    "description": "Titre du dialogue de désactivation."
+  },
+  "mobileMoneySmsDisableBody": "L'application n'analysera plus vos SMS. Les opérations déjà à valider sont conservées. Android ne permet pas à l'application de retirer elle-même son accès aux SMS : vous pouvez le faire dans les réglages Android.",
+  "@mobileMoneySmsDisableBody": {
+    "description": "Texte du dialogue de désactivation."
+  },
+  "mobileMoneySmsDisable": "Désactiver",
+  "@mobileMoneySmsDisable": {
+    "description": "Bouton qui confirme la désactivation."
+  },
+  "mobileMoneySmsDisabled": "Lecture des SMS désactivée",
+  "@mobileMoneySmsDisabled": {
+    "description": "Message après la désactivation."
+  },
+  "mobileMoneySmsAndroidSettings": "Réglages Android",
+  "@mobileMoneySmsAndroidSettings": {
+    "description": "Action du message de désactivation : ouvre les réglages Android de l'app."
+  },
+  "mobileMoneySmsInboxRevoked": "L'accès aux SMS a été retiré : la détection automatique est en pause.",
+  "@mobileMoneySmsInboxRevoked": {
+    "description": "Carte de la boîte « À valider » quand la permission a été retirée."
+  },
+  "mobileMoneySmsActivate": "Activer",
+  "@mobileMoneySmsActivate": {
+    "description": "Bouton de la carte de la boîte « À valider »."
+  },
+  "mobileMoneySmsRequestError": "Impossible de demander l'accès aux SMS sur ce téléphone. Réessayez plus tard ; vous pouvez toujours coller un SMS.",
+  "@mobileMoneySmsRequestError": {
+    "description": "La demande de permission a échoué côté système."
   }
 }

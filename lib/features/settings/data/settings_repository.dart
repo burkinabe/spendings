@@ -46,6 +46,20 @@ class SettingsRepository {
   Future<void> setDebtsSort(DebtSort sort) =>
       _db.writeMeta(debtsSortKey, sort.storedName);
 
+  static const mobileMoneySmsEnabledKey = 'mobile_money_sms_enabled';
+
+  /// Lecture des SMS Mobile Money activée par l'utilisateur, en direct ;
+  /// `false` si le réglage est absent ou illisible (D4 et D7 de la
+  /// phase 4.6). Ne dit rien de la permission Android : voir
+  /// `mobileMoneySmsStateProvider`.
+  Stream<bool> watchMobileMoneySmsEnabled() => _db
+      .watchMeta(mobileMoneySmsEnabledKey)
+      .map((v) => v == 'true')
+      .distinct();
+
+  Future<void> setMobileMoneySmsEnabled(bool enabled) =>
+      _db.writeMeta(mobileMoneySmsEnabledKey, enabled ? 'true' : 'false');
+
   /// Devise du code [code], ou [fallbackCurrency] s'il est absent ou inconnu.
   static Currency parseCurrency(String? code) {
     if (code == null) return fallbackCurrency;

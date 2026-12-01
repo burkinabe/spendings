@@ -6,7 +6,9 @@ plugins {
 
 android {
     namespace = "com.spendings.spendings"
-    compileSdk = flutter.compileSdkVersion
+    // permission_handler_android (étape 4.6) exige de compiler contre l'API 37 ;
+    // targetSdk reste celui de Flutter (aucun changement de comportement).
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {

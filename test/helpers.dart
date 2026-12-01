@@ -8,6 +8,10 @@ import 'package:spendings/app/app.dart';
 import 'package:spendings/core/clock.dart';
 import 'package:spendings/data/database/app_database.dart';
 import 'package:spendings/data/database/database_providers.dart';
+import 'package:spendings/features/mobile_money/data/mobile_money_sms_providers.dart';
+import 'package:spendings/features/mobile_money/data/sms_permission_service.dart';
+
+import 'features/mobile_money/fake_sms_permission_service.dart';
 
 /// Date fixe utilisée par les tests : samedi 28 novembre 2026, 10 h.
 final testNow = DateTime(2026, 11, 28, 10);
@@ -33,10 +37,16 @@ void closeAfterUnmount(WidgetTester tester, AppDatabase db) {
 
 /// Lance l'application complète, en français par défaut, à la date [testNow],
 /// sur une base en mémoire neuve (fermée à la fin du test), et la renvoie.
+///
+/// Les permissions SMS passent par [smsPermissions] (par défaut un faux
+/// service, permission refusée) : jamais par le vrai plugin. [smsAvailable]
+/// simule Android (vrai) ou une autre plateforme (faux).
 Future<AppDatabase> pumpApp(
   WidgetTester tester, {
   Locale locale = const Locale('fr'),
   DateTime Function()? clock,
+  SmsPermissionService? smsPermissions,
+  bool smsAvailable = true,
 }) async {
   final db = memoryDatabase();
   closeAfterUnmount(tester, db);
@@ -45,6 +55,10 @@ Future<AppDatabase> pumpApp(
       overrides: [
         clockProvider.overrideWithValue(clock ?? () => testNow),
         appDatabaseProvider.overrideWithValue(db),
+        smsPermissionServiceProvider.overrideWithValue(
+          smsPermissions ?? FakeSmsPermissionService(),
+        ),
+        mobileMoneySmsAvailableProvider.overrideWithValue(smsAvailable),
       ],
       child: SpendingsApp(locale: locale),
     ),

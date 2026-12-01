@@ -49,6 +49,29 @@ void main() {
 
     expect(emissions, [Currency.xof, Currency.usd, Currency.xof]);
   });
+  group('lecture des SMS Mobile Money (phase 4.6)', () {
+    test('sans réglage : désactivée', () async {
+      expect(await repository.watchMobileMoneySmsEnabled().first, isFalse);
+    });
+
+    test('écrire puis relire', () async {
+      await repository.setMobileMoneySmsEnabled(true);
+
+      expect(await repository.watchMobileMoneySmsEnabled().first, isTrue);
+      expect(await db.readMeta('mobile_money_sms_enabled'), 'true');
+
+      await repository.setMobileMoneySmsEnabled(false);
+
+      expect(await repository.watchMobileMoneySmsEnabled().first, isFalse);
+    });
+
+    test('valeur illisible : désactivée', () async {
+      await db.writeMeta('mobile_money_sms_enabled', 'oui');
+
+      expect(await repository.watchMobileMoneySmsEnabled().first, isFalse);
+    });
+  });
+
   group('filtres des dettes (phase 2.8)', () {
     test('sans réglage : soldées masquées, « Plus récentes »', () async {
       expect(await repository.watchDebtsShowSettled().first, isFalse);

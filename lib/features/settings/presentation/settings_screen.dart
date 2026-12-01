@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../mobile_money/presentation/mobile_money_sms_entry.dart';
 import '../data/demo_data.dart';
 import '../data/settings_repository.dart';
 import 'currency_sheet.dart';
@@ -26,6 +27,7 @@ class SettingsScreen extends ConsumerWidget {
             onTap: () => context.go(AppRoutes.categories),
           ),
           const _CurrencyTile(),
+          const MobileMoneySmsTile(),
           if (ref.watch(isDebugBuildProvider)) const _DeveloperSection(),
         ],
       ),
