@@ -46,15 +46,15 @@ Chaque groupe se termine par `dart format`, `flutter analyze` et `flutter test` 
 
 ## 5. Textes et tests d'écran
 
-5.1. Textes FR/EN (ARB) et libellés d'accessibilité (D10).
-5.2. Tests de widget (faux service, plateforme surchargée) : tuile dans
+5.1. ✅ Textes FR/EN (ARB) et libellés d'accessibilité (D10).
+5.2. ✅ Tests de widget (faux service, plateforme surchargée) : tuile dans
      chaque état ; activer depuis les Réglages et depuis la boîte ; accord,
      refus, refus définitif ; « Plus tard » ne demande rien ; désactiver ;
      permission retirée ; rien sur iOS ; anglais ; **360 dp** FR et EN.
 
 ## 6. Finalisation
 
-6.1. Cocher l'étape 4.6 dans `specs/roadmap.md` avec le lien vers ce
+6.1. ✅ Cocher l'étape 4.6 dans `specs/roadmap.md` avec le lien vers ce
      dossier.
 6.2. Copie propre, pousser la branche, ouvrir la pull request, dérouler
      [validation.md](validation.md) (dont la revue sur le Pixel), puis
