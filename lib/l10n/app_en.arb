@@ -258,5 +258,6 @@
   "mobileMoneySmsDisabled": "Text reading turned off",
   "mobileMoneySmsAndroidSettings": "Android settings",
   "mobileMoneySmsInboxRevoked": "Access to texts was removed: automatic detection is paused.",
-  "mobileMoneySmsActivate": "Turn on"
+  "mobileMoneySmsActivate": "Turn on",
+  "mobileMoneySmsRequestError": "Could not request access to texts on this phone. Try again later; you can still paste a text."
 }

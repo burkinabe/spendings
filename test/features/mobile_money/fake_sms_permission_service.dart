@@ -11,6 +11,9 @@ class FakeSmsPermissionService implements SmsPermissionService {
   SmsPermissionStatus current;
   SmsPermissionStatus onRequest;
 
+  /// Si non nul, levé par toutes les méthodes (plugin absent…).
+  Object? error;
+
   int statusCalls = 0;
   int requestCalls = 0;
   int openSettingsCalls = 0;
@@ -18,12 +21,14 @@ class FakeSmsPermissionService implements SmsPermissionService {
   @override
   Future<SmsPermissionStatus> status() async {
     statusCalls++;
+    if (error case final e?) throw e;
     return current;
   }
 
   @override
   Future<SmsPermissionStatus> request() async {
     requestCalls++;
+    if (error case final e?) throw e;
     current = onRequest;
     return current;
   }
@@ -31,6 +36,7 @@ class FakeSmsPermissionService implements SmsPermissionService {
   @override
   Future<bool> openSettings() async {
     openSettingsCalls++;
+    if (error case final e?) throw e;
     return true;
   }
 }

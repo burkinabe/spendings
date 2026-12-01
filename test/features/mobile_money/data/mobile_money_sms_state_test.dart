@@ -126,6 +126,13 @@ void main() {
       expect(await settings.watchMobileMoneySmsEnabled().first, isTrue);
     });
 
+    test('lecture de la permission en échec : permissionRevoked', () async {
+      await SettingsRepository(db).setMobileMoneySmsEnabled(true);
+      permissions.error = StateError('plugin absent');
+
+      expect(await state(container()), MobileMoneySmsState.permissionRevoked);
+    });
+
     test('suit le réglage en direct', () async {
       permissions.current = SmsPermissionStatus.granted;
       final c = container();

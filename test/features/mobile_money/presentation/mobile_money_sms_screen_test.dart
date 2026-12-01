@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -126,6 +127,32 @@ void main() {
     // Nouvelle tentative, accordée cette fois.
     permissions.onRequest = SmsPermissionStatus.granted;
     await tapButton(tester, "Autoriser l'accès aux SMS");
+    expect(await settingEnabled(db), isTrue);
+  });
+
+  testWidgets('demande en échec (plugin absent) : message, bouton '
+      'réactivé, réessai possible', (tester) async {
+    permissions.error = MissingPluginException('requestPermissions');
+    final (db, result) = await openScreen(tester);
+
+    await tapButton(tester, "Autoriser l'accès aux SMS");
+
+    expect(tester.takeException(), isA<MissingPluginException>());
+    expect(find.byKey(const Key('mobileMoneySmsError')), findsOneWidget);
+    expect(find.byType(MobileMoneySmsScreen), findsOneWidget);
+    expect(await settingEnabled(db), isFalse);
+    final allow = tester.widget<FilledButton>(
+      find.ancestor(
+        of: find.text("Autoriser l'accès aux SMS"),
+        matching: find.byType(FilledButton),
+      ),
+    );
+    expect(allow.onPressed, isNotNull);
+
+    permissions.error = null;
+    await tapButton(tester, "Autoriser l'accès aux SMS");
+
+    expect(await result, isTrue);
     expect(await settingEnabled(db), isTrue);
   });
 

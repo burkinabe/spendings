@@ -33,6 +33,10 @@ class _MobileMoneySmsScreenState extends ConsumerState<MobileMoneySmsScreen> {
   bool _busy = false;
   bool _denied = false;
 
+  /// La demande a échoué côté système (plugin absent, erreur Android) : on
+  /// le dit et on laisse réessayer, au lieu de rester bloqué.
+  bool _failed = false;
+
   @override
   void initState() {
     super.initState();
@@ -85,7 +89,16 @@ class _MobileMoneySmsScreenState extends ConsumerState<MobileMoneySmsScreen> {
               icon: Icons.toggle_off_outlined,
               text: l10n.mobileMoneySmsPointDisable,
             ),
-            if (_denied) ...[
+            if (_failed) ...[
+              const SizedBox(height: 8),
+              Text(
+                l10n.mobileMoneySmsRequestError,
+                key: const Key('mobileMoneySmsError'),
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: theme.colorScheme.error,
+                ),
+              ),
+            ] else if (_denied) ...[
               const SizedBox(height: 8),
               Text(
                 l10n.mobileMoneySmsDenied,
@@ -118,8 +131,15 @@ class _MobileMoneySmsScreenState extends ConsumerState<MobileMoneySmsScreen> {
     setState(() {
       _busy = true;
       _denied = false;
+      _failed = false;
     });
-    final status = await _permissions.request();
+    final SmsPermissionStatus status;
+    try {
+      status = await _permissions.request();
+    } on Object catch (error, stack) {
+      _reportFailure(error, stack);
+      return;
+    }
     if (!mounted) return;
     switch (status) {
       case SmsPermissionStatus.granted:
@@ -161,7 +181,12 @@ class _MobileMoneySmsScreenState extends ConsumerState<MobileMoneySmsScreen> {
       return;
     }
     _awaitingSettings = true;
-    await _permissions.openSettings();
+    try {
+      await _permissions.openSettings();
+    } on Object catch (error, stack) {
+      _awaitingSettings = false;
+      _reportFailure(error, stack);
+    }
   }
 
   /// Retour des réglages Android : termine l'activation si la permission a
@@ -169,13 +194,35 @@ class _MobileMoneySmsScreenState extends ConsumerState<MobileMoneySmsScreen> {
   Future<void> _onResume() async {
     if (!_awaitingSettings) return;
     _awaitingSettings = false;
-    final status = await _permissions.status();
+    final SmsPermissionStatus status;
+    try {
+      status = await _permissions.status();
+    } on Object catch (error, stack) {
+      _reportFailure(error, stack);
+      return;
+    }
     if (!mounted) return;
     if (status == SmsPermissionStatus.granted) {
       await _finish();
     } else {
       setState(() => _denied = true);
     }
+  }
+
+  void _reportFailure(Object error, StackTrace stack) {
+    FlutterError.reportError(
+      FlutterErrorDetails(
+        exception: error,
+        stack: stack,
+        library: 'mobile_money',
+        context: ErrorDescription('while requesting SMS permissions'),
+      ),
+    );
+    if (!mounted) return;
+    setState(() {
+      _busy = false;
+      _failed = true;
+    });
   }
 
   Future<void> _finish() async {

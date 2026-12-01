@@ -28,8 +28,14 @@ final mobileMoneySmsEnabledProvider = StreamProvider<bool>(
 final smsPermissionGrantedProvider = FutureProvider<bool>((ref) async {
   final listener = AppLifecycleListener(onResume: ref.invalidateSelf);
   ref.onDispose(listener.dispose);
-  final status = await ref.watch(smsPermissionServiceProvider).status();
-  return status == SmsPermissionStatus.granted;
+  try {
+    final status = await ref.watch(smsPermissionServiceProvider).status();
+    return status == SmsPermissionStatus.granted;
+  } on Object {
+    // Lecture impossible (plugin absent, erreur Android) : on considère la
+    // permission non accordée plutôt que de masquer la tuile et la carte.
+    return false;
+  }
 });
 
 /// État effectif de la lecture des SMS (D6, D9) : réglage activé **et**

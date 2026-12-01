@@ -93,6 +93,14 @@ sur l'état « activé » livré ici.
 - **D2 / carte** : affichée pour `disabled` et `permissionRevoked`, avec
   un texte propre au second (« … la détection automatique est en
   pause. »).
+- **Revue sur le Pixel** : le premier APK installé n'enregistrait pas
+  `permission_handler_android` (`.flutter-plugins-dependencies` local
+  périmé) ; « Autoriser » levait `MissingPluginException` et l'écran
+  restait bloqué, bouton grisé. Corrigé en reconstruisant après
+  `flutter pub get` (la CI le fait toujours). L'écran affiche maintenant un
+  message et réactive le bouton si la demande, la lecture ou l'ouverture
+  des réglages échoue ; une lecture en échec compte comme « permission non
+  accordée ».
 - **iOS** : rien à configurer ; `permission_handler_apple` n'active aucune
   permission sans macro dans le `Podfile`, et la fonctionnalité est
   masquée sur iOS (D8).

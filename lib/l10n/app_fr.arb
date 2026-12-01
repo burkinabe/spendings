@@ -1202,5 +1202,9 @@
   "mobileMoneySmsActivate": "Activer",
   "@mobileMoneySmsActivate": {
     "description": "Bouton de la carte de la boîte « À valider »."
+  },
+  "mobileMoneySmsRequestError": "Impossible de demander l'accès aux SMS sur ce téléphone. Réessayez plus tard ; vous pouvez toujours coller un SMS.",
+  "@mobileMoneySmsRequestError": {
+    "description": "La demande de permission a échoué côté système."
   }
 }
