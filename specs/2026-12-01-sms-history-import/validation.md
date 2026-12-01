@@ -35,33 +35,38 @@ flutter build apk --debug
 cd android; .\gradlew.bat testDebugUnitTest; cd ..
 ```
 
-- [ ] Formatage conforme, analyse sans aucun problème.
-- [ ] Tous les tests Dart passent, y compris les 768 tests existants
+- [x] Formatage conforme, analyse sans aucun problème.
+- [x] Tous les tests Dart passent, y compris les 768 tests existants
       (adaptés si besoin).
-- [ ] Tests unitaires Kotlin verts, y compris les 19 existants.
-- [ ] Build Android debug réussi après `flutter pub get` (plugins
+      → 809 tests verts sur copie propre le 2026-12-01 (768 existants,
+      non modifiés, + 41 nouveaux).
+- [x] Tests unitaires Kotlin verts, y compris les 19 existants.
+      → 30 tests (19 existants + 11 sur les pages) au commit final.
+- [x] Build Android debug réussi après `flutter pub get` (plugins
       enregistrés).
+      → Dans le dépôt de travail au commit final (sur la copie propre, le
+      téléchargement de sqlite3 depuis GitHub reste bloqué localement).
 
 ## 2. Couverture attendue par les tests
 
-- [ ] **Page native** : seuls les expéditeurs Mobile Money retenus ;
+- [x] **Page native** : seuls les expéditeurs Mobile Money retenus ;
       limite ; curseur `(date, _id)` ; page vide ; fin de période.
-- [ ] **Import** : ajoutées, déjà connues (dont opérations déjà validées
+- [x] **Import** : ajoutées, déjà connues (dont opérations déjà validées
       ou ignorées), non reconnues ; plusieurs pages ; réimport → aucune
       ajoutée.
-- [ ] **Annulation** : arrêt, ce qui est importé reste ; **erreur de
+- [x] **Annulation** : arrêt, ce qui est importé reste ; **erreur de
       lecture** : message, rien de perdu.
-- [ ] **Période** : 7 jours, 30 jours, 3 mois, dates ; jours entiers ;
+- [x] **Période** : 7 jours, 30 jours, 3 mois, dates ; jours entiers ;
       12 mois au plus ; pas de futur.
-- [ ] **Écrans** : accès seulement si `enabled` ; progression ;
+- [x] **Écrans** : accès seulement si `enabled` ; progression ;
       résultat et « Voir » ; proposition après activation (Importer,
       Plus tard) ; rien hors Android.
-- [ ] **Accessibilité et langues** : libellés ; anglais ; **360 dp** FR
+- [x] **Accessibilité et langues** : libellés ; anglais ; **360 dp** FR
       et EN sans débordement.
 
 ## 3. Pull request et CI
 
-- [ ] Branche poussée, pull request ouverte vers `main`.
+- [x] Branche poussée, pull request ouverte vers `main`.
 - [ ] CI verte sur la pull request (analyse, tests Dart, tests Kotlin,
       build Android).
 
@@ -88,18 +93,21 @@ cd android; .\gradlew.bat testDebugUnitTest; cd ..
 
 ## 5. Conformité aux specs
 
-- [ ] Seule la boîte de réception est lue, seulement si l'état est
+- [x] Seule la boîte de réception est lue, seulement si l'état est
       `enabled` ; aucun SMS d'un autre expéditeur ne sort du code natif.
-- [ ] Aucune transaction créée sans validation ; SMS non reconnus jamais
+- [x] Aucune transaction créée sans validation ; SMS non reconnus jamais
       stockés ; rien de journalisé.
-- [ ] Aucune modification du schéma, aucune permission ni dépendance Dart
+- [x] Aucune modification du schéma, aucune permission ni dépendance Dart
       ajoutée.
-- [ ] Textes uniquement dans les ARB (FR, EN).
-- [ ] Décisions D1–D10 de [requirements.md](requirements.md) respectées
+- [x] Textes uniquement dans les ARB (FR, EN).
+- [x] Décisions D1–D10 de [requirements.md](requirements.md) respectées
       (ou modification notée dans ce dossier).
-- [ ] `specs/roadmap.md` à jour (4.8 cochée, lien vers ce dossier).
+      → D2 (route de premier niveau, `?start=now`, annulation en quittant
+      l'écran) et D6 (« Voir » seulement si une opération est ajoutée) :
+      notés dans requirements.md.
+- [x] `specs/roadmap.md` à jour (4.8 cochée, lien vers ce dossier).
 
 ## 6. Fusion
 
-- [ ] Commits clairs sur la branche, arbre de travail propre.
+- [x] Commits clairs sur la branche, arbre de travail propre.
 - [ ] Pull request fusionnée dans `main`, branche supprimée.
