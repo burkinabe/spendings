@@ -29,15 +29,15 @@ Chaque groupe se termine par `dart format`, `flutter analyze` et `flutter test` 
 
 ## 3. Côté Dart
 
-3.1. `NativeSmsChannel` : interface, implémentation par canaux, faux pour
+3.1. ✅ `NativeSmsChannel` : interface, implémentation par canaux, faux pour
      les tests (D4, D9).
-3.2. `MobileMoneySmsSync` : traitement de la file, acquittement, erreurs,
+3.2. ✅ `MobileMoneySmsSync` : traitement de la file, acquittement, erreurs,
      un seul traitement à la fois (D5).
-3.3. Synchronisation du composant avec l'état 4.6 ; désactivation → file
+3.3. ✅ Synchronisation du composant avec l'état 4.6 ; désactivation → file
      vidée (D6, D7).
-3.4. Déclencheurs : démarrage, retour au premier plan, événement ;
+3.4. ✅ Déclencheurs : démarrage, retour au premier plan, événement ;
      branchement à la racine de l'app, seulement sur Android (D5, D9).
-3.5. Tests : chaque entrée importée puis acquittée ; doublon et SMS non
+3.5. ✅ Tests : chaque entrée importée puis acquittée ; doublon et SMS non
      reconnu acquittés ; erreur → entrée gardée ; rien quand l'état n'est
      pas `enabled` ; composant suivi l'état ; désactivation vide la file ;
      événement → traitement ; deux déclencheurs rapprochés → pas de double

@@ -9,8 +9,10 @@ import 'package:spendings/core/clock.dart';
 import 'package:spendings/data/database/app_database.dart';
 import 'package:spendings/data/database/database_providers.dart';
 import 'package:spendings/features/mobile_money/data/mobile_money_sms_providers.dart';
+import 'package:spendings/features/mobile_money/data/native_sms_channel.dart';
 import 'package:spendings/features/mobile_money/data/sms_permission_service.dart';
 
+import 'features/mobile_money/fake_native_sms_channel.dart';
 import 'features/mobile_money/fake_sms_permission_service.dart';
 
 /// Date fixe utilisée par les tests : samedi 28 novembre 2026, 10 h.
@@ -40,16 +42,21 @@ void closeAfterUnmount(WidgetTester tester, AppDatabase db) {
 ///
 /// Les permissions SMS passent par [smsPermissions] (par défaut un faux
 /// service, permission refusée) : jamais par le vrai plugin. [smsAvailable]
-/// simule Android (vrai) ou une autre plateforme (faux).
+/// simule Android (vrai) ou une autre plateforme (faux). Le récepteur natif
+/// passe par [nativeSms] (par défaut un faux, file vide).
 Future<AppDatabase> pumpApp(
   WidgetTester tester, {
   Locale locale = const Locale('fr'),
   DateTime Function()? clock,
   SmsPermissionService? smsPermissions,
   bool smsAvailable = true,
+  NativeSmsChannel? nativeSms,
+  Future<void> Function(AppDatabase db)? seed,
 }) async {
   final db = memoryDatabase();
   closeAfterUnmount(tester, db);
+  // Base préparée avant le démarrage (réglages déjà enregistrés…).
+  if (seed != null) await seed(db);
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
@@ -59,6 +66,9 @@ Future<AppDatabase> pumpApp(
           smsPermissions ?? FakeSmsPermissionService(),
         ),
         mobileMoneySmsAvailableProvider.overrideWithValue(smsAvailable),
+        nativeSmsChannelProvider.overrideWithValue(
+          nativeSms ?? FakeNativeSmsChannel(),
+        ),
       ],
       child: SpendingsApp(locale: locale),
     ),
