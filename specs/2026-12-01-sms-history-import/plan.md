@@ -7,14 +7,14 @@ et `./gradlew testDebugUnitTest` verts.
 
 ## 1. Lecture native (Kotlin)
 
-1.1. Fonction pure de page : lignes `(id, address, body, date)` → SMS
+1.1. ✅ Fonction pure de page : lignes `(id, address, body, date)` → SMS
      Mobile Money retenus (au plus `limit`) et curseur suivant (D4).
-1.2. Méthode `readInbox` du canal : requête `content://sms/inbox` par
+1.2. ✅ Méthode `readInbox` du canal : requête `content://sms/inbox` par
      curseur `(date, _id)`, hors du fil principal, erreurs sans contenu
      (D4, D7).
-1.3. Tests JVM de la fonction de page : filtre, limite, curseur, page
+1.3. ✅ Tests JVM de la fonction de page : filtre, limite, curseur, page
      vide, fin de période.
-1.4. `flutter build apk --debug` vert.
+1.4. ✅ `flutter build apk --debug` vert.
 
 ## 2. Import en Dart
 
