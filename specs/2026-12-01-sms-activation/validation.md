@@ -65,25 +65,30 @@ flutter build apk --debug
 ## 3. Pull request et CI
 
 - [x] Branche poussée, pull request ouverte vers `main`.
-- [ ] CI verte sur la pull request (analyse, tests, build Android).
+- [x] CI verte sur la pull request (analyse, tests, build Android).
+      → Analyse et tests, build Android (`compileSdk = 37`) verts le
+      2026-12-01 (build iOS ignoré).
 
 ## 4. Revue manuelle sur le Pixel 8 Pro
 
 **Mise à jour par-dessus** la version installée, avec les vraies données
 (`adb install -r`, sans désinstaller).
 
-- [ ] Aucune donnée perdue après la mise à jour ; la lecture des SMS est
+- [x] Aucune donnée perdue après la mise à jour ; la lecture des SMS est
       désactivée et aucune demande de permission n'apparaît au démarrage.
-- [ ] Depuis les Réglages : explication → « Autoriser » → demande
+- [x] Depuis les Réglages : explication → « Autoriser » → demande
       Android → accorder : tuile « Activée », SnackBar.
-- [ ] Désactiver : confirmation, tuile « Désactivée » ; l'action
+- [x] Désactiver : confirmation, tuile « Désactivée » ; l'action
       « Réglages Android » du SnackBar ouvre la page de l'app.
-- [ ] Retirer la permission dans les réglages Android, revenir : tuile
+- [x] Retirer la permission dans les réglages Android, revenir : tuile
       « Autorisation retirée », carte visible dans « À valider ».
-- [ ] Depuis la boîte « À valider » : refuser → message, toujours
+- [x] Depuis la boîte « À valider » : refuser → message, toujours
       désactivé ; refuser à nouveau (refus définitif) → dialogue, « Ouvrir
       les réglages », accorder, revenir → activé.
-- [ ] Téléphone en anglais : textes en anglais, rien ne déborde.
+- [x] Téléphone en anglais : textes en anglais, rien ne déborde.
+      → Revue faite sur le Pixel 8 Pro le 2026-12-01, mise à jour
+      par-dessus la version 4.5, confirmée par l'utilisateur (après
+      correction du blocage de « Autoriser », voir requirements.md).
 
 ## 5. Conformité aux specs
 
