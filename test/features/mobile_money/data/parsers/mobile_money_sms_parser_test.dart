@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:spendings/features/mobile_money/data/parsers/mobile_money_sms_parser.dart';
@@ -84,5 +87,18 @@ void main() {
     expect(isMobileMoneySender('Orange'), isFalse);
     expect(isMobileMoneySender('MOOV'), isFalse);
     expect(isMobileMoneySender('Wave'), isFalse);
+  });
+
+  test('isMobileMoneySender : liste partagée avec le filtre Kotlin', () {
+    // Même fichier que MobileMoneySendersTest.kt (D2 de l'étape 4.7).
+    final senders = jsonDecode(
+      File('test/fixtures/sms/senders.json').readAsStringSync(),
+    ) as Map<String, dynamic>;
+    for (final sender in senders['accepted'] as List<dynamic>) {
+      expect(isMobileMoneySender(sender as String), isTrue, reason: sender);
+    }
+    for (final sender in senders['rejected'] as List<dynamic>) {
+      expect(isMobileMoneySender(sender as String), isFalse, reason: sender);
+    }
   });
 }

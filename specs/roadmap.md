@@ -52,7 +52,7 @@ L'ordre suit le choix : **dépenses/revenus d'abord** (en local), puis **dettes/
 - **4.4 Table `sms_imports` et dédoublonnage** ✅ — stockage local non synchronisé, référence opérateur ou empreinte, `importSms` ; tests. Spec : [2026-11-30-sms-imports](2026-11-30-sms-imports/).
 - **4.5 Boîte « À valider »** ✅ — liste des transactions détectées, validation en un geste (catégorie suggérée), ignorer, annuler ; frais en dépense séparée ; « Coller un SMS ». Spec : [2026-11-30-sms-inbox](2026-11-30-sms-inbox/).
 - **4.6 Activation et permissions** ✅ — écran d'explication, demande `RECEIVE_SMS` / `READ_SMS`, réglage pour désactiver ; masqué sur iOS. Spec : [2026-12-01-sms-activation](2026-12-01-sms-activation/).
-- **4.7 Réception en temps réel** — canal natif Kotlin (`BroadcastReceiver`), file d'attente quand l'app est fermée, traitement à l'ouverture.
+- **4.7 Réception en temps réel** ✅ — canal natif Kotlin (`BroadcastReceiver`), file d'attente quand l'app est fermée, traitement à l'ouverture. Spec : [2026-12-01-sms-receiver](2026-12-01-sms-receiver/).
 - **4.8 Import ponctuel** — lecture des anciens SMS sur une période choisie, sans doublon.
 
 ## Étape 5 — Connexion Google

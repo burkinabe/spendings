@@ -1,0 +1,25 @@
+{
+  "description": "Expéditeurs Mobile Money acceptés et refusés. Lu par le test Dart (isMobileMoneySender) et par le test Kotlin (MobileMoneySenders) : les deux filtres doivent rester identiques (D2 de l'étape 4.7).",
+  "accepted": [
+    "OrangeMoney",
+    "Orange Money",
+    "ORANGEMONEY",
+    "orange money",
+    "Moov Money",
+    "MoovMoney",
+    "MOOV MONEY",
+    " Moov  Money "
+  ],
+  "rejected": [
+    "",
+    "Orange",
+    "MOOV",
+    "Wave",
+    "MTN MoMo",
+    "OrangeMoneyBF",
+    "Orange-Money",
+    "+22670000000",
+    "70000000",
+    "Moov Money Africa"
+  ]
+}

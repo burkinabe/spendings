@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../features/mobile_money/presentation/mobile_money_sms_listener.dart';
 import '../l10n/app_localizations.dart';
 import 'router.dart';
 import 'theme.dart';
@@ -32,6 +33,9 @@ class SpendingsApp extends ConsumerWidget {
       supportedLocales: AppLocalizations.supportedLocales,
       localeResolutionCallback: resolveLocale,
       routerConfig: ref.watch(routerProvider),
+      // Réception des SMS Mobile Money, active sur toute l'app (étape 4.7).
+      builder: (context, child) =>
+          MobileMoneySmsListener(child: child ?? const SizedBox.shrink()),
     );
   }
 }
