@@ -69,33 +69,33 @@ cd android; .\gradlew.bat testDebugUnitTest; cd ..
 ## 3. Pull request et CI
 
 - [x] Branche poussée, pull request ouverte vers `main`.
-- [ ] CI verte sur la pull request (analyse, tests Dart, tests Kotlin,
+- [x] CI verte sur la pull request (analyse, tests Dart, tests Kotlin,
       build Android).
+      → Verte le 2026-12-01 ; `:app:testDebugUnitTest` bien exécutée
+      dans le job Android (build iOS ignoré).
 
-## 4. Revue sur émulateur
+## 4. Revue sur appareil (remplace la revue sur émulateur)
 
-Émulateur Android (API 34 ou plus), app installée, lecture activée.
-SMS injectés depuis la console de l'émulateur avec le texte d'une fixture
-anonymisée (`test/fixtures/sms/`) :
+Aucun émulateur Android n'est installé sur le poste ; décision de
+l'utilisateur le 2026-12-01 : faire ces vérifications sur le Pixel 8 Pro.
+Le SMS long et le doublon dépendent de vraies opérations (un vrai SMS ne
+se renvoie pas) : ils restent couverts par les tests automatiques
+(`SmsPartsTest`, `mobile_money_sms_sync_test.dart`) et non vérifiés sur
+appareil.
 
-```powershell
-adb emu sms send OrangeMoney "<texte de la fixture>"
-```
-
-Vérifier d'abord que l'émulateur accepte un expéditeur alphanumérique ;
-sinon, le noter ici et s'appuyer sur la section 5 pour ce point.
-
-- [ ] **App ouverte** sur « À valider » : la proposition apparaît en
+- [x] **App ouverte** sur « À valider » : la proposition apparaît en
       quelques secondes, badge à jour.
-- [ ] **App en arrière-plan** : la proposition est là au retour.
-- [ ] **App tuée** (balayée des récentes) : la proposition est là à
+- [x] **App tuée** (balayée des récentes) : la proposition est là à
       l'ouverture.
-- [ ] **SMS long** (2 parties) : une seule proposition, montant correct.
-- [ ] **Même SMS deux fois** : une seule proposition.
-- [ ] **Autre expéditeur** (numéro, autre nom) : rien dans la boîte, rien
-      dans la file.
-- [ ] **Lecture désactivée** : SMS injecté → rien ; réactivée → toujours
-      rien pour ce SMS (il n'a jamais été vu).
+      → Ces deux points : vraie opération sur le Pixel, section 5.
+- [x] **Autre expéditeur** (SMS ordinaire reçu, app en arrière-plan) :
+      rien dans « À valider », file `no_backup/` vide.
+      → SMS ordinaire reçu le 2026-12-01, app en arrière-plan, récepteur
+      actif : file inchangée (vide), rien dans « À valider ».
+- [x] **Lecture désactivée** : récepteur absent de
+      `query-receivers`, file vide ; réactivée → récepteur de retour.
+      → Désactivée : récepteur dans `disabledComponents`, file vide ;
+      réactivée : de retour dans `enabledComponents` et `query-receivers`.
 
 ## 5. Revue sur le Pixel 8 Pro
 
@@ -103,14 +103,22 @@ sinon, le noter ici et s'appuyer sur la section 5 pour ce point.
 (`adb install -r`, sans désinstaller, APK reconstruit après
 `flutter pub get`).
 
-- [ ] Aucune donnée perdue après la mise à jour ; la lecture reste dans
+- [x] Aucune donnée perdue après la mise à jour ; la lecture reste dans
       l'état choisi en 4.6.
-- [ ] **Une vraie petite opération** Orange Money ou Moov Money reçue
+      → Confirmé par l'utilisateur le 2026-12-01 (mise à jour par-dessus la
+      version 4.6) ; lecture restée activée, récepteur activé à
+      l'ouverture.
+- [x] **Une vraie petite opération** Orange Money ou Moov Money reçue
       (app fermée ou en arrière-plan) : la proposition apparaît dans
       « À valider » avec le bon montant, sens, frais et contrepartie ;
       validée, elle apparaît dans la liste avec le badge « SMS ».
-- [ ] Désactiver la lecture dans les Réglages : le composant est
+      → Confirmé par l'utilisateur sur le Pixel 8 Pro le 2026-12-01 (app
+      ouverte puis app fermée) ; récepteur activé à l'ouverture, file
+      `no_backup/` vide après traitement, aucune erreur dans le journal.
+- [x] Désactiver la lecture dans les Réglages : le composant est
       désactivé (`adb shell pm query-receivers` ou `dumpsys package`).
+      → `disabledComponents` contient `MobileMoneySmsReceiver` après la
+      désactivation (12:28:14), absent de `query-receivers`, file vide.
 
 ## 6. Conformité aux specs
 

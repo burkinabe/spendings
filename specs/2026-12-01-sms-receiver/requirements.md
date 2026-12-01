@@ -72,4 +72,7 @@ logique métier reste en Dart (parseurs, `importSms`, dédoublonnage).
 
 ## Ajustements pendant l'implémentation
 
-_(À compléter si une décision change.)_
+- **Validation** : pas d'émulateur sur le poste ; la revue sur émulateur
+  (validation.md, section 4) est remplacée par des vérifications sur le
+  Pixel 8 Pro (décision de l'utilisateur). SMS long et doublon : couverts
+  par les tests automatiques seulement.
