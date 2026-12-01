@@ -15,15 +15,15 @@ Chaque groupe se termine par `dart format`, `flutter analyze` et `flutter test` 
 
 ## 2. État et réglage
 
-2.1. `SettingsRepository` : clé `mobile_money_sms_enabled`,
+2.1. ✅ `SettingsRepository` : clé `mobile_money_sms_enabled`,
      `watchMobileMoneySmsEnabled` (faux si absente ou illisible) et
      `setMobileMoneySmsEnabled` (D4, D7).
-2.2. `SmsPermissionService` : interface, implémentation
+2.2. ✅ `SmsPermissionService` : interface, implémentation
      `permission_handler`, provider ; faux service pour les tests (D9).
-2.3. `mobileMoneySmsAvailableProvider` (Android seulement) et
+2.3. ✅ `mobileMoneySmsAvailableProvider` (Android seulement) et
      `mobileMoneySmsStateProvider` combinant disponibilité, réglage et
      permission, relu au retour au premier plan (D6, D8, D9).
-2.4. Tests : réglage par défaut, écriture, valeur illisible ; les quatre
+2.4. ✅ Tests : réglage par défaut, écriture, valeur illisible ; les quatre
      états ; permission retirée sans toucher au réglage.
 
 ## 3. Écran d'explication et activation
