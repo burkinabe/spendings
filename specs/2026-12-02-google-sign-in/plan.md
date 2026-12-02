@@ -32,11 +32,11 @@ Chaque groupe se termine par `dart format`, `flutter analyze` et
 
 ## 3. Écran
 
-3.1. Tuile « Compte Google » dans les Réglages : non connecté / connecté
+3.1. ✅ Tuile « Compte Google » dans les Réglages : non connecté / connecté
      (avatar, nom, e-mail), masquée hors Android et iOS (D3).
-3.2. Confirmation de déconnexion ; messages d'erreur (D5, D6).
-3.3. Textes FR/EN (ARB), accessibilité (étiquettes, avatar décoratif).
-3.4. Tests de widget : chaque état, connexion, annulation silencieuse,
+3.2. ✅ Confirmation de déconnexion ; messages d'erreur (D5, D6).
+3.3. ✅ Textes FR/EN (ARB), accessibilité (étiquettes, avatar décoratif).
+3.4. ✅ Tests de widget : chaque état, connexion, annulation silencieuse,
      erreur réseau et configuration, déconnexion avec confirmation,
      anglais, **360 dp** FR et EN.
 

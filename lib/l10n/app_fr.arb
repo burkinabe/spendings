@@ -1325,5 +1325,45 @@
   "smsHistoryOfferBody": "Les SMS Orange Money et Moov Money des 30 derniers jours peuvent être proposés dans « À valider ».",
   "@smsHistoryOfferBody": {
     "description": "Texte de la proposition après l'activation."
+  },
+  "accountTitle": "Compte Google",
+  "@accountTitle": {
+    "description": "Titre de la tuile du compte Google dans les Réglages (étape 5.2)."
+  },
+  "accountSignedOutSubtitle": "Non connecté — l'app fonctionne sans compte",
+  "@accountSignedOutSubtitle": {
+    "description": "Sous-titre quand aucun compte n'est connecté."
+  },
+  "accountSignIn": "Se connecter",
+  "@accountSignIn": {
+    "description": "Bouton de connexion Google."
+  },
+  "accountSignOut": "Se déconnecter",
+  "@accountSignOut": {
+    "description": "Bouton de déconnexion Google."
+  },
+  "accountSignOutTitle": "Se déconnecter de Google ?",
+  "@accountSignOutTitle": {
+    "description": "Titre de la confirmation de déconnexion."
+  },
+  "accountSignOutBody": "Vos données restent sur cet appareil. Vous pourrez vous reconnecter à tout moment.",
+  "@accountSignOutBody": {
+    "description": "Texte de la confirmation de déconnexion."
+  },
+  "accountSignedOut": "Déconnecté du compte Google",
+  "@accountSignedOut": {
+    "description": "Message après la déconnexion."
+  },
+  "accountErrorNetwork": "Connexion impossible : vérifiez votre réseau.",
+  "@accountErrorNetwork": {
+    "description": "Erreur réseau lors de la connexion Google."
+  },
+  "accountErrorConfiguration": "Connexion Google mal configurée. Consultez docs/google-cloud-setup.md.",
+  "@accountErrorConfiguration": {
+    "description": "Erreur de configuration OAuth (DEVELOPER_ERROR)."
+  },
+  "accountErrorOther": "Connexion impossible. Réessayez plus tard.",
+  "@accountErrorOther": {
+    "description": "Autre erreur de connexion Google."
   }
 }
