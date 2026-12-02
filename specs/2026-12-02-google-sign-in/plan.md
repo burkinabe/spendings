@@ -7,11 +7,11 @@ Chaque groupe se termine par `dart format`, `flutter analyze` et
 
 ## 1. Dépendance et configuration
 
-1.1. Ajouter `google_sign_in` (dernière version stable compatible) ;
+1.1. ✅ Ajouter `google_sign_in` (dernière version stable compatible) ;
      `flutter pub get`, build Android debug vert.
-1.2. Constante des identifiants (`lib/core/google/google_config.dart`) :
+1.2. ✅ Constante des identifiants (`lib/core/google/google_config.dart`) :
      client Web comme identifiant serveur (D1).
-1.3. Vérifier la configuration iOS (`GIDClientID`, schéma d'URL déjà dans
+1.3. ✅ Vérifier la configuration iOS (`GIDClientID`, schéma d'URL déjà dans
      `Info.plist`) sans changement de code (D7).
 
 ## 2. Service de compte
