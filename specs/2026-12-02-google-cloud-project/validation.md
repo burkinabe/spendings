@@ -27,7 +27,7 @@ flutter build apk --debug
 
 - [x] Formatage conforme, analyse sans aucun problème.
 - [x] Tous les tests existants passent, sans modification.
-- [ ] L'APK debug se construit ; l'app, réinstallée sous le nouvel identifiant, démarre sur le Pixel et la réception SMS fonctionne comme avant.
+- [x] L'APK debug se construit ; l'app, réinstallée sous le nouvel identifiant, démarre sur le Pixel et la réception SMS fonctionne comme avant.
 - [x] `gradlew testDebugUnitTest` vert après le déplacement des sources
       Kotlin.
 - [x] `git grep com.spendings.spendings -- . ':!specs'` ne renvoie rien ;
