@@ -25,12 +25,12 @@ flutter test
 flutter build apk --debug
 ```
 
-- [ ] Formatage conforme, analyse sans aucun problème.
-- [ ] Tous les tests existants passent, sans modification.
+- [x] Formatage conforme, analyse sans aucun problème.
+- [x] Tous les tests existants passent, sans modification.
 - [ ] L'APK debug se construit ; l'app, réinstallée sous le nouvel identifiant, démarre sur le Pixel et la réception SMS fonctionne comme avant.
-- [ ] `gradlew testDebugUnitTest` vert après le déplacement des sources
+- [x] `gradlew testDebugUnitTest` vert après le déplacement des sources
       Kotlin.
-- [ ] `git grep com.spendings.spendings -- . ':!specs'` ne renvoie rien ;
+- [x] `git grep com.spendings.spendings -- . ':!specs'` ne renvoie rien ;
       `applicationId`, `namespace` et `PRODUCT_BUNDLE_IDENTIFIER` valent
       `com.veemit.spendings`.
 - [ ] La CI GitHub Actions est verte sur la branche.
@@ -55,18 +55,18 @@ flutter build apk --debug
 
 ## 3. Dépôt et secrets
 
-- [ ] `docs/google-cloud-setup.md` permet à une autre personne de
+- [x] `docs/google-cloud-setup.md` permet à une autre personne de
       refaire la configuration sans aide (relecture à froid).
-- [ ] `ios/Runner/Info.plist` contient `GIDClientID` et le schéma d'URL
+- [x] `ios/Runner/Info.plist` contient `GIDClientID` et le schéma d'URL
       `REVERSED_CLIENT_ID` qui correspondent au client iOS.
-- [ ] `git grep -iE "client_secret|private_key|BEGIN .*PRIVATE"` ne
+- [x] `git grep -iE "client_secret|private_key|BEGIN .*PRIVATE"` ne
       renvoie rien ; `.gitignore` couvre `google-services.json`,
       `GoogleService-Info.plist` et `client_secret*.json`.
-- [ ] Aucune dépendance Google ajoutée à `pubspec.yaml` (réservé à 5.2).
+- [x] Aucune dépendance Google ajoutée à `pubspec.yaml` (réservé à 5.2).
 
 ## 4. Finalisation
 
-- [ ] `specs/roadmap.md` : 5.1 cochée avec le lien vers
+- [x] `specs/roadmap.md` : 5.1 cochée avec le lien vers
       `2026-12-02-google-cloud-project`.
 - [ ] Pull request ouverte, CI verte, description rappelant que la
       connexion n'est pas encore testable (5.2).
