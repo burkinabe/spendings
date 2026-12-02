@@ -1,4 +1,4 @@
-package com.spendings.spendings.sms
+package com.veemit.spendings.sms
 
 /** Une ligne de `content://sms/inbox` (colonnes `_id`, `address`, `body`, `date`). */
 data class InboxRow(val id: Long, val address: String?, val body: String?, val date: Long)

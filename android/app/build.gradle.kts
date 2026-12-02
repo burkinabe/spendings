@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "com.spendings.spendings"
+    namespace = "com.veemit.spendings"
     // permission_handler_android (étape 4.6) exige de compiler contre l'API 37 ;
     // targetSdk reste celui de Flutter (aucun changement de comportement).
     compileSdk = 37
@@ -18,7 +18,7 @@ android {
 
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.spendings.spendings"
+        applicationId = "com.veemit.spendings"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion

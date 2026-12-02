@@ -1,4 +1,4 @@
-package com.spendings.spendings.sms
+package com.veemit.spendings.sms
 
 /** Une partie de SMS telle qu'Android la livre (sans dépendre d'`SmsMessage`). */
 data class SmsPart(val sender: String?, val body: String?, val timestampMillis: Long)
