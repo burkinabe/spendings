@@ -33,7 +33,7 @@ flutter build apk --debug
 - [x] `git grep com.spendings.spendings -- . ':!specs'` ne renvoie rien ;
       `applicationId`, `namespace` et `PRODUCT_BUNDLE_IDENTIFIER` valent
       `com.veemit.spendings`.
-- [ ] La CI GitHub Actions est verte sur la branche.
+- [x] La CI GitHub Actions est verte sur la branche.
 
 ## 2. Console Google Cloud (vérification manuelle)
 
@@ -68,5 +68,5 @@ flutter build apk --debug
 
 - [x] `specs/roadmap.md` : 5.1 cochée avec le lien vers
       `2026-12-02-google-cloud-project`.
-- [ ] Pull request ouverte, CI verte, description rappelant que la
+- [x] Pull request ouverte, CI verte, description rappelant que la
       connexion n'est pas encore testable (5.2).
