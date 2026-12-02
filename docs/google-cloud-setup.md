@@ -147,6 +147,21 @@ le package et le SHA-1 enregistrés dans la console.
       *Identifiants*.
 - [ ] `git grep -iE "client_secret|private_key"` ne renvoie rien.
 
+## Utilisation dans l'app (étape 5.2)
+
+- Code : `lib/features/account/` ; les identifiants publics sont dans
+  `lib/core/google/google_config.dart` (client Web comme identifiant
+  serveur, client iOS).
+- Sur **Android**, `google_sign_in` 7 identifie l'app par le package et le
+  SHA-1 enregistrés dans la console ; seul le client Web est passé au
+  plugin (`serverClientId`). Il n'y a donc pas de `google-services.json`.
+- Sur **iOS**, `GIDClientID` et le schéma d'URL d'`Info.plist` suffisent
+  (non testé faute de Mac).
+- L'app ne demande **aucun scope Drive** en 5.2 : `drive.appdata` sera
+  demandé en 6.1. Rien n'est stocké (ni e-mail, ni nom, ni jeton).
+- Essai : Réglages → « Compte Google » → « Se connecter », avec un compte
+  listé dans les utilisateurs de test.
+
 ## Pièges connus
 
 - **`DEVELOPER_ERROR` / code 10 sur Android** : package ou SHA-1 du client
@@ -164,3 +179,9 @@ le package et le SHA-1 enregistrés dans la console.
   OAuth concernés.
 - **Écran « application non vérifiée »** : attendu en mode Test pour un
   scope sensible ; continuer avec « Paramètres avancés ».
+- **Message « Connexion Google mal configurée »** dans l'app : c'est le
+  `DEVELOPER_ERROR` traduit ; voir la première entrée de cette liste
+  (package, SHA-1, client Web).
+- **Compte déjà connecté mais silencieux au démarrage** : en mode Test, la
+  reconnexion silencieuse peut échouer après 7 jours ; se reconnecter
+  depuis les Réglages.

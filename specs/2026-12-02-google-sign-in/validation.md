@@ -29,13 +29,13 @@ flutter test
 flutter build apk --debug
 ```
 
-- [ ] Formatage conforme, analyse sans aucun problème.
-- [ ] Tous les tests passent, y compris les 809 existants.
-- [ ] Les tests du service couvrent connexion, annulation, erreurs
+- [x] Formatage conforme, analyse sans aucun problème.
+- [x] Tous les tests passent, y compris les 809 existants.
+- [x] Les tests du service couvrent connexion, annulation, erreurs
       traduites, déconnexion et reconnexion silencieuse.
-- [ ] Les tests de widget couvrent chaque état de la tuile, en français et
+- [x] Les tests de widget couvrent chaque état de la tuile, en français et
       en anglais, à 360 dp.
-- [ ] L'APK debug se construit.
+- [x] L'APK debug se construit.
 - [ ] La CI GitHub Actions est verte sur la branche.
 
 ## 2. Essai réel sur le Pixel
@@ -43,34 +43,34 @@ flutter build apk --debug
 Avec le build debug installé (`com.veemit.spendings`) et un compte listé
 comme utilisateur de test :
 
-- [ ] Réglages → « Se connecter » ouvre le sélecteur de compte Google et
+- [x] Réglages → « Se connecter » ouvre le sélecteur de compte Google et
       se termine sans `DEVELOPER_ERROR`.
-- [ ] Après connexion, la tuile affiche avatar, nom et e-mail du compte.
-- [ ] Fermer puis rouvrir l'app : le compte reste affiché
+- [x] Après connexion, la tuile affiche avatar, nom et e-mail du compte.
+- [x] Fermer puis rouvrir l'app : le compte reste affiché
       (reconnexion silencieuse), sans fenêtre.
-- [ ] Mode avion au démarrage : pas d'erreur bloquante, état « non
+- [x] Mode avion au démarrage : pas d'erreur bloquante, état « non
       connecté » ; le réseau revenu, la reconnexion se fait.
-- [ ] Annuler le sélecteur de compte : aucun message d'erreur.
-- [ ] « Se déconnecter » demande confirmation, puis la tuile revient à
+- [x] Annuler le sélecteur de compte : aucun message d'erreur.
+- [x] « Se déconnecter » demande confirmation, puis la tuile revient à
       « Se connecter ». Transactions, dettes et réglages sont intacts.
-- [ ] Un compte non listé comme utilisateur de test affiche un message
+- [x] Un compte non listé comme utilisateur de test affiche un message
       compréhensible, pas de plantage.
 
 ## 3. Confidentialité et périmètre
 
-- [ ] Aucun e-mail, nom ni jeton n'est écrit dans la base ni dans
+- [x] Aucun e-mail, nom ni jeton n'est écrit dans la base ni dans
       `app_meta`.
-- [ ] Aucun appel à l'API Drive et aucun scope `drive.appdata` demandé
+- [x] Aucun appel à l'API Drive et aucun scope `drive.appdata` demandé
       (réservés à l'étape 6).
-- [ ] `git grep -iE "client_secret|private_key"` ne renvoie rien.
-- [ ] Les fonctions hors connexion (dépenses, dettes, SMS) fonctionnent
+- [x] `git grep -iE "client_secret|private_key"` ne renvoie rien.
+- [x] Les fonctions hors connexion (dépenses, dettes, SMS) fonctionnent
       sans compte.
 - [ ] iOS : configuration en place mais non testée, mentionnée dans la
       description de la PR.
 
 ## 4. Finalisation
 
-- [ ] `docs/google-cloud-setup.md` à jour.
-- [ ] `specs/roadmap.md` : 5.2 cochée avec le lien vers
+- [x] `docs/google-cloud-setup.md` à jour.
+- [x] `specs/roadmap.md` : 5.2 cochée avec le lien vers
       `2026-12-02-google-sign-in`.
 - [ ] Pull request ouverte, CI verte.
