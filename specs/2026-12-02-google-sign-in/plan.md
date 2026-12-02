@@ -16,17 +16,17 @@ Chaque groupe se termine par `dart format`, `flutter analyze` et
 
 ## 2. Service de compte
 
-2.1. Modèle `GoogleAccount` (identifiant, nom, e-mail, URL de l'avatar) et
+2.1. ✅ Modèle `GoogleAccount` (identifiant, nom, e-mail, URL de l'avatar) et
      erreurs typées : annulé, réseau, configuration, autre (D6).
-2.2. Interface `GoogleAccountService` : `signIn`, `signInSilently`,
+2.2. ✅ Interface `GoogleAccountService` : `signIn`, `signInSilently`,
      `signOut`, flux du compte courant (D2).
-2.3. Implémentation sur `google_sign_in`, traduisant les erreurs du
+2.3. ✅ Implémentation sur `google_sign_in`, traduisant les erreurs du
      plugin ; aucun jeton ni e-mail stocké (D4, D5).
-2.4. Faux service en mémoire pour les tests.
-2.5. Providers Riverpod : compte courant, actions de connexion et de
+2.4. ✅ Faux service en mémoire pour les tests.
+2.5. ✅ Providers Riverpod : compte courant, actions de connexion et de
      déconnexion ; reconnexion silencieuse au démarrage et au retour au
      premier plan (D4).
-2.6. Tests unitaires : connexion, annulation, erreurs traduites,
+2.6. ✅ Tests unitaires : connexion, annulation, erreurs traduites,
      déconnexion, reconnexion silencieuse réussie / échouée, flux du
      compte.
 
