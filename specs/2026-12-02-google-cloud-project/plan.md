@@ -33,11 +33,11 @@ Les groupes touchant au code se terminent par `dart format`,
 
 ## 3. Configuration du dépôt
 
-3.1. Tableau des identifiants (projet, numéro, client IDs non secrets) en
+3.1. ✅ Tableau des identifiants (projet, numéro, client IDs non secrets) en
      fin de guide, à remplir au groupe 4 (D5).
-3.2. `.gitignore` : `google-services.json`, `GoogleService-Info.plist`,
+3.2. ✅ `.gitignore` : `google-services.json`, `GoogleService-Info.plist`,
      `client_secret*.json`, clés de compte de service (D5).
-3.3. Préparer `ios/Runner/Info.plist` : `GIDClientID` et schéma d'URL
+3.3. ✅ Préparer `ios/Runner/Info.plist` : `GIDClientID` et schéma d'URL
      `REVERSED_CLIENT_ID` (valeurs du groupe 4) ; l'app compile et
      démarre inchangée.
 
