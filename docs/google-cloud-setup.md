@@ -1,0 +1,166 @@
+# Configuration Google Cloud
+
+Procédure pour configurer le projet Google Cloud utilisé par la connexion
+Google (étape 5) et la synchronisation Drive (étape 6). À faire une seule
+fois ; tout se passe dans la [console Google Cloud](https://console.cloud.google.com/).
+
+Cadre (voir `specs/tech-stack.md`) : **un seul scope**,
+`https://www.googleapis.com/auth/drive.appdata`, aucun backend, aucun
+secret au dépôt. Spec : `specs/2026-12-02-google-cloud-project/`.
+
+| Élément | Valeur |
+|---|---|
+| Package Android | `com.veemit.spendings` |
+| Bundle iOS | `com.veemit.spendings` |
+| Scope Drive | `https://www.googleapis.com/auth/drive.appdata` |
+
+## Prérequis
+
+- Un compte Google (celui du développeur) ; il sera propriétaire du projet.
+- Le JDK / Android Studio installé (pour `keytool` et `gradlew`).
+- Le dépôt cloné, avec `flutter pub get` déjà fait.
+
+## 1. Créer le projet et activer l'API Drive
+
+1. Console → sélecteur de projet → **Nouveau projet**. Nom : `spendings`.
+   Noter l'**ID du projet** et le **numéro du projet** (tableau final).
+2. **API et services → Bibliothèque** → chercher **Google Drive API** →
+   **Activer**.
+
+## 2. Écran de consentement OAuth
+
+**API et services → Écran de consentement OAuth** (ou *Google Auth
+Platform → Branding / Audience / Accès aux données* selon la version de la
+console).
+
+1. Type d'utilisateur : **Externe**.
+2. Nom de l'application : `Spendings` ; e-mail d'assistance : le compte du
+   développeur ; e-mail de contact développeur : idem.
+3. **Accès aux données (Scopes)** → ajouter manuellement
+   `https://www.googleapis.com/auth/drive.appdata`. Ne **rien** ajouter
+   d'autre que les scopes de base `openid`, `email`, `profile`.
+4. **Audience** : laisser l'état de publication sur **Test** (jusqu'à
+   l'étape 8.3).
+5. **Utilisateurs de test** → ajouter le compte de développement et le
+   compte Google utilisé sur le Pixel (100 comptes au plus).
+
+## 3. Récupérer les empreintes SHA-1 (Android)
+
+Un client OAuth Android est lié au couple **package + SHA-1** de la clé de
+signature. Il en faut un par clé utilisée.
+
+**Debug** (clé générée par Android sur chaque machine de développement) :
+
+```powershell
+cd android; .\gradlew.bat signingReport; cd ..
+```
+
+Chercher la variante `debug` et copier la ligne `SHA1`. Autre méthode :
+
+```powershell
+keytool -list -v -keystore "$env:USERPROFILE\.android\debug.keystore" -alias androiddebugkey -storepass android -keypass android
+```
+
+**Release** : la signature de release n'est pas encore configurée
+(`build.gradle.kts` utilise la clé debug en attendant). Deux cas :
+
+- clé d'envoi propre : `keytool -list -v -keystore <fichier.jks> -alias <alias>` ;
+- **Play App Signing** (cas de la publication, étape 8.5) : le SHA-1 à
+  déclarer est celui de la **clé de signature de l'application** affiché
+  dans *Play Console → Intégrité de l'application → Signature de
+  l'application*, en plus de celui de la clé d'envoi.
+
+Tant que le release n'existe pas, créer seulement le client debug et
+revenir ajouter le client release à l'étape 8.5.
+
+## 4. Créer les clients OAuth
+
+**API et services → Identifiants → Créer des identifiants → ID client
+OAuth.** Quatre clients, tous dans le même projet :
+
+| Client | Type | Paramètres |
+|---|---|---|
+| `spendings-android-debug` | Android | Package `com.veemit.spendings`, SHA-1 debug |
+| `spendings-android-release` | Android | Package `com.veemit.spendings`, SHA-1 de la clé de signature Play (quand disponible) |
+| `spendings-ios` | iOS | Bundle ID `com.veemit.spendings` |
+| `spendings-web` | Application Web | Aucune origine ni redirection nécessaire |
+
+- Le client **Web** sert d'identifiant serveur (`serverClientId`) : selon
+  la version de `google_sign_in` retenue en 5.2, Android peut l'exiger.
+  Ne jamais utiliser son **secret** dans l'app : il n'y en a pas besoin.
+- Pour le client **iOS**, la console fournit un **ID client** et un
+  **ID client inversé** (`REVERSED_CLIENT_ID`, de la forme
+  `com.googleusercontent.apps.<numéro>-<suffixe>`). Les deux vont dans
+  `ios/Runner/Info.plist` (section suivante).
+
+## 5. Reporter la configuration dans le dépôt
+
+Les identifiants client ne sont **pas** des secrets : ils peuvent être
+commités et consignés ici. Le **secret client**, les clés de compte de
+service et `google-services.json` / `GoogleService-Info.plist` ne le
+sont pas (voir `.gitignore`).
+
+Dans `ios/Runner/Info.plist`, ajouter (avec les valeurs du client iOS) :
+
+```xml
+<key>GIDClientID</key>
+<string>CLIENT_ID_IOS</string>
+<key>CFBundleURLTypes</key>
+<array>
+  <dict>
+    <key>CFBundleURLSchemes</key>
+    <array>
+      <string>REVERSED_CLIENT_ID</string>
+    </array>
+  </dict>
+</array>
+```
+
+Android n'a pas de fichier de configuration : l'identification passe par
+le package et le SHA-1 enregistrés dans la console.
+
+## 6. Identifiants du projet
+
+À remplir à la création (aucun secret ici).
+
+| Élément | Valeur |
+|---|---|
+| ID du projet | _spendings-516512_ |
+| Numéro du projet | _787632474275_ |
+| Client Android debug | _787632474275-1ho6tjkj2hao0j38tb4rdufl4ac46qbq.apps.googleusercontent.com_ |
+| Client Android release | _à renseigner (étape 8.5)_ |
+| Client iOS (ID) | _787632474275-065gp87ejqkmlnfhk0eoo767hg9sj8uc.apps.googleusercontent.com_ |
+| Client iOS (ID inversé) | _com.googleusercontent.apps.787632474275-065gp87ejqkmlnfhk0eoo767hg9sj8uc_ |
+| Client Web (ID) | _787632474275-1jvaplpvme5npvjv05tdd0vhfifosi1g.apps.googleusercontent.com_ |
+| SHA-1 debug (développeur) | _BF:E8:93:97:FC:9A:F1:A5:CD:26:A7:CA:D0:53:0E:E0:FE:C4:63:57_ |
+
+## 7. Vérification
+
+- [ ] **API Google Drive** : « Activée ».
+- [ ] Écran de consentement : Externe, état **Test**, un seul scope
+      sensible : `drive.appdata`.
+- [ ] Les comptes du développeur et du Pixel figurent dans les
+      utilisateurs de test.
+- [ ] Le SHA-1 du client debug est identique à celui de
+      `gradlew signingReport` sur la machine.
+- [ ] Les clients Android debug, iOS et Web apparaissent dans
+      *Identifiants*.
+- [ ] `git grep -iE "client_secret|private_key"` ne renvoie rien.
+
+## Pièges connus
+
+- **`DEVELOPER_ERROR` / code 10 sur Android** : package ou SHA-1 du client
+  ne correspond pas à l'APK installé. Vérifier le package
+  `com.veemit.spendings`, le SHA-1 (une autre machine ou une autre clé
+  donne un autre SHA-1), puis patienter quelques minutes : la prise en
+  compte d'un nouveau client n'est pas instantanée.
+- **Connexion refusée, « accès bloqué »** : le compte n'est pas dans les
+  utilisateurs de test.
+- **Reconnexion demandée au bout de 7 jours** : normal tant que l'écran
+  de consentement est en mode **Test** (les jetons de test expirent). Ce
+  n'est pas un bug de l'app ; la validation en production (étape 8.3)
+  supprime cette limite.
+- **Changer de package ou de bundle ID** oblige à recréer les clients
+  OAuth concernés.
+- **Écran « application non vérifiée »** : attendu en mode Test pour un
+  scope sensible ; continuer avec « Paramètres avancés ».

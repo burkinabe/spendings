@@ -21,14 +21,14 @@ Les groupes touchant au code se terminent par `dart format`,
 
 ## 2. Guide de configuration
 
-2.1. Rédiger `docs/google-cloud-setup.md` : prérequis, création du projet,
+2.1. ✅ Rédiger `docs/google-cloud-setup.md` : prérequis, création du projet,
      activation de l'API Drive, écran de consentement (mode Test, scope
      `drive.appdata` seul), utilisateurs de test (D1, D3, D4).
-2.2. Section clients OAuth : Android debug, Android release / Play App
+2.2. ✅ Section clients OAuth : Android debug, Android release / Play App
      Signing, iOS, Web ; paramètres exacts à saisir (D2, D6, D7).
-2.3. Section empreintes : commandes pour obtenir le SHA-1 debug et release
+2.3. ✅ Section empreintes : commandes pour obtenir le SHA-1 debug et release
      (`keytool` / `gradlew signingReport`).
-2.4. Section « Pièges connus » : `DEVELOPER_ERROR`, jetons de test de
+2.4. ✅ Section « Pièges connus » : `DEVELOPER_ERROR`, jetons de test de
      7 jours, compte de test manquant.
 
 ## 3. Configuration du dépôt
