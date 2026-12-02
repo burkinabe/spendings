@@ -1,4 +1,4 @@
-package com.spendings.spendings.sms
+package com.veemit.spendings.sms
 
 /**
  * Premier tri des SMS reçus (D2 de l'étape 4.7) : même règle que

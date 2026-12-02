@@ -1,4 +1,4 @@
-package com.spendings.spendings.sms
+package com.veemit.spendings.sms
 
 import android.content.BroadcastReceiver
 import android.content.Context

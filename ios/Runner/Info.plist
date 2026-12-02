@@ -24,6 +24,18 @@
 	<string>????</string>
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
+	<!-- Connexion Google (etape 5) : valeurs du client OAuth iOS, voir docs/google-cloud-setup.md -->
+	<key>GIDClientID</key>
+	<string>787632474275-065gp87ejqkmlnfhk0eoo767hg9sj8uc.apps.googleusercontent.com</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>com.googleusercontent.apps.787632474275-065gp87ejqkmlnfhk0eoo767hg9sj8uc</string>
+			</array>
+		</dict>
+	</array>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>UIApplicationSceneManifest</key>

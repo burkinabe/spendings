@@ -1,6 +1,6 @@
-package com.spendings.spendings
+package com.veemit.spendings
 
-import com.spendings.spendings.sms.MobileMoneySmsChannel
+import com.veemit.spendings.sms.MobileMoneySmsChannel
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 

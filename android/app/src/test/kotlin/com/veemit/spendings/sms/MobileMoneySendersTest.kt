@@ -1,4 +1,4 @@
-package com.spendings.spendings.sms
+package com.veemit.spendings.sms
 
 import org.json.JSONObject
 import org.junit.Assert.assertFalse
