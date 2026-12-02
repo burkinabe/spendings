@@ -37,20 +37,20 @@ flutter build apk --debug
 
 ## 2. Console Google Cloud (vérification manuelle)
 
-- [ ] Un projet Google Cloud existe ; son identifiant et son numéro sont
+- [x] Un projet Google Cloud existe ; son identifiant et son numéro sont
       notés dans `docs/google-cloud-setup.md`.
-- [ ] **API Google Drive** : état « Activée » (API et services).
-- [ ] **Écran de consentement** : type Externe, mode « Test », nom de
+- [x] **API Google Drive** : état « Activée » (API et services).
+- [x] **Écran de consentement** : type Externe, mode « Test », nom de
       l'app et e-mail d'assistance renseignés.
-- [ ] **Scopes** : seul `.../auth/drive.appdata` est ajouté en plus des
+- [x] **Scopes** : seul `.../auth/drive.appdata` est ajouté en plus des
       scopes de base (`openid`, `email`, `profile`).
-- [ ] **Utilisateurs de test** : le compte de développement et celui du
+- [x] **Utilisateurs de test** : le compte de développement et celui du
       Pixel sont listés.
-- [ ] **Clients OAuth** : Android debug et Android release
+- [x] **Clients OAuth** : Android debug et Android release
       (`com.veemit.spendings`, SHA-1 respectifs), iOS
       (`com.veemit.spendings`), Web — tous visibles dans
       « Identifiants ».
-- [ ] Le SHA-1 saisi pour le client debug correspond à celui renvoyé par
+- [x] Le SHA-1 saisi pour le client debug correspond à celui renvoyé par
       `gradlew signingReport` sur cette machine.
 
 ## 3. Dépôt et secrets
