@@ -39,7 +39,7 @@ flutter build apk --debug
 - [x] Sans compte connecté, `driveClientProvider` vaut `null` et aucune
       requête n'est émise ; les parcours sans compte de 5.3 restent verts.
 - [x] L'APK debug se construit.
-- [ ] La CI GitHub Actions est verte sur la branche (le test d'intégration
+- [x] La CI GitHub Actions est verte sur la branche (le test d'intégration
       réel n'y est pas lancé).
 
 ## 2. Essai réel sur le Pixel
@@ -81,4 +81,4 @@ Avec le build debug installé, un compte listé comme utilisateur de test et
 
 - [x] `specs/roadmap.md` : 6.1 cochée avec le lien vers
       `2026-12-03-drive-client`.
-- [ ] Pull request ouverte, CI verte.
+- [x] Pull request ouverte, CI verte.
