@@ -1,3 +1,4 @@
+import '../../../data/drive/drive_access.dart';
 import '../domain/google_account.dart';
 
 /// Connexion au compte Google (D2 de l'étape 5.2). L'interface est la seule
@@ -6,6 +7,10 @@ import '../domain/google_account.dart';
 abstract interface class GoogleAccountService {
   /// Connexion possible sur cette plateforme (Android et iOS).
   bool get isSupported;
+
+  /// Autorisation Google du compte connecté, pour Drive ; `null` sans compte
+  /// connecté (étape 6.1).
+  DriveAuthorizationBackend? get driveAuthorization;
 
   /// Compte courant (`null` si non connecté), puis chaque changement.
   Stream<GoogleAccount?> watch();

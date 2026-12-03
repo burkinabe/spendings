@@ -20,15 +20,15 @@ Chaque groupe se termine par `dart format`, `flutter analyze` et
 
 ## 2. Autorisation à la demande
 
-2.1. `DriveAccessTokenSource` : jeton d'accès sans fenêtre, ou
+2.1. ✅ `DriveAccessTokenSource` : jeton d'accès sans fenêtre, ou
      « non autorisé » (D4).
-2.2. Implémentation sur `google_sign_in` 7 : `authorizationForScopes`
+2.2. ✅ Implémentation sur `google_sign_in` 7 : `authorizationForScopes`
      pour l'appel normal ; nouvel essai unique sur 401.
-2.3. `requestDriveAccess()` : écran de consentement (`authorizeScopes`),
+2.3. ✅ `requestDriveAccess()` : écran de consentement (`authorizeScopes`),
      réservé à une action explicite ; refus ou annulation = « non
      autorisé » (D4).
-2.4. Traduction des erreurs du plugin en `DriveFailure`.
-2.5. Tests avec un faux plugin ou une source de jeton simulée : autorisé,
+2.4. ✅ Traduction des erreurs du plugin en `DriveFailure`.
+2.5. ✅ Tests avec un faux plugin ou une source de jeton simulée : autorisé,
      non autorisé, refus, jeton expiré puis rafraîchi, annulation.
 
 ## 3. Implémentation `googleapis`
