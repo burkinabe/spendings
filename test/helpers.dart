@@ -8,10 +8,13 @@ import 'package:spendings/app/app.dart';
 import 'package:spendings/core/clock.dart';
 import 'package:spendings/data/database/app_database.dart';
 import 'package:spendings/data/database/database_providers.dart';
+import 'package:spendings/features/account/data/google_account_providers.dart';
+import 'package:spendings/features/account/data/google_account_service.dart';
 import 'package:spendings/features/mobile_money/data/mobile_money_sms_providers.dart';
 import 'package:spendings/features/mobile_money/data/native_sms_channel.dart';
 import 'package:spendings/features/mobile_money/data/sms_permission_service.dart';
 
+import 'features/account/fake_google_account_service.dart';
 import 'features/mobile_money/fake_native_sms_channel.dart';
 import 'features/mobile_money/fake_sms_permission_service.dart';
 
@@ -43,7 +46,9 @@ void closeAfterUnmount(WidgetTester tester, AppDatabase db) {
 /// Les permissions SMS passent par [smsPermissions] (par défaut un faux
 /// service, permission refusée) : jamais par le vrai plugin. [smsAvailable]
 /// simule Android (vrai) ou une autre plateforme (faux). Le récepteur natif
-/// passe par [nativeSms] (par défaut un faux, file vide).
+/// passe par [nativeSms] (par défaut un faux, file vide). Le compte Google
+/// passe par [googleAccount] (par défaut un faux non pris en charge : la
+/// tuile est alors absente des Réglages).
 Future<AppDatabase> pumpApp(
   WidgetTester tester, {
   Locale locale = const Locale('fr'),
@@ -51,6 +56,7 @@ Future<AppDatabase> pumpApp(
   SmsPermissionService? smsPermissions,
   bool smsAvailable = true,
   NativeSmsChannel? nativeSms,
+  GoogleAccountService? googleAccount,
   Future<void> Function(AppDatabase db)? seed,
 }) async {
   final db = memoryDatabase();
@@ -68,6 +74,9 @@ Future<AppDatabase> pumpApp(
         mobileMoneySmsAvailableProvider.overrideWithValue(smsAvailable),
         nativeSmsChannelProvider.overrideWithValue(
           nativeSms ?? FakeNativeSmsChannel(),
+        ),
+        googleAccountServiceProvider.overrideWithValue(
+          googleAccount ?? FakeGoogleAccountService(supported: false),
         ),
       ],
       child: SpendingsApp(locale: locale),

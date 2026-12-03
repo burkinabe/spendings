@@ -9,12 +9,14 @@ import 'package:spendings/core/local_date.dart';
 import 'package:spendings/core/money/money.dart';
 import 'package:spendings/data/database/app_database.dart';
 import 'package:spendings/data/database/database_providers.dart';
+import 'package:spendings/features/account/data/google_account_providers.dart';
 import 'package:spendings/features/categories/data/default_categories.dart';
 import 'package:spendings/features/settings/data/demo_data.dart';
 import 'package:spendings/features/transactions/data/transaction_repository.dart';
 import 'package:spendings/features/transactions/domain/transaction.dart';
 
 import '../../helpers.dart';
+import '../account/fake_google_account_service.dart';
 
 void main() {
   group('DemoDataService', () {
@@ -172,6 +174,9 @@ void main() {
             clockProvider.overrideWithValue(() => testNow),
             appDatabaseProvider.overrideWithValue(db),
             isDebugBuildProvider.overrideWithValue(debug),
+            googleAccountServiceProvider.overrideWithValue(
+              FakeGoogleAccountService(supported: false),
+            ),
           ],
           child: const SpendingsApp(locale: Locale('fr')),
         ),

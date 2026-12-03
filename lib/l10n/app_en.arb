@@ -281,5 +281,15 @@
   "smsHistoryView": "View",
   "smsHistoryClose": "Close",
   "smsHistoryOfferTitle": "Import past texts too?",
-  "smsHistoryOfferBody": "Orange Money and Moov Money texts from the last 30 days can be suggested in “To review”."
+  "smsHistoryOfferBody": "Orange Money and Moov Money texts from the last 30 days can be suggested in “To review”.",
+  "accountTitle": "Google account",
+  "accountSignedOutSubtitle": "Not signed in — the app works without an account",
+  "accountSignIn": "Sign in",
+  "accountSignOut": "Sign out",
+  "accountSignOutTitle": "Sign out of Google?",
+  "accountSignOutBody": "Your data stays on this device. You can sign in again at any time.",
+  "accountSignedOut": "Signed out of your Google account",
+  "accountErrorNetwork": "Can't sign in: check your network.",
+  "accountErrorConfiguration": "Google sign-in is misconfigured. See docs/google-cloud-setup.md.",
+  "accountErrorOther": "Can't sign in. Please try again later."
 }

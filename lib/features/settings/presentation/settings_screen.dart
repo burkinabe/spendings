@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../account/presentation/google_account_tile.dart';
 import '../../mobile_money/presentation/mobile_money_sms_entry.dart';
 import '../data/demo_data.dart';
 import '../data/settings_repository.dart';
@@ -19,6 +20,7 @@ class SettingsScreen extends ConsumerWidget {
       appBar: AppBar(title: Text(l10n.navSettings)),
       body: ListView(
         children: [
+          const GoogleAccountTile(),
           ListTile(
             leading: const Icon(Icons.category_outlined),
             title: Text(l10n.settingsCategories),
