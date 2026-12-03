@@ -34,5 +34,5 @@ Chaque groupe se termine par `dart format`, `flutter analyze` et
 
 ## 4. Finalisation
 
-4.1. Cocher 6.2 dans `specs/roadmap.md` avec le lien vers ce dossier.
+4.1. ✅ Cocher 6.2 dans `specs/roadmap.md` avec le lien vers ce dossier.
 4.2. Dérouler `validation.md`, pousser la branche, ouvrir la pull request.
