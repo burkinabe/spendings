@@ -7,13 +7,14 @@ Chaque groupe se termine par `dart format`, `flutter analyze` et
 
 ## 1. Service de sauvegarde
 
-1.1. Mémoire locale `BackupState` dans `app_meta` : compte, version Drive,
+1.1. ✅ Mémoire locale `BackupState` dans `app_meta` : compte, version Drive,
      date ; lecture/écriture/effacement, sans migration (D3).
-1.2. `BackupOutcome` (réussi, confirmation requise, non connecté, accès
-     refusé) ; les échecs Drive restent des `DriveException`.
-1.3. `BackupService.backup({confirmOverwrite})` : export, recherche du
+1.2. ✅ `BackupOutcome` (réussi, confirmation requise) ; les échecs Drive
+     restent des `DriveException`. « Accès refusé » s'ajoute au groupe 2 ;
+     « non connecté » = pas de service (provider `null`).
+1.3. ✅ `BackupService.backup({confirmOverwrite})` : export, recherche du
      fichier, création / mise à jour avec verrou, mémorisation (D1, D2).
-1.4. Tests avec `FakeDriveClient` et base en mémoire : première sauvegarde,
+1.4. ✅ Tests avec `FakeDriveClient` et base en mémoire : première sauvegarde,
      deuxième, fichier distant plus récent, jamais sauvegardé avec fichier
      existant, `modifiedElsewhere` en cours d'envoi, autre compte, erreurs
      Drive, rien n'est mémorisé en cas d'échec.

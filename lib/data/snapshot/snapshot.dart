@@ -10,6 +10,9 @@ import 'snapshot_json.dart';
 /// version du schéma de la base.
 const snapshotFormatVersion = 1;
 
+/// Nom du fichier de sauvegarde dans `appDataFolder` (D1 de l'étape 6.3).
+const snapshotFileName = 'spendings-snapshot.json';
+
 /// Photographie des données synchronisées (D1) : les cinq tables avec leurs
 /// lignes supprimées (tombstones). `sms_imports` et `app_meta` n'en font pas
 /// partie.
