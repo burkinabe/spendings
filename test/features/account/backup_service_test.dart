@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendings/data/database/app_database.dart';
+import 'package:spendings/data/drive/drive_access.dart';
 import 'package:spendings/data/drive/drive_client.dart';
 import 'package:spendings/data/drive/drive_exception.dart';
 import 'package:spendings/data/drive/drive_file_info.dart';
@@ -16,6 +17,23 @@ import '../../helpers.dart';
 
 final _now = DateTime.utc(2026, 12, 4, 9);
 
+class _Access implements DriveAccessTokenSource {
+  bool consentGranted = true;
+  int requestCalls = 0;
+
+  @override
+  Future<String> accessToken() async => 'tok';
+
+  @override
+  Future<String> refreshToken(String rejectedToken) async => 'tok';
+
+  @override
+  Future<bool> requestAccess() async {
+    requestCalls++;
+    return consentGranted;
+  }
+}
+
 Matcher _failure(DriveFailure failure) =>
     throwsA(isA<DriveException>().having((e) => e.failure, 'failure', failure));
 
@@ -23,16 +41,19 @@ void main() {
   late AppDatabase db;
   late FakeDriveClient drive;
   late BackupStateStore store;
+  late _Access access;
 
   setUp(() {
     db = memoryDatabase();
     addTearDown(db.close);
     drive = FakeDriveClient();
     store = BackupStateStore(db);
+    access = _Access();
   });
 
   BackupService service({String account = 'acc-1'}) => BackupService(
     client: drive,
+    access: access,
     exporter: SnapshotExporter(db, now: () => _now),
     store: store,
     accountId: account,
@@ -134,6 +155,7 @@ void main() {
     await service().backup();
     final racingService = BackupService(
       client: _UpdateFailsClient(drive, DriveFailure.modifiedElsewhere),
+      access: access,
       exporter: SnapshotExporter(db, now: () => _now),
       store: store,
       accountId: 'acc-1',
@@ -156,7 +178,6 @@ void main() {
     for (final failure in [
       DriveFailure.offline,
       DriveFailure.quota,
-      DriveFailure.notAuthorized,
       DriveFailure.other,
     ]) {
       drive.failNext = failure;
@@ -171,6 +192,7 @@ void main() {
     final before = await store.read();
     final failingService = BackupService(
       client: _UpdateFailsClient(drive, DriveFailure.offline),
+      access: access,
       exporter: SnapshotExporter(db, now: () => _now),
       store: store,
       accountId: 'acc-1',
@@ -178,6 +200,50 @@ void main() {
 
     await expectLater(failingService.backup(), _failure(DriveFailure.offline));
     expect(await store.read(), before);
+  });
+
+  group('consentement', () {
+    test(
+      'accès non accordé puis accordé : un seul nouvel essai, succès',
+      () async {
+        drive.failNext = DriveFailure.notAuthorized;
+
+        expect(await service().backup(), BackupOutcome.saved);
+        expect(access.requestCalls, 1);
+        expect(drive.fileCount, 1);
+      },
+    );
+
+    test('consentement refusé : accès refusé, rien envoyé', () async {
+      access.consentGranted = false;
+      drive.failNext = DriveFailure.notAuthorized;
+
+      expect(await service().backup(), BackupOutcome.accessDenied);
+      expect(access.requestCalls, 1);
+      expect(drive.fileCount, 0);
+      expect(await store.read(), isNull);
+    });
+
+    test(
+      'toujours non autorisé après consentement : exception, sans boucle',
+      () async {
+        drive.failAlways = DriveFailure.notAuthorized;
+
+        await expectLater(
+          service().backup(),
+          _failure(DriveFailure.notAuthorized),
+        );
+        expect(access.requestCalls, 1);
+      },
+    );
+
+    test('aucune fenêtre quand tout va bien ou sur une autre erreur', () async {
+      await service().backup();
+      drive.failNext = DriveFailure.offline;
+      await expectLater(service().backup(), _failure(DriveFailure.offline));
+
+      expect(access.requestCalls, 0);
+    });
   });
 
   group('BackupStateStore', () {

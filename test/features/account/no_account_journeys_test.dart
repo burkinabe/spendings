@@ -231,7 +231,8 @@ void main() {
       }
       final source = entity.readAsStringSync();
       if (source.contains('driveClientProvider') ||
-          source.contains('driveAccessProvider')) {
+          source.contains('driveAccessProvider') ||
+          source.contains('backupServiceProvider')) {
         offenders.add(path);
       }
     }

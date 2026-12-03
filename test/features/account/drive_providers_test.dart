@@ -8,6 +8,7 @@ import 'package:spendings/data/database/app_database.dart';
 import 'package:spendings/data/database/database_providers.dart';
 import 'package:spendings/data/drive/drive_access.dart';
 import 'package:spendings/data/drive/drive_exception.dart';
+import 'package:spendings/features/account/data/backup_service.dart';
 import 'package:spendings/features/account/data/drive_providers.dart';
 import 'package:spendings/features/account/data/google_account_providers.dart';
 import 'package:spendings/features/account/domain/google_account.dart';
@@ -18,9 +19,10 @@ import 'fake_google_account_service.dart';
 const _alice = GoogleAccount(id: '1', email: 'alice@example.com');
 
 class _Backend implements DriveAuthorizationBackend {
-  _Backend({this.token = 'tok-1'});
+  _Backend({this.token = 'tok-1', this.promptToken = 'tok-ui'});
 
   final String? token;
+  final String? promptToken;
   int promptCalls = 0;
 
   @override
@@ -29,7 +31,7 @@ class _Backend implements DriveAuthorizationBackend {
   @override
   Future<String?> tokenWithPrompt() async {
     promptCalls++;
-    return 'tok-ui';
+    return promptToken;
   }
 
   @override
@@ -56,7 +58,17 @@ void main() {
           MockClient((request) async {
             requests.add(request);
             return http.Response(
-              jsonEncode({'files': <Object>[]}),
+              jsonEncode(
+                request.method == 'GET'
+                    ? {'files': <Object>[]}
+                    : {
+                        'id': 'f1',
+                        'name': 'spendings-snapshot.json',
+                        'modifiedTime': '2026-12-04T09:00:00.000Z',
+                        'version': '1',
+                        'size': '10',
+                      },
+              ),
               200,
               headers: {'content-type': 'application/json'},
             );
@@ -163,5 +175,65 @@ void main() {
 
     expect(await container.read(driveAccessProvider).requestAccess(), isTrue);
     expect(backend.promptCalls, 1);
+  });
+
+  group('backupServiceProvider', () {
+    test('sans compte : null', () async {
+      final container = containerWith(FakeGoogleAccountService());
+      await settle();
+
+      expect(container.read(backupServiceProvider), isNull);
+    });
+
+    test('compte connecté : service lié au compte', () async {
+      final service = FakeGoogleAccountService(signInResult: _alice)
+        ..backend = _Backend();
+      final container = containerWith(service);
+      await settle();
+      await service.signIn();
+      await settle();
+
+      final backup = container.read(backupServiceProvider);
+      expect(backup, isNotNull);
+      expect(await backup!.lastBackup(), isNull);
+      expect(await backup.backup(), BackupOutcome.saved);
+      expect((await backup.lastBackup())!.accountId, _alice.id);
+      expect(requests.map((r) => r.method), contains('POST'));
+    });
+
+    test(
+      'consentement refusé : accès refusé, aucune requête envoyée',
+      () async {
+        final backend = _Backend(token: null, promptToken: null);
+        final service = FakeGoogleAccountService(signInResult: _alice)
+          ..backend = backend;
+        final container = containerWith(service);
+        await settle();
+        await service.signIn();
+        await settle();
+
+        expect(
+          await container.read(backupServiceProvider)!.backup(),
+          BackupOutcome.accessDenied,
+        );
+        expect(backend.promptCalls, 1);
+        expect(requests, isEmpty);
+      },
+    );
+
+    test('déconnexion : le service disparaît', () async {
+      final service = FakeGoogleAccountService(signInResult: _alice)
+        ..backend = _Backend();
+      final container = containerWith(service);
+      await settle();
+      await service.signIn();
+      await settle();
+      expect(container.read(backupServiceProvider), isNotNull);
+
+      await service.signOut();
+      await settle();
+
+      expect(container.read(backupServiceProvider), isNull);
+    });
   });
 }

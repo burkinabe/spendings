@@ -21,13 +21,13 @@ Chaque groupe se termine par `dart format`, `flutter analyze` et
 
 ## 2. Autorisation et provider
 
-2.1. Consentement au geste : « non autorisé » → `requestAccess()` → un seul
+2.1. ✅ Consentement au geste : « non autorisé » → `requestAccess()` → un seul
      nouvel essai ; refus = accès refusé, rien envoyé (D4).
-2.2. `backupServiceProvider` (`null` sans compte connecté) dans
+2.2. ✅ `backupServiceProvider` (`null` sans compte connecté) dans
      `lib/features/account/`.
-2.3. Tests : refus du consentement, consentement accordé puis succès,
+2.3. ✅ Tests : refus du consentement, consentement accordé puis succès,
      aucune fenêtre sans appel explicite, `null` sans compte.
-2.4. Garde-fou : aucun nouveau lecteur de `googleAccountProvider` ni de
+2.4. ✅ Garde-fou : aucun nouveau lecteur de `googleAccountProvider` ni de
      `driveClientProvider` hors des dossiers autorisés.
 
 ## 3. Tuile dans Réglages
