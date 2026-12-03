@@ -7,10 +7,10 @@ Chaque groupe se termine par `dart format`, `flutter analyze` et
 
 ## 1. Libellé explicatif
 
-1.1. Remplacer `accountSignedOutSubtitle` par « Non connecté — vos données
+1.1. ✅ Remplacer `accountSignedOutSubtitle` par « Non connecté — vos données
      restent sur cet appareil » (FR) et son équivalent EN (D2).
-1.2. Adapter les tests de la tuile qui citent l'ancien texte.
-1.3. Vérifier l'affichage à 360 dp en FR et EN (retour à la ligne, pas de
+1.2. ✅ Adapter les tests de la tuile qui citent l'ancien texte.
+1.3. ✅ Vérifier l'affichage à 360 dp en FR et EN (retour à la ligne, pas de
      débordement) ; ajuster `isThreeLine` / la mise en page si besoin.
 
 ## 2. Tests de parcours sans compte

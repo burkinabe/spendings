@@ -1330,7 +1330,7 @@
   "@accountTitle": {
     "description": "Titre de la tuile du compte Google dans les Réglages (étape 5.2)."
   },
-  "accountSignedOutSubtitle": "Non connecté — l'app fonctionne sans compte",
+  "accountSignedOutSubtitle": "Non connecté — vos données restent sur cet appareil",
   "@accountSignedOutSubtitle": {
     "description": "Sous-titre quand aucun compte n'est connecté."
   },
