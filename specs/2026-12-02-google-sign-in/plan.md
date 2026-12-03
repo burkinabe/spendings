@@ -45,5 +45,5 @@ Chaque groupe se termine par `dart format`, `flutter analyze` et
 4.1. ✅ Compléter `docs/google-cloud-setup.md` (utilisation en 5.2,
      pièges rencontrés).
 4.2. ✅ Cocher 5.2 dans `specs/roadmap.md` avec le lien vers ce dossier.
-4.3. Essai réel sur le Pixel, dérouler `validation.md`, pousser la
+4.3. ✅ Essai réel sur le Pixel, dérouler `validation.md`, pousser la
      branche, ouvrir la pull request.

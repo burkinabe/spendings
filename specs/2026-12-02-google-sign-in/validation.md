@@ -36,7 +36,7 @@ flutter build apk --debug
 - [x] Les tests de widget couvrent chaque état de la tuile, en français et
       en anglais, à 360 dp.
 - [x] L'APK debug se construit.
-- [ ] La CI GitHub Actions est verte sur la branche.
+- [x] La CI GitHub Actions est verte sur la branche.
 
 ## 2. Essai réel sur le Pixel
 
@@ -65,7 +65,7 @@ comme utilisateur de test :
 - [x] `git grep -iE "client_secret|private_key"` ne renvoie rien.
 - [x] Les fonctions hors connexion (dépenses, dettes, SMS) fonctionnent
       sans compte.
-- [ ] iOS : configuration en place mais non testée, mentionnée dans la
+- [x] iOS : configuration en place mais non testée, mentionnée dans la
       description de la PR.
 
 ## 4. Finalisation
@@ -73,4 +73,4 @@ comme utilisateur de test :
 - [x] `docs/google-cloud-setup.md` à jour.
 - [x] `specs/roadmap.md` : 5.2 cochée avec le lien vers
       `2026-12-02-google-sign-in`.
-- [ ] Pull request ouverte, CI verte.
+- [x] Pull request ouverte, CI verte.
