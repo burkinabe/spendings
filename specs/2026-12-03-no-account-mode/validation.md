@@ -42,7 +42,7 @@ flutter build apk --debug
 - [x] La tuile non connectée affiche « vos données restent sur cet
       appareil » en FR et EN, sans débordement à 360 dp.
 - [x] L'APK debug se construit.
-- [ ] La CI GitHub Actions est verte sur la branche.
+- [x] La CI GitHub Actions est verte sur la branche.
 
 ## 2. Essai réel sur le Pixel, sans jamais se connecter
 
@@ -78,4 +78,4 @@ Avec le build debug installé et **sans** toucher à « Se connecter » :
 
 - [x] `specs/roadmap.md` : 5.3 cochée avec le lien vers
       `2026-12-03-no-account-mode`.
-- [ ] Pull request ouverte, CI verte.
+- [x] Pull request ouverte, CI verte.
