@@ -24,12 +24,12 @@ Chaque groupe se termine par `dart format`, `flutter analyze` et
 
 ## 3. Export depuis la base
 
-3.1. `SnapshotExporter` : lecture des cinq tables dans une transaction,
+3.1. ✅ `SnapshotExporter` : lecture des cinq tables dans une transaction,
      avec tombstones, sans `sms_imports` ni `app_meta` (D1, D4).
-3.2. `deviceId` de l'appareil et `exportedAt` injectable pour les tests.
-3.3. Tests sur base en mémoire : contenu complet, suppressions incluses,
+3.2. ✅ `deviceId` de l'appareil et `exportedAt` injectable pour les tests.
+3.3. ✅ Tests sur base en mémoire : contenu complet, suppressions incluses,
      exclusions, cohérence, base vide.
-3.4. Provider `snapshotExporterProvider` (sans écran) ; garde-fou : le
+3.4. ✅ Provider `snapshotExporterProvider` (sans écran) ; garde-fou : le
      snapshot n'est jamais écrit dans les journaux (D6).
 
 ## 4. Finalisation
