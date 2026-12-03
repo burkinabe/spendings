@@ -7,16 +7,16 @@ Chaque groupe se termine par `dart format`, `flutter analyze` et
 
 ## 1. Interface, erreurs et faux
 
-1.1. Ajouter `googleapis`, `googleapis_auth` et `http` ; `flutter pub get`,
+1.1. ✅ Ajouter `googleapis`, `googleapis_auth` et `http` ; `flutter pub get`,
      build Android debug vert (D3).
-1.2. Modèle `DriveFileInfo` (id, nom, modifiedTime, version, taille).
-1.3. `DriveFailure` et `DriveException` : `notAuthorized`, `offline`,
+1.2. ✅ Modèle `DriveFileInfo` (id, nom, modifiedTime, version, taille).
+1.3. ✅ `DriveFailure` et `DriveException` : `notAuthorized`, `offline`,
      `notFound`, `modifiedElsewhere`, `quota`, `other` (D5).
-1.4. Interface `DriveClient` : `findByName`, `read`, `create`, `update`
+1.4. ✅ Interface `DriveClient` : `findByName`, `read`, `create`, `update`
      (avec `expectedVersion`), `delete` (D1, D2).
-1.5. `FakeDriveClient` en mémoire : dossier, versions, « modifié
+1.5. ✅ `FakeDriveClient` en mémoire : dossier, versions, « modifié
      ailleurs », échec sur demande (D6).
-1.6. Tests du faux.
+1.6. ✅ Tests du faux.
 
 ## 2. Autorisation à la demande
 
