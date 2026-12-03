@@ -33,15 +33,15 @@ Chaque groupe se termine par `dart format`, `flutter analyze` et
 
 ## 3. Implémentation `googleapis`
 
-3.1. `GoogleDriveClient` sur un `http.Client` authentifié par le jeton
+3.1. ✅ `GoogleDriveClient` sur un `http.Client` authentifié par le jeton
      (D3).
-3.2. `findByName` : `spaces=appDataFolder`, filtre par nom, champs
+3.2. ✅ `findByName` : `spaces=appDataFolder`, filtre par nom, champs
      minimaux (D1).
-3.3. `read` (`alt=media`), `create` (`parents=[appDataFolder]`),
+3.3. ✅ `read` (`alt=media`), `create` (`parents=[appDataFolder]`),
      `update` avec contrôle de `version`, `delete` (D1, D2).
-3.4. Traduction des réponses HTTP : 401/403 non autorisé ou quota, 404
+3.4. ✅ Traduction des réponses HTTP : 401/403 non autorisé ou quota, 404
      introuvable, 5xx et échecs réseau hors-ligne ou autre (D5).
-3.5. Tests avec `http/testing.dart` : URL, paramètres, corps, en-têtes,
+3.5. ✅ Tests avec `http/testing.dart` : URL, paramètres, corps, en-têtes,
      chaque erreur, `expectedVersion` correct et périmé.
 
 ## 4. Providers et garde-fous
