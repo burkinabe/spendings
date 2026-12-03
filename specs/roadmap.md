@@ -59,7 +59,7 @@ L'ordre suit le choix : **dépenses/revenus d'abord** (en local), puis **dettes/
 
 - **5.1 Projet Google Cloud** ✅ — API Drive activée, clients OAuth Android et iOS, scope `drive.appdata`. Spec : [2026-12-02-google-cloud-project](2026-12-02-google-cloud-project/).
 - **5.2 Se connecter / se déconnecter** ✅ — Google Sign-In dans l'écran Réglages, affichage du compte connecté. Spec : [2026-12-02-google-sign-in](2026-12-02-google-sign-in/).
-- **5.3 Mode sans compte** — l'app reste utilisable sans connexion Google (données uniquement locales).
+- **5.3 Mode sans compte** ✅ — l'app reste utilisable sans connexion Google (données uniquement locales). Spec : [2026-12-03-no-account-mode](2026-12-03-no-account-mode/).
 
 ## Étape 6 — Sauvegarde et synchronisation Google Drive
 

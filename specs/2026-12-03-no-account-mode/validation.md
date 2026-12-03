@@ -29,19 +29,19 @@ flutter test
 flutter build apk --debug
 ```
 
-- [ ] Formatage conforme, analyse sans aucun problème.
-- [ ] Tous les tests passent, y compris les 834 existants (adaptés si
+- [x] Formatage conformeFormatage conforme, analyse sans aucun problème.
+- [x] Tous les tests passentTous les tests passent, y compris les 834 existants (adaptés si
       besoin pour le nouveau libellé).
-- [ ] Les parcours dépense, revenu, dette, remboursement, tableau de bord
+- [x] Les parcours dépenseLes parcours dépense, revenu, dette, remboursement, tableau de bord
       et SMS collé réussissent dans les trois situations : plateforme
       non prise en charge, non connecté, connexion en échec.
-- [ ] L'app reste utilisable pendant qu'une reconnexion silencieuse est
+- [x] L'app reste utilisable pendantL'app reste utilisable pendant qu'une reconnexion silencieuse est
       en attente ou échoue.
-- [ ] Le garde-fou confirme qu'aucun écran hors Réglages ne lit
+- [x] Le garde-fou confirmeLe garde-fou confirme qu'aucun écran hors Réglages ne lit
       `googleAccountProvider`.
-- [ ] La tuile non connectée affiche « vos données restent sur cet
+- [x] La tuile non connectée afficheLa tuile non connectée affiche « vos données restent sur cet
       appareil » en FR et EN, sans débordement à 360 dp.
-- [ ] L'APK debug se construit.
+- [x] L'APK debug se construitL'APK debug se construit.
 - [ ] La CI GitHub Actions est verte sur la branche.
 
 ## 2. Essai réel sur le Pixel, sans jamais se connecter
@@ -62,14 +62,14 @@ Avec le build debug installé et **sans** toucher à « Se connecter » :
 
 ## 3. Périmètre
 
-- [ ] Aucun nouveau réglage, table ni écran ; rien n'est ajouté à
+- [x] Aucun nouveau réglageAucun nouveau réglage, table ni écran ; rien n'est ajouté à
       `app_meta` ni à la base.
-- [ ] Aucun appel à l'API Drive, aucun scope `drive.appdata` demandé.
-- [ ] `git grep -iE "client_secret|private_key"` ne renvoie rien.
-- [ ] `docs/google-cloud-setup.md` contient la règle pour l'étape 6.
+- [x] Aucun appel à l'API DriveAucun appel à l'API Drive, aucun scope `drive.appdata` demandé.
+- [x] `git grep -iE`git grep -iE "client_secret|private_key"` ne renvoie rien.
+- [x] `docs/google-cloud-setup.md` contient`docs/google-cloud-setup.md` contient la règle pour l'étape 6.
 
 ## 4. Finalisation
 
-- [ ] `specs/roadmap.md` : 5.3 cochée avec le lien vers
+- [x] `specs/roadmap.md` : 5.3`specs/roadmap.md` : 5.3 cochée avec le lien vers
       `2026-12-03-no-account-mode`.
 - [ ] Pull request ouverte, CI verte.
