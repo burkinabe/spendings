@@ -33,7 +33,7 @@ Chaque groupe se termine par `dart format`, `flutter analyze` et
 
 ## 3. Contrat pour l'étape 6
 
-3.1. Ajouter à `docs/google-cloud-setup.md` (ou à un `docs/` dédié) la
+3.1. ✅ Ajouter à `docs/google-cloud-setup.md` (ou à un `docs/` dédié) la
      règle : sauvegarde et synchronisation seulement avec un compte
      connecté, absence de compte = état normal, jamais une erreur (D3).
 

@@ -162,6 +162,26 @@ le package et le SHA-1 enregistrés dans la console.
 - Essai : Réglages → « Compte Google » → « Se connecter », avec un compte
   listé dans les utilisateurs de test.
 
+## Sans compte (étape 5.3) et règle pour l'étape 6
+
+L'app est pleinement utilisable **sans compte Google** : les données
+vivent dans la base locale de l'appareil. Ne pas être connecté est l'état
+normal, pas une erreur ni un « mode » enregistré.
+
+Règle pour toute fonctionnalité Drive (étape 6) :
+
+- La sauvegarde, la restauration et la synchronisation ne s'activent
+  qu'avec un compte connecté ; sans compte elles sont inactives, sans
+  exception levée ni message d'erreur.
+- Aucun écran hors Réglages ne lit `googleAccountProvider` ni le service de
+  compte ; un test (`no_account_journeys_test.dart`) échoue sinon. Les
+  fonctions Drive passent par un point d'entrée dans
+  `lib/features/account/` qui expose « compte connecté ou non ».
+- Une reconnexion silencieuse lente ou en échec ne doit jamais retarder
+  l'affichage de l'app ni bloquer une saisie.
+- Aucune invitation répétée à se connecter : la tuile des Réglages est le
+  seul point d'entrée.
+
 ## Pièges connus
 
 - **`DEVELOPER_ERROR` / code 10 sur Android** : package ou SHA-1 du client
