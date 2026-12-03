@@ -7,11 +7,11 @@ Chaque groupe se termine par `dart format`, `flutter analyze` et
 
 ## 1. Modèle et erreurs
 
-1.1. `SnapshotFailure` (`invalid`, `unsupportedVersion`) et
+1.1. ✅ `SnapshotFailure` (`invalid`, `unsupportedVersion`) et
      `SnapshotException` (D5).
-1.2. Modèle `Snapshot` : enveloppe et listes de lignes des cinq tables,
+1.2. ✅ Modèle `Snapshot` : enveloppe et listes de lignes des cinq tables,
      `snapshotFormatVersion = 1` (D1, D2).
-1.3. Conversion ligne ↔ JSON pour chaque table, dates UTC et jours
+1.3. ✅ Conversion ligne ↔ JSON pour chaque table, dates UTC et jours
      civils (D3).
 
 ## 2. Sérialisation
