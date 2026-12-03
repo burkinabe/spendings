@@ -283,7 +283,7 @@
   "smsHistoryOfferTitle": "Import past texts too?",
   "smsHistoryOfferBody": "Orange Money and Moov Money texts from the last 30 days can be suggested in “To review”.",
   "accountTitle": "Google account",
-  "accountSignedOutSubtitle": "Not signed in — the app works without an account",
+  "accountSignedOutSubtitle": "Not signed in — your data stays on this device",
   "accountSignIn": "Sign in",
   "accountSignOut": "Sign out",
   "accountSignOutTitle": "Sign out of Google?",

@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spendings/features/account/domain/google_account.dart';
+import 'package:spendings/features/settings/data/settings_repository.dart';
 
 import '../../../helpers.dart';
 import '../fake_google_account_service.dart';
@@ -21,7 +22,16 @@ void main() {
     FakeGoogleAccountService service, {
     Locale locale = const Locale('fr'),
   }) async {
-    await pumpApp(tester, locale: locale, googleAccount: service);
+    await pumpApp(
+      tester,
+      locale: locale,
+      googleAccount: service,
+      // Une reconnexion silencieuse n'a lieu que si un compte a déjà été
+      // connecté sur l'appareil (étape 5.3).
+      seed: service.hasSilentAccount
+          ? (db) => SettingsRepository(db).setGoogleAccountWasConnected(true)
+          : null,
+    );
     await tapTab(tester, Icons.settings_outlined);
     await tester.pumpAndSettle();
   }
@@ -39,7 +49,10 @@ void main() {
 
     expect(tile, findsOneWidget);
     expect(find.text('Compte Google'), findsOneWidget);
-    expect(find.text("Non connecté — l'app fonctionne sans compte"), findsOne);
+    expect(
+      find.text('Non connecté — vos données restent sur cet appareil'),
+      findsOne,
+    );
     expect(signIn, findsOneWidget);
     expect(signOut, findsNothing);
   });
@@ -65,6 +78,18 @@ void main() {
     expect(service.silentCalls, 1);
     expect(service.signInCalls, 0);
     expect(find.text('alice@example.com'), findsOneWidget);
+  });
+
+  testWidgets('jamais connecté : pas de reconnexion ni de sélecteur', (
+    tester,
+  ) async {
+    final service = FakeGoogleAccountService(silentAccount: _alice);
+    await pumpApp(tester, googleAccount: service);
+    await tapTab(tester, Icons.settings_outlined);
+    await tester.pumpAndSettle();
+
+    expect(service.silentCalls, 0);
+    expect(signIn, findsOneWidget);
   });
 
   testWidgets('compte sans nom : e-mail en titre', (tester) async {
@@ -158,6 +183,28 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Sign out of Google?'), findsOneWidget);
   });
+
+  for (final (locale, subtitle) in const [
+    (Locale('fr'), 'Non connecté — vos données restent sur cet appareil'),
+    (Locale('en'), 'Not signed in — your data stays on this device'),
+  ]) {
+    testWidgets(
+      'non connecté à 360 dp sans débordement (${locale.languageCode})',
+      (tester) async {
+        tester.view
+          ..physicalSize = const Size(360 * 3, 800 * 3)
+          ..devicePixelRatio = 3;
+        addTearDown(tester.view.reset);
+        await openSettings(tester, FakeGoogleAccountService(), locale: locale);
+
+        expect(tester.takeException(), isNull);
+        expect(find.text(subtitle), findsOneWidget);
+        expect(signIn, findsOneWidget);
+        // Le bouton reste entièrement visible dans l'écran de 360 dp.
+        expect(tester.getRect(signIn).right, lessThanOrEqualTo(360));
+      },
+    );
+  }
 
   for (final locale in const [Locale('fr'), Locale('en')]) {
     testWidgets('360 dp sans débordement (${locale.languageCode})', (

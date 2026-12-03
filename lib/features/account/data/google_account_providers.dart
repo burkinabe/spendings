@@ -1,6 +1,6 @@
-import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../settings/data/settings_repository.dart';
 import '../domain/google_account.dart';
 import 'google_account_service.dart';
 import 'plugin_google_account_service.dart';
@@ -10,23 +10,31 @@ final googleAccountServiceProvider = Provider<GoogleAccountService>(
   (ref) => PluginGoogleAccountService(),
 );
 
-/// Compte Google courant, en direct (`null` si non connecté). Tente la
-/// reconnexion silencieuse à la création, puis à chaque retour au premier
-/// plan tant que l'utilisateur n'est pas connecté (D4).
+/// Compte Google courant, en direct (`null` si non connecté).
+///
+/// La reconnexion silencieuse n'est tentée **qu'une fois** par lancement, et
+/// seulement si un compte a déjà été connecté sur l'appareil. Sur Android,
+/// la tentative « légère » du plugin affiche le sélecteur de compte quand
+/// aucun compte n'est connu : la lancer pour qui ne s'est jamais connecté,
+/// ou la relancer à chaque retour au premier plan, ferait réapparaître le
+/// sélecteur sans fin (étape 5.3).
 final googleAccountProvider = StreamProvider<GoogleAccount?>((ref) {
   final service = ref.watch(googleAccountServiceProvider);
   if (!service.isSupported) return Stream.value(null);
-  var connected = false;
-  final subscription = service.watch().listen((account) {
-    connected = account != null;
-  });
+  final settings = ref.read(settingsRepositoryProvider);
+
+  // Mémorise « déjà connecté » à chaque changement (le premier événement,
+  // l'état initial, est ignoré).
+  final subscription = service
+      .watch()
+      .skip(1)
+      .listen(
+        (account) => settings.setGoogleAccountWasConnected(account != null),
+      );
   ref.onDispose(subscription.cancel);
-  service.signInSilently();
-  final listener = AppLifecycleListener(
-    onResume: () {
-      if (!connected) service.signInSilently();
-    },
-  );
-  ref.onDispose(listener.dispose);
+
+  settings.googleAccountWasConnected().then((was) {
+    if (was) service.signInSilently();
+  });
   return service.watch();
 });
