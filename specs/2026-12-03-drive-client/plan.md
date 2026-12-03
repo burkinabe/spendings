@@ -54,12 +54,12 @@ Chaque groupe se termine par `dart format`, `flutter analyze` et
 
 ## 5. Essai réel et finalisation
 
-5.1. `integration_test/drive_client_real_test.dart` : autorisation,
+5.1. ✅ `integration_test/drive_client_real_test.dart` : autorisation,
      création, lecture, mise à jour, « modifié ailleurs », suppression
      dans `spendings-drive-test.json` (D8) ; exclu de la CI.
-5.2. Compléter `docs/google-cloud-setup.md` (scope demandé en 6.1,
+5.2. ✅ Compléter `docs/google-cloud-setup.md` (scope demandé en 6.1,
      consentement, écran « non vérifiée ») et le tech-stack (D3).
-5.3. Cocher l'étape 6.1 dans `specs/roadmap.md` avec le lien vers ce
+5.3. ✅ Cocher l'étape 6.1 dans `specs/roadmap.md` avec le lien vers ce
      dossier.
 5.4. Lancer l'essai réel sur le Pixel, dérouler `validation.md`, pousser
      la branche, ouvrir la pull request.
