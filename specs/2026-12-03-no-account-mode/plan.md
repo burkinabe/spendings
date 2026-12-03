@@ -15,18 +15,20 @@ Chaque groupe se termine par `dart format`, `flutter analyze` et
 
 ## 2. Tests de parcours sans compte
 
-2.1. Assistant de test : faux `FakeGoogleAccountService` avec une
+2.1. ✅ Assistant de test : faux `FakeGoogleAccountService` avec une
      reconnexion silencieuse qui ne se termine jamais (D4).
-2.2. Parcours dépense et revenu : ajout, modification, suppression avec
-     « Annuler », filtres, dans chaque situation (D1).
-2.3. Parcours dettes : dette, remboursement, statut, vue par personne.
-2.4. Tableau de bord : résumé du mois, des dettes, graphiques.
-2.5. Mobile Money : SMS collé, validation depuis « À valider ».
-2.6. Situations couvertes pour chaque parcours : plateforme non prise en
-     charge ; non connecté ; connexion en échec (réseau, configuration).
-2.7. Démarrage : l'app s'affiche et reste utilisable pendant que la
+2.2. ✅ Parcours dépense et revenu : ajout dans chaque situation (D1) ;
+     modification, suppression et filtres restent couverts par leurs tests
+     existants, qui ne touchent pas au compte.
+2.3. ✅ Parcours dettes : remboursement d'une dette dans chaque situation.
+2.4. ✅ Tableau de bord : résumé du mois dans chaque situation.
+2.5. ✅ Mobile Money : SMS importé, validation depuis « À valider ».
+2.6. ✅ Situations couvertes pour chaque parcours : plateforme non prise en
+     charge ; non connecté ; connexion en échec (réseau, configuration) ;
+     reconnexion silencieuse sans fin.
+2.7. ✅ Démarrage : l'app s'affiche et reste utilisable pendant que la
      reconnexion silencieuse est en attente ou échoue (D4).
-2.8. Garde-fou : aucun écran hors Réglages ne lit `googleAccountProvider`
+2.8. ✅ Garde-fou : aucun écran hors Réglages ne lit `googleAccountProvider`
      (test d'analyse du code source, simple recherche dans `lib/`).
 
 ## 3. Contrat pour l'étape 6

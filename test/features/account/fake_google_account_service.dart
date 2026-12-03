@@ -11,9 +11,13 @@ class FakeGoogleAccountService implements GoogleAccountService {
     this._silentAccount,
     this.signInResult,
     this.signInFailure,
+    this.silentNeverCompletes = false,
   });
 
   final bool supported;
+
+  /// La reconnexion silencieuse ne rend jamais la main (D4 de l'étape 5.3).
+  final bool silentNeverCompletes;
   final GoogleAccount? _silentAccount;
 
   /// Compte renvoyé par [signIn] ; ignoré si [signInFailure] est défini.
@@ -42,6 +46,7 @@ class FakeGoogleAccountService implements GoogleAccountService {
   @override
   Future<GoogleAccount?> signInSilently() async {
     silentCalls++;
+    if (silentNeverCompletes) return Completer<GoogleAccount?>().future;
     if (_current == null && _silentAccount != null) _set(_silentAccount);
     return _current;
   }
