@@ -5,25 +5,25 @@ import 'package:spendings/data/drive/drive_exception.dart';
 import 'package:spendings/data/drive/drive_file_info.dart';
 
 class _Entry {
-  _Entry(this.id, this.name, this.bytes, this.version, this.modifiedTime);
+  _Entry(this.id, this.name, this.bytes, this.rev, this.modifiedTime);
 
   final String id;
   String name;
   Uint8List bytes;
-  int version;
+  int rev;
   DateTime modifiedTime;
 
   DriveFileInfo get info => DriveFileInfo(
     id: id,
     name: name,
     modifiedTime: modifiedTime,
-    version: version,
+    revision: 'r$rev',
     size: bytes.length,
   );
 }
 
 /// Faux `appDataFolder` en mémoire pour les tests (D6 de l'étape 6.1) :
-/// versions, « modifié ailleurs », échec sur demande, comptage des appels.
+/// révisions, « modifié ailleurs », échec sur demande, comptage des appels.
 class FakeDriveClient implements DriveClient {
   FakeDriveClient({DateTime Function()? clock})
     : _clock = clock ?? (() => DateTime.utc(2026, 12, 3, 10));
@@ -49,12 +49,12 @@ class FakeDriveClient implements DriveClient {
   Uint8List? bytesOf(String fileId) => _entries[fileId]?.bytes;
 
   /// Simule une modification faite par un autre appareil : change le contenu
-  /// et augmente la version.
+  /// et change la révision.
   void modifyExternally(String fileId, Uint8List bytes) {
     final entry = _entries[fileId]!;
     entry
       ..bytes = bytes
-      ..version += 1
+      ..rev += 1
       ..modifiedTime = _clock();
   }
 
@@ -111,16 +111,16 @@ class FakeDriveClient implements DriveClient {
   Future<DriveFileInfo> update(
     String fileId,
     Uint8List bytes, {
-    int? expectedVersion,
+    String? expectedRevision,
   }) async {
     _enter();
     final entry = _find(fileId);
-    if (expectedVersion != null && entry.version != expectedVersion) {
+    if (expectedRevision != null && 'r${entry.rev}' != expectedRevision) {
       throw const DriveException(DriveFailure.modifiedElsewhere);
     }
     entry
       ..bytes = Uint8List.fromList(bytes)
-      ..version += 1
+      ..rev += 1
       ..modifiedTime = _clock();
     return entry.info;
   }

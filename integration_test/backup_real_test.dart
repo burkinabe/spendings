@@ -56,18 +56,19 @@ void main() {
       Snapshot.fromBytes(await client.read(first.id)).deviceId,
       isNotEmpty,
     );
-    expect((await service.lastBackup())!.version, first.version);
+    expect((await service.lastBackup())!.revision, first.revision);
 
-    // 2. Seconde sauvegarde : mise à jour, version croissante.
+    // 2. Seconde sauvegarde : mise à jour, nouvelle révision (et pas de
+    //    confirmation : la révision lue après coup est stable).
     expect(await service.backup(), BackupOutcome.saved);
     final second = (await client.findByName(_testFile))!;
     expect(second.id, first.id);
-    expect(second.version, greaterThan(first.version));
+    expect(second.revision, isNot(first.revision));
 
     // 3. Un autre appareil modifie le fichier : confirmation, rien d'écrit.
     final other = Uint8List.fromList(utf8.encode('{"autre":"appareil"}'));
     final changed = await client.update(second.id, other);
-    expect(changed.version, greaterThan(second.version));
+    expect(changed.revision, isNot(second.revision));
     expect(await service.backup(), BackupOutcome.confirmationRequired);
     expect(utf8.decode(await client.read(second.id)), '{"autre":"appareil"}');
 

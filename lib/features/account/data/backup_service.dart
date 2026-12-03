@@ -54,9 +54,9 @@ class BackupService {
   /// Téléverse le snapshot.
   ///
   /// - Pas de fichier distant : création.
-  /// - Version distante égale à celle mémorisée pour ce compte : mise à jour
+  /// - Révision distante égale à celle mémorisée pour ce compte : mise à jour
   ///   avec verrou.
-  /// - Autre version, ou jamais sauvegardé alors qu'un fichier existe, ou
+  /// - Autre révision, ou jamais sauvegardé alors qu'un fichier existe, ou
   ///   fichier modifié pendant l'envoi : [BackupOutcome.confirmationRequired]
   ///   sans rien écrire, sauf si [confirmOverwrite] est vrai.
   ///
@@ -81,21 +81,21 @@ class BackupService {
     final bytes = snapshot.toBytes();
 
     final remote = await _client.findByName(fileName);
-    final int version;
+    final String revision;
     if (remote == null) {
-      version = (await _client.create(fileName, bytes)).version;
+      revision = (await _client.create(fileName, bytes)).revision;
     } else {
       final last = await lastBackup();
-      final known = last != null && last.version == remote.version;
+      final known = last != null && last.revision == remote.revision;
       if (!known && !confirmOverwrite) {
         return BackupOutcome.confirmationRequired;
       }
       try {
-        version = (await _client.update(
+        revision = (await _client.update(
           remote.id,
           bytes,
-          expectedVersion: remote.version,
-        )).version;
+          expectedRevision: remote.revision,
+        )).revision;
       } on DriveException catch (error) {
         if (error.failure == DriveFailure.modifiedElsewhere) {
           return BackupOutcome.confirmationRequired;
@@ -107,7 +107,7 @@ class BackupService {
     await _store.write(
       BackupState(
         accountId: _accountId,
-        version: version,
+        revision: revision,
         savedAt: snapshot.exportedAt,
       ),
     );

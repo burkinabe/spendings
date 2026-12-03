@@ -208,8 +208,8 @@ Règle pour toute fonctionnalité Drive (étape 6) :
 - **Consentement** : le premier tap ouvre l'écran d'accès au dossier caché
   de l'application (`drive.appdata`) ; jamais avant, jamais sans geste.
 - **Fichier** : `spendings-snapshot.json` dans `appDataFolder`, remplacé à
-  chaque sauvegarde. L'appareil mémorise (dans `app_meta`) la version Drive
-  de sa dernière sauvegarde ; si le fichier distant a une autre version, ou
+  chaque sauvegarde. L'appareil mémorise (dans `app_meta`) la révision Drive
+  de sa dernière sauvegarde ; si le fichier distant a une autre révision, ou
   si l'appareil n'a jamais sauvegardé avec ce compte, une confirmation
   d'écrasement est demandée (la fusion arrive en 6.5).
 - **Essai réel (manuel, hors CI)** :
@@ -219,6 +219,9 @@ Règle pour toute fonctionnalité Drive (étape 6) :
 
 ## Pièges connus
 
+- **Verrou optimiste : ne pas utiliser `version`.** Le champ `version` de
+  Drive augmente aussi tout seul après un envoi. On compare
+  `headRevisionId`, stable et propre au contenu (étape 6.3).
 - **`DEVELOPER_ERROR` / code 10 sur Android** : package ou SHA-1 du client
   ne correspond pas à l'APK installé. Vérifier le package
   `com.veemit.spendings`, le SHA-1 (une autre machine ou une autre clé

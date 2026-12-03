@@ -65,7 +65,7 @@ void main() {
                         'id': 'f1',
                         'name': 'spendings-snapshot.json',
                         'modifiedTime': '2026-12-04T09:00:00.000Z',
-                        'version': '1',
+                        'headRevisionId': 'rev-1',
                         'size': '10',
                       },
               ),

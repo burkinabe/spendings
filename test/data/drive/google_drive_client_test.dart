@@ -56,13 +56,13 @@ http.Response _error(int status, [String reason = 'x']) => _json({
 Map<String, Object> _file({
   String id = 'f1',
   String name = 'a.json',
-  String version = '3',
+  String revision = 'rev-3',
   String size = '7',
 }) => {
   'id': id,
   'name': name,
   'modifiedTime': '2026-12-03T10:00:00.000Z',
-  'version': version,
+  'headRevisionId': revision,
   'size': size,
 };
 
@@ -105,7 +105,7 @@ void main() {
 
       expect(info!.id, 'f1');
       expect(info.name, 'a.json');
-      expect(info.version, 3);
+      expect(info.revision, 'rev-3');
       expect(info.size, 7);
       expect(info.modifiedTime, DateTime.utc(2026, 12, 3, 10));
       final request = requests.single;
@@ -118,7 +118,7 @@ void main() {
       );
       expect(
         request.url.queryParameters['fields'],
-        'files(id,name,modifiedTime,version,size)',
+        'files(id,name,modifiedTime,headRevisionId,size)',
       );
       expect(request.headers['Authorization'], 'Bearer tok-1');
     });
@@ -179,40 +179,40 @@ void main() {
   });
 
   group('update', () {
-    test('sans expectedVersion : une seule requête PATCH', () async {
-      final client = clientWith((_) async => _json(_file(version: '4')));
+    test('sans expectedRevision : une seule requête PATCH', () async {
+      final client = clientWith((_) async => _json(_file(revision: 'rev-4')));
 
       final info = await client.update('f1', _bytes('nouveau'));
 
-      expect(info.version, 4);
+      expect(info.revision, 'rev-4');
       final request = requests.single as http.Request;
       expect(request.method, 'PATCH');
       expect(request.url.path, '/upload/drive/v3/files/f1');
       expect(_uploadedContent(request), 'nouveau');
     });
 
-    test('expectedVersion correcte : lit la version puis écrit', () async {
+    test('expectedRevision correcte : lit la révision puis écrit', () async {
       final client = clientWith(
         (request) async => request.method == 'GET'
-            ? _json(_file(version: '3'))
-            : _json(_file(version: '4')),
+            ? _json(_file(revision: 'rev-3'))
+            : _json(_file(revision: 'rev-4')),
       );
 
       final info = await client.update(
         'f1',
         _bytes('nouveau'),
-        expectedVersion: 3,
+        expectedRevision: 'rev-3',
       );
 
-      expect(info.version, 4);
+      expect(info.revision, 'rev-4');
       expect(requests.map((r) => r.method), ['GET', 'PATCH']);
     });
 
-    test('expectedVersion périmée : modifié ailleurs, rien écrit', () async {
-      final client = clientWith((_) async => _json(_file(version: '5')));
+    test('expectedRevision périmée : modifié ailleurs, rien écrit', () async {
+      final client = clientWith((_) async => _json(_file(revision: 'rev-5')));
 
       await expectLater(
-        client.update('f1', _bytes('nouveau'), expectedVersion: 3),
+        client.update('f1', _bytes('nouveau'), expectedRevision: 'rev-3'),
         _failure(DriveFailure.modifiedElsewhere),
       );
       expect(requests.map((r) => r.method), ['GET']);

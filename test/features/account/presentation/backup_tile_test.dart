@@ -256,8 +256,8 @@ class _GatedDrive implements DriveClient {
   Future<DriveFileInfo> update(
     String fileId,
     Uint8List bytes, {
-    int? expectedVersion,
-  }) => _inner.update(fileId, bytes, expectedVersion: expectedVersion);
+    String? expectedRevision,
+  }) => _inner.update(fileId, bytes, expectedRevision: expectedRevision);
 
   @override
   Future<void> delete(String fileId) => _inner.delete(fileId);

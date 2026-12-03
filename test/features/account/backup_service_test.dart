@@ -90,7 +90,10 @@ void main() {
     expect(snapshot.people.single.name, 'Awa');
     final state = await store.read();
     expect(state!.accountId, 'acc-1');
-    expect(state.version, 1);
+    expect(
+      state.revision,
+      (await drive.findByName(snapshotFileName))!.revision,
+    );
     expect(state.savedAt, _now);
   });
 
@@ -103,11 +106,15 @@ void main() {
     expect(outcome, BackupOutcome.saved);
     expect(drive.fileCount, 1);
     expect(Snapshot.fromBytes(await remoteBytes()).people, hasLength(1));
-    expect((await store.read())!.version, 2);
+    expect(
+      (await store.read())!.revision,
+      (await drive.findByName(snapshotFileName))!.revision,
+    );
   });
 
   test('fichier d\'une autre version : confirmation, rien d\'écrit', () async {
     await service().backup();
+    final before = (await store.read())!.revision;
     final info = (await drive.findByName(snapshotFileName))!;
     drive.modifyExternally(info.id, Uint8List.fromList(utf8.encode('{}')));
 
@@ -115,11 +122,12 @@ void main() {
 
     expect(outcome, BackupOutcome.confirmationRequired);
     expect(utf8.decode(await remoteBytes()), '{}');
-    expect((await store.read())!.version, 1);
+    expect((await store.read())!.revision, before);
   });
 
   test('confirmation acceptée : le fichier est remplacé', () async {
     await service().backup();
+    final before = (await store.read())!.revision;
     final info = (await drive.findByName(snapshotFileName))!;
     drive.modifyExternally(info.id, Uint8List.fromList(utf8.encode('{}')));
 
@@ -127,7 +135,9 @@ void main() {
 
     expect(outcome, BackupOutcome.saved);
     expect(Snapshot.fromBytes(await remoteBytes()).deviceId, isNotEmpty);
-    expect((await store.read())!.version, 3);
+    final after = (await store.read())!.revision;
+    expect(after, isNot(before));
+    expect(after, (await drive.findByName(snapshotFileName))!.revision);
   });
 
   test('jamais sauvegardé depuis cet appareil, fichier existant', () async {
@@ -161,8 +171,9 @@ void main() {
       accountId: 'acc-1',
     );
 
+    final before = (await store.read())!.revision;
     expect(await racingService.backup(), BackupOutcome.confirmationRequired);
-    expect((await store.read())!.version, 1);
+    expect((await store.read())!.revision, before);
   });
 
   test('fichier supprimé côté Drive : recréé sans confirmation', () async {
@@ -251,13 +262,13 @@ void main() {
       expect(await store.read(), isNull);
       final state = BackupState(
         accountId: 'a',
-        version: 4,
+        revision: 'rev-4',
         savedAt: DateTime.utc(2026, 12, 4, 9),
       );
       await store.write(state);
       expect(await store.read(), state);
 
-      await db.writeMeta(BackupStateStore.versionKey, 'abc');
+      await db.writeMeta(BackupStateStore.revisionKey, '');
       expect(await store.read(), isNull);
     });
 
@@ -295,7 +306,7 @@ class _UpdateFailsClient implements DriveClient {
   Future<DriveFileInfo> update(
     String fileId,
     Uint8List bytes, {
-    int? expectedVersion,
+    String? expectedRevision,
   }) async => throw DriveException(error);
 
   @override

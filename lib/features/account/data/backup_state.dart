@@ -4,15 +4,15 @@ import '../../../data/database/app_database.dart';
 class BackupState {
   const BackupState({
     required this.accountId,
-    required this.version,
+    required this.revision,
     required this.savedAt,
   });
 
   /// Compte Google pour lequel la sauvegarde a été faite.
   final String accountId;
 
-  /// Version Drive du fichier juste après la sauvegarde.
-  final int version;
+  /// Révision Drive du fichier juste après la sauvegarde.
+  final String revision;
 
   /// Instant de la sauvegarde (UTC).
   final DateTime savedAt;
@@ -21,11 +21,11 @@ class BackupState {
   bool operator ==(Object other) =>
       other is BackupState &&
       other.accountId == accountId &&
-      other.version == version &&
+      other.revision == revision &&
       other.savedAt == savedAt;
 
   @override
-  int get hashCode => Object.hash(accountId, version, savedAt);
+  int get hashCode => Object.hash(accountId, revision, savedAt);
 }
 
 /// Mémoire locale de la dernière sauvegarde, dans `app_meta` : propre à
@@ -36,26 +36,31 @@ class BackupStateStore {
   final AppDatabase _db;
 
   static const accountKey = 'backup_account_id';
-  static const versionKey = 'backup_version';
+  static const revisionKey = 'backup_revision';
   static const savedAtKey = 'backup_saved_at';
 
   /// Dernière sauvegarde, ou `null` si aucune ou si les valeurs sont
   /// incomplètes ou illisibles (traité comme « jamais sauvegardé »).
   Future<BackupState?> read() async {
     final accountId = await _db.readMeta(accountKey);
-    final version = int.tryParse(await _db.readMeta(versionKey) ?? '');
+    final revision = await _db.readMeta(revisionKey);
     final savedAt = DateTime.tryParse(await _db.readMeta(savedAtKey) ?? '');
-    if (accountId == null || version == null || savedAt == null) return null;
+    if (accountId == null ||
+        revision == null ||
+        revision.isEmpty ||
+        savedAt == null) {
+      return null;
+    }
     return BackupState(
       accountId: accountId,
-      version: version,
+      revision: revision,
       savedAt: savedAt.toUtc(),
     );
   }
 
   Future<void> write(BackupState state) => _db.transaction(() async {
     await _db.writeMeta(accountKey, state.accountId);
-    await _db.writeMeta(versionKey, state.version.toString());
+    await _db.writeMeta(revisionKey, state.revision);
     await _db.writeMeta(savedAtKey, state.savedAt.toUtc().toIso8601String());
   });
 }

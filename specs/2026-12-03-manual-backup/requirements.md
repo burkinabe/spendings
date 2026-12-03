@@ -47,17 +47,24 @@ et invisibles (5.3) ; aucune fenêtre d'autorisation sans geste explicite
 
 - **D1. Un seul fichier.** `spendings-snapshot.json` dans `appDataFolder`,
   type `application/json`, créé s'il n'existe pas, sinon mis à jour.
-- **D2. Écraser avec verrou.** La version Drive (`version`) du fichier est
-  comparée à celle que **cet appareil** a mémorisée à sa dernière
-  sauvegarde :
-  - égales → mise à jour avec `expectedVersion` ;
+- **D2. Écraser avec verrou.** La **révision** Drive (`headRevisionId`) du
+  fichier est comparée à celle que **cet appareil** a mémorisée à sa
+  dernière sauvegarde :
+  - égales → mise à jour avec `expectedRevision` ;
   - différentes, ou jamais sauvegardé depuis cet appareil/ce compte alors
     qu'un fichier existe → **confirmation** « Une sauvegarde existe déjà,
     elle sera remplacée », puis mise à jour avec la version lue ;
   - `modifiedElsewhere` pendant l'envoi → retour à la confirmation.
   Aucune sauvegarde n'écrase silencieusement une autre.
+  *Correction constatée à l'essai réel (2026-12-03) :* le champ `version`
+  de Drive, retenu en 6.1 (D2), augmente aussi **tout seul** quelques
+  secondes après un envoi (v1 à la création, v2 à la relecture) : il
+  faisait demander une confirmation sans cause. `headRevisionId`,
+  `md5Checksum` et `modifiedTime` restent stables et ne changent qu'avec le
+  contenu ; on verrouille donc sur `headRevisionId` (le client Drive de
+  6.1 est adapté : `DriveFileInfo.revision`, `expectedRevision`).
 - **D3. Mémoire locale.** Dans `app_meta` (jamais dans le snapshot) :
-  identifiant du compte Google, version Drive et date (UTC) de la dernière
+  identifiant du compte Google, révision Drive et date (UTC) de la dernière
   sauvegarde réussie. Un autre compte connecté = « jamais sauvegardé ».
   Aucune table ni migration ; pas de jeton, pas d'e-mail.
 - **D4. Autorisation.** Au tap seulement : jeton sans fenêtre ; si « non

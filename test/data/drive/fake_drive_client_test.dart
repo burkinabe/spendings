@@ -26,37 +26,41 @@ void main() {
       final created = await drive.create('a.json', _bytes('{"a":1}'));
 
       expect(created.name, 'a.json');
-      expect(created.version, 1);
+      expect(created.revision, isNotEmpty);
       expect(created.size, 7);
       expect(await drive.findByName('a.json'), created);
       expect(utf8.decode(await drive.read(created.id)), '{"a":1}');
     });
 
-    test('update change le contenu et augmente la version', () async {
+    test('update change le contenu et change la révision', () async {
       final created = await drive.create('a.json', _bytes('v1'));
       final updated = await drive.update(created.id, _bytes('version 2'));
 
-      expect(updated.version, 2);
+      expect(updated.revision, isNot(created.revision));
       expect(updated.size, 9);
       expect(utf8.decode(await drive.read(created.id)), 'version 2');
     });
 
-    test('update avec la bonne expectedVersion réussit', () async {
+    test('update avec la bonne expectedRevision réussit', () async {
       final created = await drive.create('a.json', _bytes('v1'));
       final updated = await drive.update(
         created.id,
         _bytes('v2'),
-        expectedVersion: created.version,
+        expectedRevision: created.revision,
       );
-      expect(updated.version, 2);
+      expect(updated.revision, isNot(created.revision));
     });
 
-    test('update avec une version périmée : modifié ailleurs', () async {
+    test('update avec une révision périmée : modifié ailleurs', () async {
       final created = await drive.create('a.json', _bytes('v1'));
       drive.modifyExternally(created.id, _bytes('autre appareil'));
 
       await expectLater(
-        drive.update(created.id, _bytes('v2'), expectedVersion: 1),
+        drive.update(
+          created.id,
+          _bytes('v2'),
+          expectedRevision: created.revision,
+        ),
         _failure(DriveFailure.modifiedElsewhere),
       );
       expect(utf8.decode(drive.bytesOf(created.id)!), 'autre appareil');
@@ -123,14 +127,14 @@ void main() {
       id: '1',
       name: 'a',
       modifiedTime: DateTime.utc(2026),
-      version: 1,
+      revision: 'r1',
       size: 2,
     );
     final b = DriveFileInfo(
       id: '1',
       name: 'a',
       modifiedTime: DateTime.utc(2026),
-      version: 1,
+      revision: 'r1',
       size: 2,
     );
     expect(a, b);

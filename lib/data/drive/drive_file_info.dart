@@ -4,7 +4,7 @@ class DriveFileInfo {
     required this.id,
     required this.name,
     required this.modifiedTime,
-    required this.version,
+    required this.revision,
     required this.size,
   });
 
@@ -16,9 +16,11 @@ class DriveFileInfo {
   /// Dernière modification, en UTC.
   final DateTime modifiedTime;
 
-  /// Numéro de version Drive : entier qui augmente à chaque modification du
-  /// fichier. Sert de verrou optimiste (D2).
-  final int version;
+  /// Identifiant de la révision courante du contenu (`headRevisionId`) : il
+  /// change à chaque envoi de contenu et **seulement** alors. Sert de verrou
+  /// optimiste. Le champ `version` de Drive est écarté : il augmente aussi
+  /// tout seul après un envoi (constaté à l'essai réel de l'étape 6.3).
+  final String revision;
 
   /// Taille du contenu, en octets.
   final int size;
@@ -29,12 +31,12 @@ class DriveFileInfo {
       other.id == id &&
       other.name == name &&
       other.modifiedTime == modifiedTime &&
-      other.version == version &&
+      other.revision == revision &&
       other.size == size;
 
   @override
-  int get hashCode => Object.hash(id, name, modifiedTime, version, size);
+  int get hashCode => Object.hash(id, name, modifiedTime, revision, size);
 
   @override
-  String toString() => 'DriveFileInfo($name, version $version, $size octets)';
+  String toString() => 'DriveFileInfo($name, révision $revision, $size octets)';
 }

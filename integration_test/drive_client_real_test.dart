@@ -40,7 +40,7 @@ void main() {
 
     final created = await client.create(_testFile, _bytes('{"v":1}'));
     expect(created.name, _testFile);
-    expect(created.version, greaterThan(0));
+    expect(created.revision, isNotEmpty);
 
     final found = await client.findByName(_testFile);
     expect(found?.id, created.id);
@@ -49,17 +49,17 @@ void main() {
     final updated = await client.update(
       created.id,
       _bytes('{"v":2}'),
-      expectedVersion: created.version,
+      expectedRevision: created.revision,
     );
-    expect(updated.version, greaterThan(created.version));
+    expect(updated.revision, isNot(created.revision));
     expect(utf8.decode(await client.read(created.id)), '{"v":2}');
 
-    // Version périmée : « modifié ailleurs », rien n'est écrit.
+    // Révision périmée : « modifié ailleurs », rien n'est écrit.
     await expectLater(
       client.update(
         created.id,
         _bytes('{"v":3}'),
-        expectedVersion: created.version,
+        expectedRevision: created.revision,
       ),
       throwsA(
         isA<DriveException>().having(
