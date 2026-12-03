@@ -20,6 +20,9 @@ class FakeGoogleAccountService implements GoogleAccountService {
   final bool silentNeverCompletes;
   final GoogleAccount? _silentAccount;
 
+  /// Une reconnexion silencieuse est possible (compte connu du faux).
+  bool get hasSilentAccount => _silentAccount != null || silentNeverCompletes;
+
   /// Compte renvoyé par [signIn] ; ignoré si [signInFailure] est défini.
   GoogleAccount? signInResult;
   GoogleAccountFailure? signInFailure;

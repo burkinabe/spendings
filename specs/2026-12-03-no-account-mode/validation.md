@@ -60,10 +60,16 @@ Avec le build debug installé et **sans** toucher à « Se connecter » :
       se connecter ailleurs dans l'app.
 - [ ] Fermer et rouvrir l'app : les données saisies sont toujours là.
 
+- [ ] Réglages, jamais connecté : aucun sélecteur de compte Google
+      n'apparaît, même après plusieurs allers-retours entre les onglets et
+      la mise en arrière-plan de l'app (D6).
+- [ ] Connecté puis app relancée : le compte revient sans fenêtre ;
+      déconnecté puis app relancée : aucun sélecteur.
+
 ## 3. Périmètre
 
-- [x] Aucun nouveau réglage, table ni écran ; rien n'est ajouté à
-      `app_meta` ni à la base.
+- [x] Aucun nouveau réglage visible, table ni écran ; seul le repère
+      booléen `google_account_was_connected` est ajouté à `app_meta` (D6).
 - [x] Aucun appel à l'API Drive, aucun scope `drive.appdata` demandé.
 - [x] `git grep -iE "client_secret|private_key"` ne renvoie rien.
 - [x] `docs/google-cloud-setup.md` contient la règle pour l'étape 6.

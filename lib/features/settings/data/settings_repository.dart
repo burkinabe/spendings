@@ -60,6 +60,19 @@ class SettingsRepository {
   Future<void> setMobileMoneySmsEnabled(bool enabled) =>
       _db.writeMeta(mobileMoneySmsEnabledKey, enabled ? 'true' : 'false');
 
+  static const googleAccountHintKey = 'google_account_was_connected';
+
+  /// Un compte Google a déjà été connecté sur cet appareil (et pas
+  /// déconnecté depuis). Sert seulement à décider si la reconnexion
+  /// silencieuse a lieu : sur Android, elle peut afficher le sélecteur de
+  /// compte, qu'on ne montre jamais à qui ne s'est jamais connecté (étape
+  /// 5.3). Aucune donnée de compte n'est stockée.
+  Future<bool> googleAccountWasConnected() async =>
+      await _db.readMeta(googleAccountHintKey) == 'true';
+
+  Future<void> setGoogleAccountWasConnected(bool connected) =>
+      _db.writeMeta(googleAccountHintKey, connected ? 'true' : 'false');
+
   /// Devise du code [code], ou [fallbackCurrency] s'il est absent ou inconnu.
   static Currency parseCurrency(String? code) {
     if (code == null) return fallbackCurrency;

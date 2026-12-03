@@ -43,3 +43,15 @@ Chaque groupe se termine par `dart format`, `flutter analyze` et
      dossier.
 4.2. Essai réel sur le Pixel sans jamais se connecter, dérouler
      `validation.md`, pousser la branche, ouvrir la pull request.
+
+## 5. Correction : sélecteur de compte répété (D6)
+
+5.1. ✅ Repère « déjà connecté » dans `SettingsRepository`
+     (`google_account_was_connected`).
+5.2. ✅ `googleAccountProvider` : reconnexion silencieuse une seule fois, et
+     seulement si le repère est vrai ; plus de reprise au retour au premier
+     plan ; le repère suit les connexions et déconnexions.
+5.3. ✅ Tests : jamais connecté → aucune tentative ; déjà connecté → une
+     tentative ; connexion / déconnexion mettent le repère à jour.
+5.4. Vérifier sur le Pixel : ouvrir les Réglages sans compte ne montre
+     aucun sélecteur, même après plusieurs allers-retours.

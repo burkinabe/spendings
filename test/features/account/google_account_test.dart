@@ -1,10 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+import 'package:spendings/data/database/app_database.dart';
+import 'package:spendings/data/database/database_providers.dart';
 import 'package:spendings/features/account/data/google_account_providers.dart';
 import 'package:spendings/features/account/data/plugin_google_account_service.dart';
 import 'package:spendings/features/account/domain/google_account.dart';
+import 'package:spendings/features/settings/data/settings_repository.dart';
 
+import '../../helpers.dart';
 import 'fake_google_account_service.dart';
 
 const _alice = GoogleAccount(
@@ -104,33 +108,63 @@ void main() {
   });
 
   group('googleAccountProvider', () {
-    ProviderContainer containerWith(FakeGoogleAccountService service) {
+    late AppDatabase db;
+
+    ProviderContainer containerWith(
+      FakeGoogleAccountService service, {
+      bool connectedBefore = false,
+    }) {
+      db = memoryDatabase();
+      addTearDown(db.close);
       final container = ProviderContainer(
-        overrides: [googleAccountServiceProvider.overrideWithValue(service)],
+        overrides: [
+          googleAccountServiceProvider.overrideWithValue(service),
+          appDatabaseProvider.overrideWithValue(db),
+        ],
       );
       addTearDown(container.dispose);
       return container;
     }
 
-    test('reconnexion silencieuse réussie au démarrage', () async {
+    Future<void> settle() async {
+      for (var i = 0; i < 5; i++) {
+        await Future<void>.delayed(Duration.zero);
+      }
+    }
+
+    Future<void> markConnectedBefore(AppDatabase db) =>
+        db.writeMeta(SettingsRepository.googleAccountHintKey, 'true');
+
+    test(
+      'jamais connecté : aucune reconnexion, donc aucun sélecteur',
+      () async {
+        final service = FakeGoogleAccountService(silentAccount: _alice);
+        final container = containerWith(service);
+        container.listen(googleAccountProvider, (_, _) {});
+        await settle();
+
+        expect(service.silentCalls, 0);
+        expect(container.read(googleAccountProvider).value, isNull);
+      },
+    );
+
+    test('déjà connecté : reconnexion silencieuse une seule fois', () async {
       final service = FakeGoogleAccountService(silentAccount: _alice);
       final container = containerWith(service);
+      await markConnectedBefore(db);
       container.listen(googleAccountProvider, (_, _) {});
-
-      await Future<void>.delayed(Duration.zero);
-      await Future<void>.delayed(Duration.zero);
+      await settle();
 
       expect(service.silentCalls, 1);
       expect(container.read(googleAccountProvider).value, _alice);
     });
 
-    test('reconnexion silencieuse échouée : non connecté', () async {
+    test('déjà connecté mais reconnexion échouée : non connecté', () async {
       final service = FakeGoogleAccountService();
       final container = containerWith(service);
+      await markConnectedBefore(db);
       container.listen(googleAccountProvider, (_, _) {});
-
-      await Future<void>.delayed(Duration.zero);
-      await Future<void>.delayed(Duration.zero);
+      await settle();
 
       expect(service.silentCalls, 1);
       expect(container.read(googleAccountProvider).value, isNull);
@@ -142,27 +176,36 @@ void main() {
         silentAccount: _alice,
       );
       final container = containerWith(service);
+      await markConnectedBefore(db);
       container.listen(googleAccountProvider, (_, _) {});
-
-      await Future<void>.delayed(Duration.zero);
+      await settle();
 
       expect(service.silentCalls, 0);
       expect(container.read(googleAccountProvider).value, isNull);
     });
 
-    test('suit la connexion et la déconnexion', () async {
-      final service = FakeGoogleAccountService(signInResult: _alice);
-      final container = containerWith(service);
-      container.listen(googleAccountProvider, (_, _) {});
-      await Future<void>.delayed(Duration.zero);
+    test(
+      'connexion et déconnexion mettent à jour le compte et le repère',
+      () async {
+        final service = FakeGoogleAccountService(signInResult: _alice);
+        final container = containerWith(service);
+        final settings = SettingsRepository(db);
+        container.listen(googleAccountProvider, (_, _) {});
+        await settle();
+        expect(await settings.googleAccountWasConnected(), isFalse);
 
-      await service.signIn();
-      await Future<void>.delayed(Duration.zero);
-      expect(container.read(googleAccountProvider).value, _alice);
+        await service.signIn();
+        await settle();
+        expect(container.read(googleAccountProvider).value, _alice);
+        expect(await settings.googleAccountWasConnected(), isTrue);
 
-      await service.signOut();
-      await Future<void>.delayed(Duration.zero);
-      expect(container.read(googleAccountProvider).value, isNull);
-    });
+        await service.signOut();
+        await settle();
+        expect(container.read(googleAccountProvider).value, isNull);
+        expect(await settings.googleAccountWasConnected(), isFalse);
+        // Aucune reconnexion silencieuse n'a eu lieu en route.
+        expect(service.silentCalls, 0);
+      },
+    );
   });
 }

@@ -39,16 +39,17 @@ l'utilisateur où vivent ses données tant qu'il n'est pas connecté.
 
 - Nouvel écran, assistant d'accueil, carte d'invitation à se connecter
   ou tout message répété (D5).
-- Réglage « mode sans compte » stocké dans `app_meta` (D1).
+- Réglage « mode sans compte » choisi par l'utilisateur (D1). Seul un
+  repère technique « un compte a déjà été connecté » est stocké (D6).
 - Avertissement de perte de données en cas de changement de téléphone
   (à reconsidérer en 6.4, quand la restauration existera).
 - Sauvegarde, restauration, synchronisation → étape 6.
 
 ## Décisions
 
-- **D1. Rien de plus stocké.** « Sans compte » n'est pas un mode choisi :
-  c'est l'état par défaut, déduit de l'absence de connexion
-  (`googleAccountProvider` à `null`). Aucun réglage, aucune table.
+- **D1. Pas de mode « sans compte » stocké.** « Sans compte » n'est pas un
+  mode choisi : c'est l'état par défaut, déduit de l'absence de connexion
+  (`googleAccountProvider` à `null`). Une seule exception technique : D6.
 - **D2. Libellé.** Sous-titre non connecté : « Non connecté — vos données
   restent sur cet appareil » (FR) / « Not signed in — your data stays on
   this device » (EN). Remplace « l'app fonctionne sans compte », qui
@@ -63,6 +64,21 @@ l'utilisateur où vivent ses données tant qu'il n'est pas connecté.
   est invisible ailleurs.
 - **D5. Pas d'invitation.** L'utilisateur qui n'a pas de besoin de
   sauvegarde n'est jamais sollicité. La tuile reste le seul point d'entrée.
+
+- **D6. Correction trouvée à l'essai sur le Pixel : le sélecteur de compte
+  réapparaissait sans fin dans les Réglages.** Sur Android, la reconnexion
+  « légère » du plugin (`attemptLightweightAuthentication`) n'est pas
+  silencieuse : sans compte déjà autorisé, elle affiche le sélecteur de
+  compte Google. 5.2 la lançait à l'ouverture des Réglages **et** à chaque
+  retour au premier plan, donc la fermeture du sélecteur la relançait.
+  Nouvelle règle : la reconnexion n'est tentée **qu'une fois par
+  lancement**, et **seulement si un compte a déjà été connecté** sur cet
+  appareil. Un repère booléen `google_account_was_connected` (clé
+  `app_meta`, propre à l'appareil, non synchronisé, aucune donnée de
+  compte) l'enregistre : vrai après une connexion, faux après une
+  déconnexion. Jamais connecté → aucune tentative, donc aucun sélecteur
+  (D5). Plus de reprise au retour au premier plan : pour se reconnecter,
+  l'utilisateur touche « Se connecter ».
 
 ## Contexte technique
 

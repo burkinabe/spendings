@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:spendings/core/local_date.dart';
 import 'package:spendings/core/money/money.dart';
+import 'package:spendings/data/database/app_database.dart';
 import 'package:spendings/features/account/data/google_account_service.dart';
 import 'package:spendings/features/account/domain/google_account.dart';
 import 'package:spendings/features/categories/data/default_categories.dart';
@@ -13,6 +14,7 @@ import 'package:spendings/features/debts/domain/debt.dart';
 import 'package:spendings/features/mobile_money/data/sms_import_repository.dart';
 import 'package:spendings/features/mobile_money/domain/parsed_mobile_money_sms.dart';
 import 'package:spendings/features/people/data/person_repository.dart';
+import 'package:spendings/features/settings/data/settings_repository.dart';
 import 'package:spendings/features/transactions/data/transaction_repository.dart';
 import 'package:spendings/features/transactions/domain/transaction.dart';
 import 'package:spendings/features/transactions/presentation/amount_format.dart';
@@ -60,6 +62,17 @@ Future<void> _openForm(WidgetTester tester) async {
   await _tap(tester, find.byType(FloatingActionButton));
 }
 
+/// Lance l'app avec [service] ; si une reconnexion silencieuse est possible,
+/// l'appareil est marqué « déjà connecté » pour qu'elle ait bien lieu.
+Future<AppDatabase> _pump(WidgetTester tester, GoogleAccountService service) =>
+    pumpApp(
+      tester,
+      googleAccount: service,
+      seed: service is FakeGoogleAccountService && service.hasSilentAccount
+          ? (db) => SettingsRepository(db).setGoogleAccountWasConnected(true)
+          : null,
+    );
+
 void main() {
   final orange = FixtureFile.load(
     orangeFixturesPath,
@@ -69,7 +82,7 @@ void main() {
   for (final situation in _situations) {
     group('sans compte — ${situation.name}', () {
       testWidgets('ajouter une dépense puis un revenu', (tester) async {
-        final db = await pumpApp(tester, googleAccount: situation.service());
+        final db = await _pump(tester, situation.service());
 
         await _openForm(tester);
         await tester.enterText(find.byKey(_amountField), '2 500');
@@ -102,7 +115,7 @@ void main() {
       });
 
       testWidgets('dette et remboursement', (tester) async {
-        final db = await pumpApp(tester, googleAccount: situation.service());
+        final db = await _pump(tester, situation.service());
         final ali = await PersonRepository(db, () => testNow).add(name: 'Ali');
         await DebtRepository(db, () => testNow).add(
           direction: DebtDirection.owedToMe,
@@ -124,7 +137,7 @@ void main() {
       });
 
       testWidgets('tableau de bord', (tester) async {
-        final db = await pumpApp(tester, googleAccount: situation.service());
+        final db = await _pump(tester, situation.service());
         final categories = await db.select(db.categories).get();
         final repository = TransactionRepository(db, () => testNow);
         await repository.addTransaction(
@@ -155,7 +168,7 @@ void main() {
       });
 
       testWidgets('valider un SMS Mobile Money', (tester) async {
-        final db = await pumpApp(tester, googleAccount: situation.service());
+        final db = await _pump(tester, situation.service());
         final c = orange.cases.firstWhere(
           (c) => c.id == 'transfer_sent_zero_fees',
         );
@@ -180,8 +193,7 @@ void main() {
       testWidgets('démarrage non bloqué et Réglages accessibles', (
         tester,
       ) async {
-        final service = situation.service();
-        await pumpApp(tester, googleAccount: service);
+        await _pump(tester, situation.service());
 
         // L'app est affichée et utilisable : barre de navigation présente.
         expect(find.byType(NavigationBar), findsOneWidget);
