@@ -182,6 +182,25 @@ Règle pour toute fonctionnalité Drive (étape 6) :
 - Aucune invitation répétée à se connecter : la tuile des Réglages est le
   seul point d'entrée.
 
+## Client Drive (étape 6.1)
+
+- **Scope** : `https://www.googleapis.com/auth/drive.appdata`, demandé
+  **à la demande** et jamais à la connexion. Aucun jeton n'est stocké ;
+  `DriveAccess` le redemande au plugin à chaque usage, avec un seul nouvel
+  essai sur un refus 401.
+- **Consentement** : sans accès accordé, le client répond « non autorisé »
+  sans rien afficher. Seul `requestAccess()`, appelé sur un geste explicite
+  de l'utilisateur, ouvre l'écran de consentement. En mode Test, l'écran
+  « application non vérifiée » apparaît : continuer avec « Paramètres
+  avancés ».
+- **Point d'entrée** : `driveClientProvider` (`lib/features/account/`),
+  `null` sans compte. Il n'est lu que depuis `lib/features/account/` et
+  `lib/features/settings/` (garde-fou dans `no_account_journeys_test.dart`).
+- **Essai réel (manuel, hors CI)** :
+  `flutter test integration_test/drive_client_real_test.dart -d <appareil>`.
+  Deux gestes sur l'appareil : choisir le compte, accepter l'accès. Seul
+  le fichier `spendings-drive-test.json` est touché, puis supprimé.
+
 ## Pièges connus
 
 - **`DEVELOPER_ERROR` / code 10 sur Android** : package ou SHA-1 du client

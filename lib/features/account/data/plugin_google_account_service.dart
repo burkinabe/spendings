@@ -4,9 +4,11 @@ import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
 import '../../../core/google/google_config.dart';
+import '../../../data/drive/drive_access.dart';
 import '../domain/google_account.dart';
 import 'account_stream.dart';
 import 'google_account_service.dart';
+import 'plugin_drive_authorization.dart';
 
 /// Traduit une erreur du plugin en [GoogleAccountException] (D6). Le texte
 /// brut n'est jamais conservé ; seul le type d'échec l'est.
@@ -55,6 +57,7 @@ class PluginGoogleAccountService implements GoogleAccountService {
   final GoogleSignIn _plugin;
   final _changes = StreamController<GoogleAccount?>.broadcast();
   GoogleAccount? _current;
+  GoogleSignInAccount? _pluginAccount;
   Future<void>? _initialized;
 
   @override
@@ -88,7 +91,10 @@ class PluginGoogleAccountService implements GoogleAccountService {
     try {
       await _ensureInitialized();
       final account = await _plugin.attemptLightweightAuthentication();
-      if (account != null) _set(_toAccount(account));
+      if (account != null) {
+        _pluginAccount = account;
+        _set(_toAccount(account));
+      }
       return _current;
     } on Object {
       return _current;
@@ -99,7 +105,9 @@ class PluginGoogleAccountService implements GoogleAccountService {
   Future<GoogleAccount> signIn() async {
     try {
       await _ensureInitialized();
-      final account = _toAccount(await _plugin.authenticate());
+      final pluginAccount = await _plugin.authenticate();
+      _pluginAccount = pluginAccount;
+      final account = _toAccount(pluginAccount);
       _set(account);
       return account;
     } on Object catch (error) {
@@ -115,6 +123,15 @@ class PluginGoogleAccountService implements GoogleAccountService {
     } on Object {
       // Déconnecté localement quoi qu'il arrive.
     }
+    _pluginAccount = null;
     _set(null);
+  }
+
+  @override
+  DriveAuthorizationBackend? get driveAuthorization {
+    final account = _pluginAccount;
+    return account == null
+        ? null
+        : PluginDriveAuthorization(account.authorizationClient);
   }
 }

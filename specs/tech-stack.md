@@ -25,7 +25,7 @@ Application **Flutter** (Android + iOS), **local-first** : une base SQLite sur l
 | Navigation | **go_router** | Routage déclaratif, deep links |
 | Modèles | **freezed** + **json_serializable** | Immutabilité, égalité, (dé)sérialisation JSON pour la synchro |
 | Authentification | **google_sign_in** | Connexion Google native sur Android et iOS |
-| API Drive | **googleapis** (`drive/v3`) + **extension_google_sign_in_as_googleapis_auth** | Client officiel de l'API Drive |
+| API Drive | **googleapis** (`drive/v3`) + **googleapis_auth** + **http** | Client officiel de l'API Drive ; le jeton vient de `google_sign_in` (autorisation à la demande), sans l'extension `extension_google_sign_in_as_googleapis_auth` (étape 6.1, D3) |
 | i18n | **flutter_localizations** + **intl** (fichiers ARB) | Français d'abord, formats de dates et montants localisés |
 | Formats monétaires | **intl** `NumberFormat.currency` | Affichage par devise et par locale |
 | Identifiants | **uuid** (v4) | IDs générés hors-ligne, sans collision entre appareils |

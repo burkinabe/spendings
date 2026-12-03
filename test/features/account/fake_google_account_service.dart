@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:spendings/data/drive/drive_access.dart';
 import 'package:spendings/features/account/data/account_stream.dart';
 import 'package:spendings/features/account/data/google_account_service.dart';
 import 'package:spendings/features/account/domain/google_account.dart';
@@ -41,6 +42,13 @@ class FakeGoogleAccountService implements GoogleAccountService {
 
   @override
   bool get isSupported => supported;
+
+  /// Autorisation Drive du faux ; `null` tant que non fournie.
+  DriveAuthorizationBackend? backend;
+
+  @override
+  DriveAuthorizationBackend? get driveAuthorization =>
+      _current == null ? null : backend;
 
   @override
   Stream<GoogleAccount?> watch() =>
