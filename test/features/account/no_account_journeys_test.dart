@@ -219,4 +219,22 @@ void main() {
     }
     expect(offenders, isEmpty);
   });
+
+  test('le client Drive n\'est lu que par le compte et les réglages', () {
+    final offenders = <String>[];
+    for (final entity in Directory('lib').listSync(recursive: true)) {
+      if (entity is! File || !entity.path.endsWith('.dart')) continue;
+      final path = entity.path.replaceAll(r'\', '/');
+      if (path.contains('lib/features/account/') ||
+          path.contains('lib/features/settings/')) {
+        continue;
+      }
+      final source = entity.readAsStringSync();
+      if (source.contains('driveClientProvider') ||
+          source.contains('driveAccessProvider')) {
+        offenders.add(path);
+      }
+    }
+    expect(offenders, isEmpty);
+  });
 }

@@ -46,10 +46,10 @@ Chaque groupe se termine par `dart format`, `flutter analyze` et
 
 ## 4. Providers et garde-fous
 
-4.1. `driveClientProvider` dans `lib/features/account/` : `null` sans
+4.1. ✅ `driveClientProvider` dans `lib/features/account/` : `null` sans
      compte connecté, client prêt sinon (D7).
-4.2. Tests : sans compte → `null`, aucune requête ; avec compte → client.
-4.3. Le garde-fou « aucun écran hors compte ne lit le compte » reste vert ;
+4.2. ✅ Tests : sans compte → `null`, aucune requête ; avec compte → client.
+4.3. ✅ Le garde-fou « aucun écran hors compte ne lit le compte » reste vert ;
      étendre sa liste si de nouveaux noms apparaissent.
 
 ## 5. Essai réel et finalisation
