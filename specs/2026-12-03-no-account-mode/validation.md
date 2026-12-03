@@ -60,10 +60,10 @@ Avec le build debug installé et **sans** toucher à « Se connecter » :
       se connecter ailleurs dans l'app.
 - [ ] Fermer et rouvrir l'app : les données saisies sont toujours là.
 
-- [ ] Réglages, jamais connecté : aucun sélecteur de compte Google
+- [x] Réglages, jamais connecté : aucun sélecteur de compte Google
       n'apparaît, même après plusieurs allers-retours entre les onglets et
       la mise en arrière-plan de l'app (D6).
-- [ ] Connecté puis app relancée : le compte revient sans fenêtre ;
+- [x] Connecté puis app relancée : le compte revient sans fenêtre ;
       déconnecté puis app relancée : aucun sélecteur.
 
 ## 3. Périmètre

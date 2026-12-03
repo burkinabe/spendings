@@ -53,5 +53,5 @@ Chaque groupe se termine par `dart format`, `flutter analyze` et
      plan ; le repère suit les connexions et déconnexions.
 5.3. ✅ Tests : jamais connecté → aucune tentative ; déjà connecté → une
      tentative ; connexion / déconnexion mettent le repère à jour.
-5.4. Vérifier sur le Pixel : ouvrir les Réglages sans compte ne montre
+5.4. ✅ Vérifier sur le Pixel : ouvrir les Réglages sans compte ne montre
      aucun sélecteur, même après plusieurs allers-retours.
