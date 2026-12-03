@@ -43,10 +43,10 @@ Chaque groupe se termine par `dart format`, `flutter analyze` et
 
 ## 4. Essai réel et finalisation
 
-4.1. `integration_test/backup_real_test.dart` (manuel, hors CI) : cas
+4.1. ✅ `integration_test/backup_real_test.dart` (manuel, hors CI) : cas
      « modifié ailleurs » et confirmation, nettoyage du fichier (D7).
-4.2. Compléter `docs/google-cloud-setup.md` (sauvegarde manuelle,
+4.2. ✅ Compléter `docs/google-cloud-setup.md` (sauvegarde manuelle,
      consentement au tap).
-4.3. Cocher 6.3 dans `specs/roadmap.md` avec le lien vers ce dossier.
+4.3. ✅ Cocher 6.3 dans `specs/roadmap.md` avec le lien vers ce dossier.
 4.4. Essai sur le Pixel, dérouler `validation.md`, pousser la branche,
      ouvrir la pull request.

@@ -32,6 +32,7 @@ class BackupService {
     required this._exporter,
     required this._store,
     required this._accountId,
+    this.fileName = snapshotFileName,
   });
 
   final DriveClient _client;
@@ -39,6 +40,10 @@ class BackupService {
   final SnapshotExporter _exporter;
   final BackupStateStore _store;
   final String _accountId;
+
+  /// Nom du fichier distant ; ne change que pour l'essai réel manuel, qui
+  /// ne doit pas toucher la vraie sauvegarde.
+  final String fileName;
 
   /// Dernière sauvegarde réussie **pour ce compte**, sinon `null`.
   Future<BackupState?> lastBackup() async {
@@ -75,10 +80,10 @@ class BackupService {
     final snapshot = await _exporter.export();
     final bytes = snapshot.toBytes();
 
-    final remote = await _client.findByName(snapshotFileName);
+    final remote = await _client.findByName(fileName);
     final int version;
     if (remote == null) {
-      version = (await _client.create(snapshotFileName, bytes)).version;
+      version = (await _client.create(fileName, bytes)).version;
     } else {
       final last = await lastBackup();
       final known = last != null && last.version == remote.version;

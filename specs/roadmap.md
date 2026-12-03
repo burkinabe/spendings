@@ -65,7 +65,7 @@ L'ordre suit le choix : **dépenses/revenus d'abord** (en local), puis **dettes/
 
 - **6.1 Client Drive** ✅ — lire, créer et mettre à jour un fichier dans `appDataFolder`. Spec : [2026-12-03-drive-client](2026-12-03-drive-client/).
 - **6.2 Export snapshot** ✅ — sérialiser toute la base en `spendings-snapshot.json` (avec `schemaVersion`) ; tests. Spec : [2026-12-03-snapshot-export](2026-12-03-snapshot-export/).
-- **6.3 Sauvegarde manuelle** — bouton « Sauvegarder maintenant » qui téléverse le snapshot.
+- **6.3 Sauvegarde manuelle** ✅ — bouton « Sauvegarder maintenant » qui téléverse le snapshot. Spec : [2026-12-03-manual-backup](2026-12-03-manual-backup/).
 - **6.4 Restauration** — à la connexion sur un nouvel appareil, proposer de restaurer depuis Drive.
 - **6.5 Fusion** — fusion par enregistrement (*last-writer-wins* sur `updatedAt`, *tombstones*) ; tests unitaires des cas de conflit.
 - **6.6 Synchro avec verrou optimiste** — télécharger → fusionner → téléverser, avec nouvelle tentative si le fichier distant a changé.
