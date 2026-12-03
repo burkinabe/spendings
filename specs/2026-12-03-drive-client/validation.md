@@ -29,16 +29,16 @@ flutter test
 flutter build apk --debug
 ```
 
-- [ ] Formatage conforme, analyse sans aucun problème.
-- [ ] Tous les tests passent, y compris les 864 existants.
-- [ ] Les tests du client couvrent : recherche, lecture, création,
+- [x] Formatage conforme, analyse sans aucun problème.
+- [x] Tous les tests passent, y compris les 864 existants.
+- [x] Les tests du client couvrent : recherche, lecture, création,
       mise à jour, suppression, `expectedVersion` correct et périmé, et
       chaque erreur typée (401, 403, 404, 5xx, réseau).
-- [ ] Les requêtes visent toujours `appDataFolder` et le seul scope
+- [x] Les requêtes visent toujours `appDataFolder` et le seul scope
       `drive.appdata` est demandé.
-- [ ] Sans compte connecté, `driveClientProvider` vaut `null` et aucune
+- [x] Sans compte connecté, `driveClientProvider` vaut `null` et aucune
       requête n'est émise ; les parcours sans compte de 5.3 restent verts.
-- [ ] L'APK debug se construit.
+- [x] L'APK debug se construit.
 - [ ] La CI GitHub Actions est verte sur la branche (le test d'intégration
       réel n'y est pas lancé).
 
@@ -50,35 +50,35 @@ Avec le build debug installé, un compte listé comme utilisateur de test et
 - [ ] L'écran de consentement Google demande **uniquement** l'accès à ses
       propres données dans Drive (`drive.appdata`) ; l'écran « application
       non vérifiée » éventuel est franchi sans erreur.
-- [ ] Création de `spendings-drive-test.json`, puis `findByName` le
+- [x] Création de `spendings-drive-test.json`, puis `findByName` le
       retrouve avec le bon nom, une taille et une version.
-- [ ] Lecture : les octets relus sont identiques à ceux envoyés.
-- [ ] Mise à jour : la version augmente et la relecture donne le nouveau
+- [x] Lecture : les octets relus sont identiques à ceux envoyés.
+- [x] Mise à jour : la version augmente et la relecture donne le nouveau
       contenu.
-- [ ] Mise à jour avec une `expectedVersion` périmée : « modifié
+- [x] Mise à jour avec une `expectedVersion` périmée : « modifié
       ailleurs », le contenu distant est inchangé.
-- [ ] Suppression : le fichier n'est plus trouvé.
-- [ ] La valeur de `version` est bien présente et croissante (D2) ; sinon
+- [x] Suppression : le fichier n'est plus trouvé.
+- [x] La valeur de `version` est bien présente et croissante (D2) ; sinon
       la spec est corrigée vers `modifiedTime` avant la fusion.
 - [ ] Sans réseau (mode avion), une opération échoue en « hors-ligne », sans
       plantage.
-- [ ] Aucun fichier de test ne reste dans `appDataFolder` après l'essai.
+- [x] Aucun fichier de test ne reste dans `appDataFolder` après l'essai.
 
 ## 3. Confidentialité et périmètre
 
 - [ ] Aucun jeton, e-mail ni contenu de fichier n'est stocké, journalisé
       ni affiché.
-- [ ] Aucun écran, bouton ni texte nouveau pour l'utilisateur ; aucune
+- [x] Aucun écran, bouton ni texte nouveau pour l'utilisateur ; aucune
       table ni réglage ajouté.
 - [ ] Aucune fenêtre d'autorisation ne s'ouvre sans geste explicite de
       l'utilisateur ; l'app sans compte et l'app connectée sans Drive
       restent silencieuses.
 - [ ] `git grep -iE "client_secret|private_key"` ne renvoie rien.
-- [ ] Le tech-stack et `docs/google-cloud-setup.md` sont à jour (D3,
+- [x] Le tech-stack et `docs/google-cloud-setup.md` sont à jour (D3,
       scope demandé en 6.1).
 
 ## 4. Finalisation
 
-- [ ] `specs/roadmap.md` : 6.1 cochée avec le lien vers
+- [x] `specs/roadmap.md` : 6.1 cochée avec le lien vers
       `2026-12-03-drive-client`.
 - [ ] Pull request ouverte, CI verte.
