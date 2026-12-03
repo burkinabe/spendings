@@ -32,12 +32,12 @@ Chaque groupe se termine par `dart format`, `flutter analyze` et
 
 ## 3. Tuile dans Réglages
 
-3.1. Textes FR/EN (ARB) : titre, sous-titres, bouton, confirmation,
+3.1. ✅ Textes FR/EN (ARB) : titre, sous-titres, bouton, confirmation,
      messages de réussite et d'erreur ; `flutter gen-l10n`.
-3.2. `BackupTile` : états (jamais / date), bouton, indicateur, désactivé
+3.2. ✅ `BackupTile` : états (jamais / date), bouton, indicateur, désactivé
      pendant l'envoi, dialogue de confirmation d'écrasement (D5).
-3.3. Insérer la tuile sous `GoogleAccountTile` ; absente sans compte.
-3.4. Tests de widgets : absente sans compte, bouton → succès et date,
+3.3. ✅ Insérer la tuile sous `GoogleAccountTile` ; absente sans compte.
+3.4. ✅ Tests de widgets : absente sans compte, bouton → succès et date,
      confirmation acceptée / refusée, chaque message d'erreur, double tap
      ignoré ; l'app sans compte reste silencieuse.
 

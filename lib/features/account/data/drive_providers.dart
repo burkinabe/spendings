@@ -53,3 +53,10 @@ final backupServiceProvider = Provider<BackupService?>((ref) {
     accountId: account.id,
   );
 });
+
+/// Dernière sauvegarde réussie de ce compte sur cet appareil, ou `null`.
+/// À invalider après chaque sauvegarde.
+final backupLastProvider = FutureProvider.autoDispose<BackupState?>((ref) {
+  final service = ref.watch(backupServiceProvider);
+  return service?.lastBackup() ?? Future.value();
+});

@@ -291,5 +291,62 @@
   "accountSignedOut": "Signed out of your Google account",
   "accountErrorNetwork": "Can't sign in: check your network.",
   "accountErrorConfiguration": "Google sign-in is misconfigured. See docs/google-cloud-setup.md.",
-  "accountErrorOther": "Can't sign in. Please try again later."
+  "accountErrorOther": "Can't sign in. Please try again later.",
+  "backupTitle": "Backup",
+  "@backupTitle": {
+    "description": "Titre de la tuile de sauvegarde dans les Réglages."
+  },
+  "backupNever": "Never backed up",
+  "@backupNever": {
+    "description": "Sous-titre : aucune sauvegarde faite avec ce compte sur cet appareil."
+  },
+  "backupLast": "Last backup: {date}",
+  "@backupLast": {
+    "description": "Sous-titre : date et heure de la dernière sauvegarde.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "backupNow": "Back up now",
+  "@backupNow": {
+    "description": "Bouton de sauvegarde manuelle."
+  },
+  "backupSaving": "Backing up…",
+  "@backupSaving": {
+    "description": "Libellé pendant l'envoi."
+  },
+  "backupSuccess": "Backup complete",
+  "@backupSuccess": {
+    "description": "Message après une sauvegarde réussie."
+  },
+  "backupOverwriteTitle": "Replace the existing backup?",
+  "@backupOverwriteTitle": {
+    "description": "Titre du dialogue de confirmation d'écrasement."
+  },
+  "backupOverwriteBody": "A backup already exists in your Drive and was not last sent by this device with this account (another device, another account or a recent change). It will be replaced by this device's data.",
+  "@backupOverwriteBody": {
+    "description": "Corps du dialogue de confirmation d'écrasement."
+  },
+  "backupOverwriteConfirm": "Replace",
+  "@backupOverwriteConfirm": {
+    "description": "Bouton de confirmation d'écrasement."
+  },
+  "backupErrorOffline": "Backup failed: check your connection.",
+  "@backupErrorOffline": {
+    "description": "Erreur réseau pendant la sauvegarde."
+  },
+  "backupErrorQuota": "Backup failed: Drive limit or storage reached.",
+  "@backupErrorQuota": {
+    "description": "Quota Drive dépassé."
+  },
+  "backupErrorDenied": "Drive access denied: nothing was backed up.",
+  "@backupErrorDenied": {
+    "description": "Consentement Drive refusé ou fermé."
+  },
+  "backupErrorOther": "Backup failed. Try again later.",
+  "@backupErrorOther": {
+    "description": "Autre erreur de sauvegarde."
+  }
 }

@@ -18,6 +18,10 @@ abstract final class AppDateFormat {
   static String month(BuildContext context, DateTime date) =>
       DateFormat.yMMMM(_locale(context)).format(date);
 
+  /// « 4 déc. 2026 09:15 » (fr) / « Dec 4, 2026 9:15 AM » (en).
+  static String dateTime(BuildContext context, DateTime date) =>
+      DateFormat.yMMMd(_locale(context)).add_jm().format(date);
+
   static String _locale(BuildContext context) =>
       Localizations.localeOf(context).toLanguageTag();
 }

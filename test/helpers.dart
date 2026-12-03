@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart' show DatabaseConnection;
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -48,7 +49,8 @@ void closeAfterUnmount(WidgetTester tester, AppDatabase db) {
 /// simule Android (vrai) ou une autre plateforme (faux). Le récepteur natif
 /// passe par [nativeSms] (par défaut un faux, file vide). Le compte Google
 /// passe par [googleAccount] (par défaut un faux non pris en charge : la
-/// tuile est alors absente des Réglages).
+/// tuile est alors absente des Réglages). [overrides] s'ajoute aux
+/// remplacements ci-dessus.
 Future<AppDatabase> pumpApp(
   WidgetTester tester, {
   Locale locale = const Locale('fr'),
@@ -58,6 +60,7 @@ Future<AppDatabase> pumpApp(
   NativeSmsChannel? nativeSms,
   GoogleAccountService? googleAccount,
   Future<void> Function(AppDatabase db)? seed,
+  List<Override> overrides = const [],
 }) async {
   final db = memoryDatabase();
   closeAfterUnmount(tester, db);
@@ -78,6 +81,7 @@ Future<AppDatabase> pumpApp(
         googleAccountServiceProvider.overrideWithValue(
           googleAccount ?? FakeGoogleAccountService(supported: false),
         ),
+        ...overrides,
       ],
       child: SpendingsApp(locale: locale),
     ),
