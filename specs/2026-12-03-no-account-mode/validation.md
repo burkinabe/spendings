@@ -48,17 +48,17 @@ flutter build apk --debug
 
 Avec le build debug installé et **sans** toucher à « Se connecter » :
 
-- [ ] Ajouter une dépense, un revenu, puis les modifier et supprimer avec
+- [x] Ajouter une dépense, un revenu, puis les modifier et supprimer avec
       « Annuler ».
-- [ ] Enregistrer une dette, y ajouter un remboursement, voir le statut et
+- [x] Enregistrer une dette, y ajouter un remboursement, voir le statut et
       le solde par personne.
-- [ ] Le tableau de bord affiche résumé, dettes et graphiques.
-- [ ] Activer la lecture des SMS (ou coller un SMS) et valider une
+- [x] Le tableau de bord affiche résumé, dettes et graphiques.
+- [x] Activer la lecture des SMS (ou coller un SMS) et valider une
       opération dans « À valider ».
-- [ ] Réglages : la tuile « Compte Google » indique que les données
+- [x] Réglages : la tuile « Compte Google » indique que les données
       restent sur l'appareil ; aucun message, carte ou fenêtre ne pousse à
       se connecter ailleurs dans l'app.
-- [ ] Fermer et rouvrir l'app : les données saisies sont toujours là.
+- [x] Fermer et rouvrir l'app : les données saisies sont toujours là.
 
 - [x] Réglages, jamais connecté : aucun sélecteur de compte Google
       n'apparaît, même après plusieurs allers-retours entre les onglets et
