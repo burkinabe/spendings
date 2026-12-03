@@ -16,10 +16,10 @@ Chaque groupe se termine par `dart format`, `flutter analyze` et
 
 ## 2. Sérialisation
 
-2.1. `Snapshot.toBytes()` : ordre des clés fixe, lignes triées par `id`
+2.1. ✅ `Snapshot.toBytes()` : ordre des clés fixe, lignes triées par `id`
      (D3).
-2.2. `Snapshot.fromBytes()` : validation stricte et erreurs typées (D5).
-2.3. Tests : aller-retour, déterminisme, champs manquants, mauvais types,
+2.2. ✅ `Snapshot.fromBytes()` : validation stricte et erreurs typées (D5).
+2.3. ✅ Tests : aller-retour, déterminisme, champs manquants, mauvais types,
      version trop récente, octets invalides, champs inconnus ignorés.
 
 ## 3. Export depuis la base

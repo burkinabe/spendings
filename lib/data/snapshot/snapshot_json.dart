@@ -18,6 +18,8 @@ final class JsonReader {
 
   final Map<String, Object?> _map;
 
+  bool has(String key) => _map.containsKey(key);
+
   Never _fail() => throw const SnapshotException(SnapshotFailure.invalid);
 
   String string(String key) {
