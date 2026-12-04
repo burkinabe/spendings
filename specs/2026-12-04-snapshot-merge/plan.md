@@ -31,8 +31,8 @@ Chaque groupe se termine par `dart format`, `flutter analyze` et
 
 ## 3. Finalisation
 
-3.1. Garde-fou : aucun fichier hors `lib/data/snapshot/` ne définit une autre
+3.1. ✅ Garde-fou : aucun fichier hors `lib/data/snapshot/` ne définit une autre
      fusion ; aucune importation de Drive ou de compte dans le fichier.
-3.2. Cocher 6.5 dans `specs/roadmap.md` avec le lien vers ce dossier ;
+3.2. ✅ Cocher 6.5 dans `specs/roadmap.md` avec le lien vers ce dossier ;
      mettre à jour `specs/tech-stack.md` si la règle d'égalité y manque.
 3.3. Dérouler `validation.md`, pousser la branche, ouvrir la pull request.

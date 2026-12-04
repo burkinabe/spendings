@@ -63,7 +63,7 @@ Validation par l'utilisateur ─▶ création d'une `transaction` (source = `sms
 ## Stratégie de synchronisation
 
 1. Chaque enregistrement porte : `id` (UUID), `updatedAt` (UTC), `deletedAt` (suppression logique, *tombstone*), `deviceId`.
-2. Synchro = **télécharger** le snapshot distant → **fusionner** enregistrement par enregistrement (*last-writer-wins* sur `updatedAt`) → **écrire** en local → **téléverser** le snapshot fusionné.
+2. Synchro = **télécharger** le snapshot distant → **fusionner** enregistrement par enregistrement (*last-writer-wins* sur `updatedAt` ; à égalité, le `deviceId` le plus grand, puis la ligne locale) → **écrire** en local → **téléverser** le snapshot fusionné.
 3. Le téléversement utilise la révision du fichier (`headRevisionId` / `modifiedTime`) : si le fichier distant a changé entre-temps, on recommence la fusion (verrou optimiste).
 4. Déclencheurs : ouverture de l'app, retour de connectivité, action manuelle « Synchroniser », et après modification (avec temporisation).
 5. Les *tombstones* sont purgés après 90 jours.

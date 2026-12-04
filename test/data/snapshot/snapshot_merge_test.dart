@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spendings/core/local_date.dart';
 import 'package:spendings/data/database/app_database.dart';
@@ -402,6 +404,45 @@ void main() {
         );
         expect(() => mergeSnapshots(_snap(), remote), invalid());
       });
+    });
+  });
+
+  group('périmètre (étape 6.5)', () {
+    Iterable<File> libFiles() =>
+        Directory('lib')
+            .listSync(recursive: true)
+            .whereType<File>()
+            .where((f) => f.path.endsWith('.dart'));
+    String norm(File f) => f.path.replaceAll(r'\', '/');
+
+    test("la fusion n'est ni redéfinie ni branchée dans l'application", () {
+      final offenders = [
+        for (final f in libFiles())
+          if (!norm(f).endsWith('lib/data/snapshot/snapshot_merge.dart') &&
+              (f.readAsStringSync().contains('mergeSnapshots') ||
+                  f.readAsStringSync().contains('mergeRows')))
+            norm(f),
+      ];
+      expect(offenders, isEmpty);
+    });
+
+    test('la fusion ne dépend ni de Drive, ni du compte, ni de la base', () {
+      final source = File('lib/data/snapshot/snapshot_merge.dart')
+          .readAsStringSync();
+      final imports = RegExp(
+        r'^import .*$',
+        multiLine: true,
+      ).allMatches(source).map((m) => m.group(0)!).toList();
+      expect(imports, hasLength(2));
+      for (final line in imports) {
+        expect(
+          line,
+          anyOf(
+            contains('snapshot.dart'),
+            contains('snapshot_validation.dart'),
+          ),
+        );
+      }
     });
   });
 }
