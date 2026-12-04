@@ -16,17 +16,17 @@ Chaque groupe se termine par `dart format`, `flutter analyze` et
 
 ## 2. Fusion du snapshot
 
-2.1. `mergeSnapshots(local, remote)` : les cinq tables, métadonnées du
+2.1. ✅ `mergeSnapshots(local, remote)` : les cinq tables, métadonnées du
      local, résultat contrôlé par `validate()` (D1, D4, D5).
-2.2. Tests : snapshots vides, un côté vide, deux appareils qui ajoutent des
+2.2. ✅ Tests : snapshots vides, un côté vide, deux appareils qui ajoutent des
      données différentes, modification concurrente, suppression
      concurrente, suppression d'un côté et modification de l'autre,
      catégorie par défaut sur les deux appareils, références croisées
      entre tables (dette ajoutée d'un côté pour une personne de l'autre).
-2.3. Propriétés : commutativité (même résultat en inversant les rôles, aux
+2.3. ✅ Propriétés : commutativité (même résultat en inversant les rôles, aux
      métadonnées près), idempotence (`merge(a, a) == a`, `merge(m, b) == m`),
      associativité sur trois appareils, entrées non modifiées.
-2.4. Incohérence : résultat invalide (référence cassée) → `SnapshotException`
+2.4. ✅ Incohérence : résultat invalide (référence cassée) → `SnapshotException`
      sans fuite de contenu.
 
 ## 3. Finalisation
