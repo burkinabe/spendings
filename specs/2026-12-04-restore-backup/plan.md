@@ -22,18 +22,18 @@ Chaque groupe se termine par `dart format`, `flutter analyze` et
 
 ## 2. Service de restauration
 
-2.1. `RestoreOutcome` : restaurée, aucune sauvegarde, confirmation requise,
+2.1. ✅ `RestoreOutcome` : restaurée, aucune sauvegarde, confirmation requise,
      accès refusé.
-2.2. `RestoreService.restore({confirmOverwrite})` : recherche, lecture,
+2.2. ✅ `RestoreService.restore({confirmOverwrite})` : recherche, lecture,
      `fromBytes`, `validate`, confirmation si données locales, application,
      mémorisation de la révision (D2, D4).
-2.3. Consentement au geste, un seul nouvel essai (D5).
-2.4. `RestoreService.findAvailable()` : vérification silencieuse, sans
+2.3. ✅ Consentement au geste, un seul nouvel essai (D5).
+2.4. ✅ `RestoreService.restoreAvailable()` : vérification silencieuse, sans
      fenêtre, `false` sur toute erreur (D1).
-2.5. Providers (`null` sans compte) ; garde-fou : aucun nouveau lecteur de
+2.5. ✅ Providers (`null` sans compte) ; garde-fou : aucun nouveau lecteur de
      `driveClientProvider` ni de ces providers hors des dossiers
      autorisés.
-2.6. Tests avec `FakeDriveClient` et base en mémoire : sans fichier,
+2.6. ✅ Tests avec `FakeDriveClient` et base en mémoire : sans fichier,
      fichier invalide, version trop récente, confirmation refusée et
      acceptée, révision mémorisée puis sauvegarde sans confirmation,
      consentement refusé / accordé, erreurs Drive, aucune fenêtre pour la
