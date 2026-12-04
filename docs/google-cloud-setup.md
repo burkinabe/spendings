@@ -201,8 +201,27 @@ Règle pour toute fonctionnalité Drive (étape 6) :
   Deux gestes sur l'appareil : choisir le compte, accepter l'accès. Seul
   le fichier `spendings-drive-test.json` est touché, puis supprimé.
 
+## Sauvegarde manuelle (étape 6.3)
+
+- **Où** : Réglages → tuile « Sauvegarde » → « Sauvegarder maintenant »,
+  visible seulement avec un compte Google connecté.
+- **Consentement** : le premier tap ouvre l'écran d'accès au dossier caché
+  de l'application (`drive.appdata`) ; jamais avant, jamais sans geste.
+- **Fichier** : `spendings-snapshot.json` dans `appDataFolder`, remplacé à
+  chaque sauvegarde. L'appareil mémorise (dans `app_meta`) la révision Drive
+  de sa dernière sauvegarde ; si le fichier distant a une autre révision, ou
+  si l'appareil n'a jamais sauvegardé avec ce compte, une confirmation
+  d'écrasement est demandée (la fusion arrive en 6.5).
+- **Essai réel (manuel, hors CI)** :
+  `flutter test integration_test/backup_real_test.dart -d <appareil>`.
+  Deux gestes sur l'appareil (compte, consentement) ; travaille sur
+  `spendings-backup-test.json` et le supprime à la fin.
+
 ## Pièges connus
 
+- **Verrou optimiste : ne pas utiliser `version`.** Le champ `version` de
+  Drive augmente aussi tout seul après un envoi. On compare
+  `headRevisionId`, stable et propre au contenu (étape 6.3).
 - **`DEVELOPER_ERROR` / code 10 sur Android** : package ou SHA-1 du client
   ne correspond pas à l'APK installé. Vérifier le package
   `com.veemit.spendings`, le SHA-1 (une autre machine ou une autre clé

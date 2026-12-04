@@ -1365,5 +1365,62 @@
   "accountErrorOther": "Connexion impossible. Réessayez plus tard.",
   "@accountErrorOther": {
     "description": "Autre erreur de connexion Google."
+  },
+  "backupTitle": "Sauvegarde",
+  "@backupTitle": {
+    "description": "Titre de la tuile de sauvegarde dans les Réglages."
+  },
+  "backupNever": "Jamais sauvegardé",
+  "@backupNever": {
+    "description": "Sous-titre : aucune sauvegarde faite avec ce compte sur cet appareil."
+  },
+  "backupLast": "Dernière sauvegarde : {date}",
+  "@backupLast": {
+    "description": "Sous-titre : date et heure de la dernière sauvegarde.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "backupNow": "Sauvegarder maintenant",
+  "@backupNow": {
+    "description": "Bouton de sauvegarde manuelle."
+  },
+  "backupSaving": "Sauvegarde en cours…",
+  "@backupSaving": {
+    "description": "Libellé pendant l'envoi."
+  },
+  "backupSuccess": "Sauvegarde terminée",
+  "@backupSuccess": {
+    "description": "Message après une sauvegarde réussie."
+  },
+  "backupOverwriteTitle": "Remplacer la sauvegarde existante ?",
+  "@backupOverwriteTitle": {
+    "description": "Titre du dialogue de confirmation d'écrasement."
+  },
+  "backupOverwriteBody": "Une sauvegarde existe déjà sur votre Drive et n'a pas été envoyée par cet appareil avec ce compte (autre appareil, autre compte ou modification récente). Elle sera remplacée par les données de cet appareil.",
+  "@backupOverwriteBody": {
+    "description": "Corps du dialogue de confirmation d'écrasement."
+  },
+  "backupOverwriteConfirm": "Remplacer",
+  "@backupOverwriteConfirm": {
+    "description": "Bouton de confirmation d'écrasement."
+  },
+  "backupErrorOffline": "Sauvegarde impossible : vérifiez votre connexion.",
+  "@backupErrorOffline": {
+    "description": "Erreur réseau pendant la sauvegarde."
+  },
+  "backupErrorQuota": "Sauvegarde impossible : limite ou espace Drive atteint.",
+  "@backupErrorQuota": {
+    "description": "Quota Drive dépassé."
+  },
+  "backupErrorDenied": "Accès à Drive refusé : la sauvegarde n'a pas été faite.",
+  "@backupErrorDenied": {
+    "description": "Consentement Drive refusé ou fermé."
+  },
+  "backupErrorOther": "Sauvegarde impossible. Réessayez plus tard.",
+  "@backupErrorOther": {
+    "description": "Autre erreur de sauvegarde."
   }
 }

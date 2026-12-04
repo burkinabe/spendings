@@ -1,9 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 
+import '../../../data/database/database_providers.dart';
 import '../../../data/drive/drive_access.dart';
 import '../../../data/drive/drive_client.dart';
 import '../../../data/drive/google_drive_client.dart';
+import '../../../data/snapshot/snapshot_exporter.dart';
+import 'backup_service.dart';
+import 'backup_state.dart';
 import 'google_account_providers.dart';
 
 /// Client HTTP des appels Drive ; un faux le remplace dans les tests.
@@ -33,4 +37,26 @@ final driveClientProvider = Provider<DriveClient?>((ref) {
     access: ref.watch(driveAccessProvider),
     httpClient: ref.watch(driveHttpClientProvider),
   );
+});
+
+/// Sauvegarde manuelle (étape 6.3), ou `null` sans compte connecté : sans
+/// compte, la sauvegarde est inactive et invisible (règle de l'étape 5.3).
+final backupServiceProvider = Provider<BackupService?>((ref) {
+  final account = ref.watch(googleAccountProvider).value;
+  final client = ref.watch(driveClientProvider);
+  if (account == null || client == null) return null;
+  return BackupService(
+    client: client,
+    access: ref.watch(driveAccessProvider),
+    exporter: ref.watch(snapshotExporterProvider),
+    store: BackupStateStore(ref.watch(appDatabaseProvider)),
+    accountId: account.id,
+  );
+});
+
+/// Dernière sauvegarde réussie de ce compte sur cet appareil, ou `null`.
+/// À invalider après chaque sauvegarde.
+final backupLastProvider = FutureProvider.autoDispose<BackupState?>((ref) {
+  final service = ref.watch(backupServiceProvider);
+  return service?.lastBackup() ?? Future.value();
 });

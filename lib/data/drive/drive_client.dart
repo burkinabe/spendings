@@ -25,12 +25,12 @@ abstract interface class DriveClient {
 
   /// Remplace le contenu du fichier [fileId].
   ///
-  /// Si [expectedVersion] est donné et que la version distante est
+  /// Si [expectedRevision] est donnée et que la révision distante est
   /// différente, lève `DriveFailure.modifiedElsewhere` sans rien écrire (D2).
   Future<DriveFileInfo> update(
     String fileId,
     Uint8List bytes, {
-    int? expectedVersion,
+    String? expectedRevision,
   });
 
   /// Supprime le fichier [fileId]. `DriveFailure.notFound` s'il n'existe pas.

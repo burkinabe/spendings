@@ -11,7 +11,7 @@ import 'drive_exception.dart';
 import 'drive_file_info.dart';
 
 /// Champs demandés à Drive : le strict nécessaire (D2 de l'étape 6.1).
-const _fileFields = 'id,name,modifiedTime,version,size';
+const _fileFields = 'id,name,modifiedTime,headRevisionId,size';
 
 /// Traduit une erreur HTTP ou réseau en [DriveException] (D5 de l'étape
 /// 6.1). Aucun texte brut de l'API n'est conservé.
@@ -99,7 +99,9 @@ class GoogleDriveClient implements DriveClient {
     name: file.name ?? '',
     modifiedTime: (file.modifiedTime ?? DateTime.fromMillisecondsSinceEpoch(0))
         .toUtc(),
-    version: int.tryParse(file.version ?? '') ?? 0,
+    revision:
+        file.headRevisionId ??
+        (file.modifiedTime?.toUtc().toIso8601String() ?? ''),
     size: int.tryParse(file.size ?? '') ?? 0,
   );
 
@@ -154,12 +156,12 @@ class GoogleDriveClient implements DriveClient {
   Future<DriveFileInfo> update(
     String fileId,
     Uint8List bytes, {
-    int? expectedVersion,
+    String? expectedRevision,
   }) => _run((api) async {
-    if (expectedVersion != null) {
+    if (expectedRevision != null) {
       final current =
           await api.files.get(fileId, $fields: _fileFields) as drive.File;
-      if (_info(current).version != expectedVersion) {
+      if (_info(current).revision != expectedRevision) {
         throw const DriveException(DriveFailure.modifiedElsewhere);
       }
     }
