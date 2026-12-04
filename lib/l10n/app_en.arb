@@ -348,5 +348,69 @@
   "backupErrorOther": "Backup failed. Try again later.",
   "@backupErrorOther": {
     "description": "Autre erreur de sauvegarde."
+  },
+  "restoreTitle": "Restore from Drive",
+  "@restoreTitle": {
+    "description": "Titre de la ligne de restauration dans les Réglages."
+  },
+  "restoreSubtitle": "Replaces this device's data with your backup",
+  "@restoreSubtitle": {
+    "description": "Sous-titre de la ligne de restauration."
+  },
+  "restoreInviteSubtitle": "A backup is available in your Drive",
+  "@restoreInviteSubtitle": {
+    "description": "Sous-titre d'invitation : appareil vide et sauvegarde trouvée."
+  },
+  "restoreButton": "Restore",
+  "@restoreButton": {
+    "description": "Bouton de restauration."
+  },
+  "restoring": "Restoring…",
+  "@restoring": {
+    "description": "Libellé pendant la restauration."
+  },
+  "restoreSuccess": "Restore complete",
+  "@restoreSuccess": {
+    "description": "Message après une restauration réussie."
+  },
+  "restoreConfirmTitle": "Replace this device's data?",
+  "@restoreConfirmTitle": {
+    "description": "Titre du dialogue de confirmation de restauration."
+  },
+  "restoreConfirmBody": "This device already has data. It will be replaced by your Drive backup. This cannot be undone.",
+  "@restoreConfirmBody": {
+    "description": "Corps du dialogue de confirmation de restauration."
+  },
+  "restoreConfirmButton": "Replace",
+  "@restoreConfirmButton": {
+    "description": "Bouton de confirmation de restauration."
+  },
+  "restoreNone": "No backup found in your Drive.",
+  "@restoreNone": {
+    "description": "Aucun fichier de sauvegarde."
+  },
+  "restoreErrorNewer": "This backup comes from a newer version of the app. Update the app.",
+  "@restoreErrorNewer": {
+    "description": "Snapshot d'une version de format plus récente."
+  },
+  "restoreErrorInvalid": "The backup is unreadable or inconsistent: nothing was changed.",
+  "@restoreErrorInvalid": {
+    "description": "Snapshot invalide."
+  },
+  "restoreErrorOffline": "Restore failed: check your connection.",
+  "@restoreErrorOffline": {
+    "description": "Erreur réseau pendant la restauration."
+  },
+  "restoreErrorQuota": "Restore failed: Drive limit reached.",
+  "@restoreErrorQuota": {
+    "description": "Quota Drive dépassé."
+  },
+  "restoreErrorDenied": "Drive access denied: nothing was restored.",
+  "@restoreErrorDenied": {
+    "description": "Consentement Drive refusé ou fermé."
+  },
+  "restoreErrorOther": "Restore failed. Try again later.",
+  "@restoreErrorOther": {
+    "description": "Autre erreur de restauration."
   }
 }
