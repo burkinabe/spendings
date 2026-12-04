@@ -7,15 +7,15 @@ Chaque groupe se termine par `dart format`, `flutter analyze` et
 
 ## 1. Contrôle et application d'un snapshot
 
-1.1. `Snapshot.validate()` : identifiants uniques et de bonne longueur,
+1.1. ✅ `Snapshot.validate()` : identifiants uniques et de bonne longueur,
      références entre tables, montants, devises ; `SnapshotException`
      typée (D3).
-1.2. `hasUserData()` sur la base : lignes utilisateur ou catégories non
+1.2. ✅ `hasUserData()` sur la base : lignes utilisateur ou catégories non
      semées (D7).
-1.3. `SnapshotRestorer.apply(snapshot)` : remplacement des cinq tables en
+1.3. ✅ `SnapshotRestorer.apply(snapshot)` : remplacement des cinq tables en
      une transaction, puis `seedDefaultCategories()` ; rien ne change en
      cas d'échec (D2, D3, D4).
-1.4. Tests : snapshot valide, chaque défaut de cohérence, rollback complet
+1.4. ✅ Tests : snapshot valide, chaque défaut de cohérence, rollback complet
      sur échec en cours d'écriture, `sms_imports` et `app_meta` intacts,
      tombstones restaurées, catégorie par défaut supprimée non recréée,
      base vide et base utilisée.
