@@ -217,6 +217,29 @@ Règle pour toute fonctionnalité Drive (étape 6) :
   Deux gestes sur l'appareil (compte, consentement) ; travaille sur
   `spendings-backup-test.json` et le supprime à la fin.
 
+## Restauration (étape 6.4)
+
+- **Où** : Réglages → ligne « Restaurer depuis Drive », sous « Sauvegarde »,
+  visible seulement avec un compte Google connecté.
+- **Invitation** : sur un appareil sans donnée saisie, si une sauvegarde
+  existe, la ligne l'annonce et son bouton devient le bouton principal. La
+  détection est **silencieuse** : elle n'utilise qu'un accès Drive déjà
+  accordé, n'ouvre jamais de fenêtre et ne montre jamais d'erreur. Sans
+  accès accordé, le bouton reste disponible : le consentement s'ouvre au tap.
+- **Effet** : les données synchronisées (catégories, personnes,
+  transactions, dettes, remboursements) sont **remplacées** par celles de la
+  sauvegarde, en une transaction ; l'historique des SMS et les réglages de
+  l'appareil ne sont pas touchés. Un appareil qui contient déjà des données
+  demande une confirmation. Le snapshot est contrôlé en entier avant la
+  moindre écriture ; un fichier invalide ou d'une version plus récente est
+  refusé sans rien changer.
+- **Après** : la révision du fichier restauré est mémorisée, la sauvegarde
+  suivante n'a pas besoin de confirmation. La fusion (6.5) remplacera ce
+  remplacement.
+- **Essai réel (manuel, hors CI)** :
+  `flutter test integration_test/restore_real_test.dart -d <appareil>` ;
+  travaille sur `spendings-restore-test.json` et le supprime à la fin.
+
 ## Pièges connus
 
 - **Verrou optimiste : ne pas utiliser `version`.** Le champ `version` de

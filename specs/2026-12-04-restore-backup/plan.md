@@ -52,11 +52,11 @@ Chaque groupe se termine par `dart format`, `flutter analyze` et
 
 ## 4. Essai réel et finalisation
 
-4.1. `integration_test/restore_real_test.dart` (manuel, hors CI) : cycle
+4.1. ✅ `integration_test/restore_real_test.dart` (manuel, hors CI) : cycle
      sauvegarde → base vide → restauration sur un fichier de test (D8).
-4.2. Compléter `docs/google-cloud-setup.md` (restauration, invitation
+4.2. ✅ Compléter `docs/google-cloud-setup.md` (restauration, invitation
      silencieuse).
-4.3. Cocher 6.4 dans `specs/roadmap.md` avec le lien vers ce dossier.
+4.3. ✅ Cocher 6.4 dans `specs/roadmap.md` avec le lien vers ce dossier.
 4.4. Essai à la main sur le Pixel (effacement des données, reconnexion,
      restauration), dérouler `validation.md`, pousser la branche, ouvrir
      la pull request.
