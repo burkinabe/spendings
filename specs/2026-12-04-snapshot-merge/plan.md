@@ -7,9 +7,9 @@ Chaque groupe se termine par `dart format`, `flutter analyze` et
 
 ## 1. Fusion d'une table
 
-1.1. Fonction générique `mergeRows` : union par `id`, choix de la ligne
+1.1. ✅ Fonction générique `mergeRows` : union par `id`, choix de la ligne
      gagnante (`updatedAt`, puis `deviceId`, puis locale) (D2, D3).
-1.2. Tests : ligne d'un seul côté, identique des deux côtés, plus récente
+1.2. ✅ Tests : ligne d'un seul côté, identique des deux côtés, plus récente
      locale / distante, égalité d'`updatedAt` départagée par `deviceId`,
      égalité totale, tombstone plus récent, modification plus récente qu'un
      tombstone.
