@@ -1422,5 +1422,69 @@
   "backupErrorOther": "Sauvegarde impossible. Réessayez plus tard.",
   "@backupErrorOther": {
     "description": "Autre erreur de sauvegarde."
+  },
+  "restoreTitle": "Restaurer depuis Drive",
+  "@restoreTitle": {
+    "description": "Titre de la ligne de restauration dans les Réglages."
+  },
+  "restoreSubtitle": "Remplace les données de cet appareil par votre sauvegarde",
+  "@restoreSubtitle": {
+    "description": "Sous-titre de la ligne de restauration."
+  },
+  "restoreInviteSubtitle": "Une sauvegarde est disponible sur votre Drive",
+  "@restoreInviteSubtitle": {
+    "description": "Sous-titre d'invitation : appareil vide et sauvegarde trouvée."
+  },
+  "restoreButton": "Restaurer",
+  "@restoreButton": {
+    "description": "Bouton de restauration."
+  },
+  "restoring": "Restauration en cours…",
+  "@restoring": {
+    "description": "Libellé pendant la restauration."
+  },
+  "restoreSuccess": "Restauration terminée",
+  "@restoreSuccess": {
+    "description": "Message après une restauration réussie."
+  },
+  "restoreConfirmTitle": "Remplacer les données de cet appareil ?",
+  "@restoreConfirmTitle": {
+    "description": "Titre du dialogue de confirmation de restauration."
+  },
+  "restoreConfirmBody": "Cet appareil contient déjà des données. Elles seront remplacées par votre sauvegarde Drive. Cette action est irréversible.",
+  "@restoreConfirmBody": {
+    "description": "Corps du dialogue de confirmation de restauration."
+  },
+  "restoreConfirmButton": "Remplacer",
+  "@restoreConfirmButton": {
+    "description": "Bouton de confirmation de restauration."
+  },
+  "restoreNone": "Aucune sauvegarde trouvée sur votre Drive.",
+  "@restoreNone": {
+    "description": "Aucun fichier de sauvegarde."
+  },
+  "restoreErrorNewer": "Cette sauvegarde vient d'une version plus récente de l'application. Mettez l'application à jour.",
+  "@restoreErrorNewer": {
+    "description": "Snapshot d'une version de format plus récente."
+  },
+  "restoreErrorInvalid": "La sauvegarde est illisible ou incohérente : rien n'a été modifié.",
+  "@restoreErrorInvalid": {
+    "description": "Snapshot invalide."
+  },
+  "restoreErrorOffline": "Restauration impossible : vérifiez votre connexion.",
+  "@restoreErrorOffline": {
+    "description": "Erreur réseau pendant la restauration."
+  },
+  "restoreErrorQuota": "Restauration impossible : limite Drive atteinte.",
+  "@restoreErrorQuota": {
+    "description": "Quota Drive dépassé."
+  },
+  "restoreErrorDenied": "Accès à Drive refusé : rien n'a été restauré.",
+  "@restoreErrorDenied": {
+    "description": "Consentement Drive refusé ou fermé."
+  },
+  "restoreErrorOther": "Restauration impossible. Réessayez plus tard.",
+  "@restoreErrorOther": {
+    "description": "Autre erreur de restauration."
   }
 }

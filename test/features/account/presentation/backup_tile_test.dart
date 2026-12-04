@@ -4,11 +4,13 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:spendings/data/database/app_database.dart';
 import 'package:spendings/data/drive/drive_access.dart';
 import 'package:spendings/data/drive/drive_client.dart';
 import 'package:spendings/data/drive/drive_exception.dart';
 import 'package:spendings/data/drive/drive_file_info.dart';
 import 'package:spendings/data/snapshot/snapshot.dart';
+import 'package:spendings/data/snapshot/snapshot_exporter.dart';
 import 'package:spendings/features/account/data/drive_providers.dart';
 import 'package:spendings/features/account/data/google_account_providers.dart';
 import 'package:spendings/features/account/domain/google_account.dart';
@@ -45,22 +47,30 @@ void main() {
   late FakeDriveClient drive;
   late _Access access;
 
+  late AppDatabase db;
+
   Future<void> openSettings(
     WidgetTester tester, {
     FakeGoogleAccountService? account,
     Locale locale = const Locale('fr'),
     Completer<void>? gate,
+    Future<void> Function(FakeDriveClient drive)? prepareDrive,
+    Future<void> Function(AppDatabase db)? prepareDb,
   }) async {
     drive = FakeDriveClient();
     access = _Access();
+    if (prepareDrive != null) await prepareDrive(drive);
     final service = account ?? FakeGoogleAccountService(silentAccount: _alice);
-    await pumpApp(
+    db = await pumpApp(
       tester,
       locale: locale,
       googleAccount: service,
-      seed: service.hasSilentAccount
-          ? (db) => SettingsRepository(db).setGoogleAccountWasConnected(true)
-          : null,
+      seed: (db) async {
+        if (service.hasSilentAccount) {
+          await SettingsRepository(db).setGoogleAccountWasConnected(true);
+        }
+        if (prepareDb != null) await prepareDb(db);
+      },
       overrides: [
         driveClientProvider.overrideWith(
           (ref) => ref.watch(googleAccountProvider).value == null
@@ -80,6 +90,7 @@ void main() {
     await openSettings(tester, account: FakeGoogleAccountService());
 
     expect(tile, findsNothing);
+    expect(find.byKey(const Key('restoreTile')), findsNothing);
     expect(drive.calls, 0);
   });
 
@@ -101,7 +112,11 @@ void main() {
     expect(find.text('Sauvegarde'), findsOneWidget);
     expect(find.text('Jamais sauvegardé'), findsOneWidget);
     expect(find.text('Sauvegarder maintenant'), findsOneWidget);
-    expect(drive.calls, 0, reason: 'aucun appel Drive sans geste');
+    expect(
+      drive.calls,
+      1,
+      reason: 'seule la vérification silencieuse de l’invitation',
+    );
     expect(access.requestCalls, 0);
   });
 
@@ -202,6 +217,231 @@ void main() {
     expect(access.requestCalls, 0);
   });
 
+  group('restauration', () {
+    final restoreTile = find.byKey(const Key('restoreTile'));
+    final restoreButton = find.byKey(const Key('restoreButton'));
+    final restoreConfirm = find.byKey(const Key('restoreConfirm'));
+
+    /// Snapshot d'un autre appareil, avec une personne « Awa ».
+    Future<Uint8List> remoteBytes() async {
+      final other = memoryDatabase();
+      addTearDown(other.close);
+      await other
+          .into(other.people)
+          .insert(
+            PeopleCompanion.insert(
+              id: '00000000-0000-0000-0000-0000000000aa',
+              name: 'Awa',
+              updatedAt: DateTime.utc(2026, 12, 3),
+              deviceId: 'autre',
+            ),
+          );
+      return (await SnapshotExporter(other).export()).toBytes();
+    }
+
+    Future<void> putRemote(FakeDriveClient drive) async {
+      await drive.create(snapshotFileName, await remoteBytes());
+    }
+
+    Future<List<String>> localNames() async => [
+      for (final p in await db.select(db.people).get()) p.name,
+    ];
+
+    Future<void> addLocal(AppDatabase db) => db
+        .into(db.people)
+        .insert(
+          PeopleCompanion.insert(
+            id: '00000000-0000-0000-0000-0000000000bb',
+            name: 'Locale',
+            updatedAt: DateTime.utc(2026, 12, 3),
+            deviceId: 'local',
+          ),
+        );
+
+    testWidgets('connecté sans sauvegarde : ligne neutre, aucune invitation', (
+      tester,
+    ) async {
+      await openSettings(tester);
+
+      expect(restoreTile, findsOneWidget);
+      expect(find.text('Restaurer depuis Drive'), findsOneWidget);
+      expect(
+        find.text('Remplace les données de cet appareil par votre sauvegarde'),
+        findsOneWidget,
+      );
+      expect(
+        find.text('Une sauvegarde est disponible sur votre Drive'),
+        findsNothing,
+      );
+      expect(access.requestCalls, 0);
+    });
+
+    testWidgets('appareil vide et sauvegarde trouvée : invitation', (
+      tester,
+    ) async {
+      await openSettings(tester, prepareDrive: putRemote);
+
+      expect(
+        find.text('Une sauvegarde est disponible sur votre Drive'),
+        findsOneWidget,
+      );
+      expect(access.requestCalls, 0, reason: 'jamais de fenêtre sans geste');
+    });
+
+    testWidgets('invitation absente quand l\u2019appareil a des données', (
+      tester,
+    ) async {
+      await openSettings(tester, prepareDrive: putRemote, prepareDb: addLocal);
+
+      expect(
+        find.text('Une sauvegarde est disponible sur votre Drive'),
+        findsNothing,
+      );
+      expect(restoreButton, findsOneWidget);
+    });
+
+    testWidgets('appareil vide : restauration sans confirmation', (
+      tester,
+    ) async {
+      await openSettings(tester, prepareDrive: putRemote);
+
+      await tester.tap(restoreButton);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Restauration terminée'), findsOneWidget);
+      expect(await localNames(), ['Awa']);
+      expect(
+        find.text('Une sauvegarde est disponible sur votre Drive'),
+        findsNothing,
+      );
+      expect(find.textContaining('Dernière sauvegarde :'), findsOneWidget);
+    });
+
+    testWidgets('données locales : confirmation, refus = rien de changé', (
+      tester,
+    ) async {
+      await openSettings(tester, prepareDrive: putRemote, prepareDb: addLocal);
+
+      await tester.tap(restoreButton);
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Remplacer les données de cet appareil ?'),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Annuler'));
+      await tester.pumpAndSettle();
+
+      expect(await localNames(), ['Locale']);
+      expect(find.text('Restauration terminée'), findsNothing);
+    });
+
+    testWidgets('données locales : confirmation acceptée', (tester) async {
+      await openSettings(tester, prepareDrive: putRemote, prepareDb: addLocal);
+
+      await tester.tap(restoreButton);
+      await tester.pumpAndSettle();
+      await tester.tap(restoreConfirm);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Restauration terminée'), findsOneWidget);
+      expect(await localNames(), ['Awa']);
+    });
+
+    testWidgets('aucune sauvegarde sur Drive', (tester) async {
+      await openSettings(tester);
+
+      await tester.tap(restoreButton);
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('Aucune sauvegarde trouvée sur votre Drive.'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('consentement refusé : message dédié, base inchangée', (
+      tester,
+    ) async {
+      await openSettings(tester, prepareDrive: putRemote);
+      access.consentGranted = false;
+      drive.failNext = DriveFailure.notAuthorized;
+
+      await tester.tap(restoreButton);
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('Accès à Drive refusé'), findsOneWidget);
+      expect(access.requestCalls, 1);
+      expect(await localNames(), isEmpty);
+    });
+
+    testWidgets('fichier illisible ou plus récent : message dédié', (
+      tester,
+    ) async {
+      await openSettings(tester, prepareDrive: putRemote);
+      final info = (await drive.findByName(snapshotFileName))!;
+
+      drive.modifyExternally(info.id, Uint8List.fromList(utf8.encode('x')));
+      await tester.tap(restoreButton);
+      await tester.pumpAndSettle();
+      expect(
+        find.text(
+          "La sauvegarde est illisible ou incohérente : rien n'a été modifié.",
+        ),
+        findsOneWidget,
+      );
+
+      final document =
+          jsonDecode(utf8.decode(await remoteBytes())) as Map<String, Object?>;
+      drive.modifyExternally(
+        info.id,
+        Uint8List.fromList(
+          utf8.encode(jsonEncode({...document, 'schemaVersion': 2})),
+        ),
+      );
+      ScaffoldMessenger.of(tester.element(tile)).hideCurrentSnackBar();
+      await tester.pumpAndSettle();
+      await tester.tap(restoreButton);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('version plus récente'), findsOneWidget);
+      expect(await localNames(), isEmpty);
+    });
+
+    testWidgets('chaque erreur Drive a son message', (tester) async {
+      await openSettings(tester, prepareDrive: putRemote);
+      final cases = {
+        DriveFailure.offline:
+            'Restauration impossible : vérifiez votre connexion.',
+        DriveFailure.quota: 'Restauration impossible : limite Drive atteinte.',
+        DriveFailure.other: 'Restauration impossible. Réessayez plus tard.',
+      };
+      for (final entry in cases.entries) {
+        drive.failNext = entry.key;
+        await tester.tap(restoreButton);
+        await tester.pumpAndSettle();
+        expect(find.text(entry.value), findsOneWidget);
+        expect(await localNames(), isEmpty);
+        ScaffoldMessenger.of(tester.element(tile)).hideCurrentSnackBar();
+        await tester.pumpAndSettle();
+      }
+      expect(access.requestCalls, 0);
+    });
+
+    testWidgets('en anglais', (tester) async {
+      await openSettings(
+        tester,
+        locale: const Locale('en'),
+        prepareDrive: putRemote,
+      );
+
+      expect(find.text('Restore from Drive'), findsOneWidget);
+      expect(find.text('A backup is available in your Drive'), findsOneWidget);
+      await tester.tap(find.text('Restore'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Restore complete'), findsOneWidget);
+    });
+  });
+
   testWidgets('pendant l’envoi : indicateur, pas de second bouton', (
     tester,
   ) async {
@@ -223,8 +463,8 @@ void main() {
     expect(drive.fileCount, 1);
     expect(
       drive.calls,
-      2,
-      reason: 'une seule sauvegarde : recherche + création',
+      3,
+      reason: 'invitation silencieuse + recherche + création',
     );
   });
 }

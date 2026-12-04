@@ -41,13 +41,13 @@ Chaque groupe se termine par `dart format`, `flutter analyze` et
 
 ## 3. Interface
 
-3.1. Textes FR/EN (ARB) : bouton, invitation, confirmation, messages ;
+3.1. ✅ Textes FR/EN (ARB) : bouton, invitation, confirmation, messages ;
      `flutter gen-l10n`.
-3.2. Bouton « Restaurer depuis Drive » dans `BackupTile`, indicateur,
+3.2. ✅ Bouton « Restaurer depuis Drive » dans `BackupTile`, indicateur,
      confirmation d'écrasement, snackbars (D6).
-3.3. Invitation quand l'appareil est vide et qu'un snapshot est trouvé
+3.3. ✅ Invitation quand l'appareil est vide et qu'un snapshot est trouvé
      silencieusement (D1).
-3.4. Tests de widgets : bouton, invitation présente/absente, confirmation,
+3.4. ✅ Tests de widgets : bouton, invitation présente/absente, confirmation,
      chaque message, absence sans compte, tuile qui se met à jour.
 
 ## 4. Essai réel et finalisation
