@@ -5,56 +5,56 @@ import '../../../core/format/date_format.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../data/drive/drive_exception.dart';
 import '../../../data/snapshot/snapshot_exception.dart';
-import '../data/backup_service.dart';
 import '../data/drive_providers.dart';
 import '../data/restore_service.dart';
+import '../data/sync_service.dart';
 
-/// Tuiles « Sauvegarde » et « Restaurer depuis Drive » des Réglages (D5 de
-/// l'étape 6.3, D1 et D6 de l'étape 6.4) : bouton « Sauvegarder maintenant »,
-/// dernière sauvegarde, bouton de restauration et invitation à restaurer sur
-/// un appareil vide. Absentes sans compte connecté (règle de l'étape 5.3).
-class BackupTile extends ConsumerStatefulWidget {
-  const BackupTile({super.key});
+/// Tuiles « Synchronisation » et « Restaurer depuis Drive » des Réglages
+/// (D4 de l'étape 6.6, D1 et D6 de l'étape 6.4) : bouton « Synchroniser »,
+/// dernière synchronisation, bouton de restauration et invitation à restaurer
+/// sur un appareil vide. Absentes sans compte connecté (règle de l'étape 5.3).
+class SyncTile extends ConsumerStatefulWidget {
+  const SyncTile({super.key});
 
   @override
-  ConsumerState<BackupTile> createState() => _BackupTileState();
+  ConsumerState<SyncTile> createState() => _SyncTileState();
 }
 
-class _BackupTileState extends ConsumerState<BackupTile> {
+class _SyncTileState extends ConsumerState<SyncTile> {
   _Action? _action;
 
   bool get _busy => _action != null;
 
   @override
   Widget build(BuildContext context) {
-    if (ref.watch(backupServiceProvider) == null) {
+    if (ref.watch(syncServiceProvider) == null) {
       return const SizedBox.shrink();
     }
     final l10n = context.l10n;
-    final last = ref.watch(backupLastProvider).value;
+    final last = ref.watch(syncLastProvider).value;
     final invite = ref.watch(restoreAvailableProvider).value ?? false;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         ListTile(
-          key: const Key('backupTile'),
-          leading: const Icon(Icons.cloud_upload_outlined),
-          title: Text(l10n.backupTitle),
+          key: const Key('syncTile'),
+          leading: const Icon(Icons.sync),
+          title: Text(l10n.syncTitle),
           subtitle: Text(
-            _action == _Action.backup
-                ? l10n.backupSaving
+            _action == _Action.sync
+                ? l10n.syncing
                 : last == null
-                ? l10n.backupNever
-                : l10n.backupLast(
+                ? l10n.syncNever
+                : l10n.syncLast(
                     AppDateFormat.dateTime(context, last.savedAt.toLocal()),
                   ),
           ),
-          trailing: _action == _Action.backup
+          trailing: _action == _Action.sync
               ? const _Spinner()
               : FilledButton.tonal(
-                  key: const Key('backupNowButton'),
-                  onPressed: _busy ? null : _backup,
-                  child: Text(l10n.backupNow),
+                  key: const Key('syncNowButton'),
+                  onPressed: _busy ? null : _sync,
+                  child: Text(l10n.syncNow),
                 ),
         ),
         ListTile(
@@ -80,11 +80,11 @@ class _BackupTileState extends ConsumerState<BackupTile> {
     );
   }
 
-  /// Sauvegarde sur geste de l'utilisateur ; un second appui est ignoré
-  /// pendant l'envoi.
-  Future<void> _backup() async {
+  /// Synchro sur geste de l'utilisateur ; un second appui est ignoré pendant
+  /// l'opération.
+  Future<void> _sync() async {
     if (_busy) return;
-    final service = ref.read(backupServiceProvider);
+    final service = ref.read(syncServiceProvider);
     if (service == null) return;
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
@@ -92,63 +92,36 @@ class _BackupTileState extends ConsumerState<BackupTile> {
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text(message)));
 
-    setState(() => _action = _Action.backup);
+    setState(() => _action = _Action.sync);
     try {
-      var outcome = await service.backup();
-      if (outcome == BackupOutcome.confirmationRequired) {
-        // L'indicateur s'arrête pendant la question posée à l'utilisateur.
-        if (!mounted) return;
-        setState(() => _action = null);
-        if (!await _confirmOverwrite() || !mounted) return;
-        setState(() => _action = _Action.backup);
-        outcome = await service.backup(confirmOverwrite: true);
+      switch (await service.sync()) {
+        case SyncOutcome.synced:
+          ref
+            ..invalidate(syncLastProvider)
+            ..invalidate(restoreAvailableProvider);
+          say(l10n.syncSuccess);
+        case SyncOutcome.retryLater:
+          say(l10n.syncRetryLater);
+        case SyncOutcome.accessDenied:
+          say(l10n.syncErrorDenied);
       }
-      switch (outcome) {
-        case BackupOutcome.saved:
-          ref.invalidate(backupLastProvider);
-          say(l10n.backupSuccess);
-        case BackupOutcome.accessDenied:
-          say(l10n.backupErrorDenied);
-        case BackupOutcome.confirmationRequired:
-          // Modifié une seconde fois pendant la confirmation : on ne boucle
-          // pas, l'utilisateur relance.
-          say(l10n.backupErrorOther);
-      }
+    } on SnapshotException catch (error) {
+      say(switch (error.failure) {
+        SnapshotFailure.unsupportedVersion => l10n.syncErrorNewer,
+        SnapshotFailure.invalid => l10n.syncErrorInvalid,
+      });
     } on DriveException catch (error) {
       say(switch (error.failure) {
-        DriveFailure.offline => l10n.backupErrorOffline,
-        DriveFailure.quota => l10n.backupErrorQuota,
-        DriveFailure.notAuthorized => l10n.backupErrorDenied,
-        _ => l10n.backupErrorOther,
+        DriveFailure.offline => l10n.syncErrorOffline,
+        DriveFailure.quota => l10n.syncErrorQuota,
+        DriveFailure.notAuthorized => l10n.syncErrorDenied,
+        _ => l10n.syncErrorOther,
       });
     } on Object {
-      say(l10n.backupErrorOther);
+      say(l10n.syncErrorOther);
     } finally {
       if (mounted) setState(() => _action = null);
     }
-  }
-
-  Future<bool> _confirmOverwrite() async {
-    final l10n = context.l10n;
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.backupOverwriteTitle),
-        content: Text(l10n.backupOverwriteBody),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: Text(l10n.commonCancel),
-          ),
-          FilledButton(
-            key: const Key('backupOverwriteConfirm'),
-            onPressed: () => Navigator.of(context).pop(true),
-            child: Text(l10n.backupOverwriteConfirm),
-          ),
-        ],
-      ),
-    );
-    return confirmed == true;
   }
 
   /// Restauration sur geste de l'utilisateur (D1 de l'étape 6.4).
@@ -175,7 +148,7 @@ class _BackupTileState extends ConsumerState<BackupTile> {
       switch (outcome) {
         case RestoreOutcome.restored:
           ref
-            ..invalidate(backupLastProvider)
+            ..invalidate(syncLastProvider)
             ..invalidate(restoreAvailableProvider);
           say(l10n.restoreSuccess);
         case RestoreOutcome.noBackup:
@@ -228,7 +201,7 @@ class _BackupTileState extends ConsumerState<BackupTile> {
   }
 }
 
-enum _Action { backup, restore }
+enum _Action { sync, restore }
 
 class _Spinner extends StatelessWidget {
   const _Spinner();

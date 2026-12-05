@@ -232,7 +232,6 @@ void main() {
       final source = entity.readAsStringSync();
       if (source.contains('driveClientProvider') ||
           source.contains('driveAccessProvider') ||
-          source.contains('backupServiceProvider') ||
           source.contains('restoreServiceProvider') ||
           source.contains('restoreAvailableProvider') ||
           source.contains('syncServiceProvider') ||

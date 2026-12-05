@@ -35,12 +35,12 @@ Chaque groupe se termine par `dart format`, `flutter analyze` et
 
 ## 3. Interface
 
-3.1. Textes FR/EN (ARB) : « Synchroniser », messages, suppression des textes
+3.1. ✅ Textes FR/EN (ARB) : « Synchroniser », messages, suppression des textes
      de sauvegarde devenus inutiles ; `flutter gen-l10n`.
-3.2. Retrait de `BackupService`, `backupServiceProvider`, `backupLastProvider`
+3.2. ✅ Retrait de `BackupService`, `backupServiceProvider`, `backupLastProvider`
      et de leurs tests (repris par `SyncService`). `BackupTile` : bouton « Synchroniser », indicateur, date de dernière
      synchro, snackbars ; « Restaurer » et l'invitation inchangés.
-3.3. Tests de widgets : synchro réussie, chaque message, bouton désactivé en
+3.3. ✅ Tests de widgets : synchro réussie, chaque message, bouton désactivé en
      cours, absence sans compte, textes FR et EN.
 
 ## 4. Essai réel et finalisation
