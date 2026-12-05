@@ -12,6 +12,7 @@ import 'package:spendings/features/account/data/backup_service.dart';
 import 'package:spendings/features/account/data/drive_providers.dart';
 import 'package:spendings/features/account/data/google_account_providers.dart';
 import 'package:spendings/features/account/data/restore_service.dart';
+import 'package:spendings/features/account/data/sync_service.dart';
 import 'package:spendings/features/account/domain/google_account.dart';
 
 import '../../helpers.dart';
@@ -295,6 +296,47 @@ void main() {
       await settle();
 
       expect(container.read(restoreServiceProvider), isNull);
+    });
+  });
+
+  group('syncServiceProvider', () {
+    test('sans compte : null, aucune dernière synchro', () async {
+      final container = containerWith(FakeGoogleAccountService());
+      await settle();
+
+      expect(container.read(syncServiceProvider), isNull);
+      expect(await container.read(syncLastProvider.future), isNull);
+      expect(requests, isEmpty);
+    });
+
+    test('compte connecté : service, sans appel réseau', () async {
+      final backend = _Backend(token: null);
+      final service = FakeGoogleAccountService(signInResult: _alice)
+        ..backend = backend;
+      final container = containerWith(service);
+      await settle();
+      await service.signIn();
+      await settle();
+
+      expect(container.read(syncServiceProvider), isA<SyncService>());
+      expect(await container.read(syncLastProvider.future), isNull);
+      expect(backend.promptCalls, 0);
+      expect(requests, isEmpty);
+    });
+
+    test('déconnexion : le service disparaît', () async {
+      final service = FakeGoogleAccountService(signInResult: _alice)
+        ..backend = _Backend();
+      final container = containerWith(service);
+      await settle();
+      await service.signIn();
+      await settle();
+      expect(container.read(syncServiceProvider), isNotNull);
+
+      await service.signOut();
+      await settle();
+
+      expect(container.read(syncServiceProvider), isNull);
     });
   });
 }

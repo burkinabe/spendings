@@ -415,10 +415,12 @@ void main() {
             .where((f) => f.path.endsWith('.dart'));
     String norm(File f) => f.path.replaceAll(r'\', '/');
 
-    test("la fusion n'est utilisée que dans lib/data/snapshot/", () {
+    test("la fusion n'est utilisée que par les snapshots et la synchro", () {
       final offenders = [
         for (final f in libFiles())
           if (!norm(f).contains('lib/data/snapshot/') &&
+              !norm(f)
+                  .endsWith('lib/features/account/data/sync_service.dart') &&
               (f.readAsStringSync().contains('mergeSnapshots') ||
                   f.readAsStringSync().contains('mergeRows')))
             norm(f),

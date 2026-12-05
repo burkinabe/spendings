@@ -234,7 +234,9 @@ void main() {
           source.contains('driveAccessProvider') ||
           source.contains('backupServiceProvider') ||
           source.contains('restoreServiceProvider') ||
-          source.contains('restoreAvailableProvider')) {
+          source.contains('restoreAvailableProvider') ||
+          source.contains('syncServiceProvider') ||
+          source.contains('syncLastProvider')) {
         offenders.add(path);
       }
     }

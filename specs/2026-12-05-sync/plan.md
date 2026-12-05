@@ -17,15 +17,16 @@ Chaque groupe se termine par `dart format`, `flutter analyze` et
 
 ## 2. Service de synchro
 
-2.1. `SyncOutcome` : `synced`, `retryLater`, `accessDenied`.
-2.2. `SyncService.sync()` : cycle D1 (création, lecture, validation, fusion,
+2.1. ✅ `SyncOutcome` : `synced`, `retryLater`, `accessDenied`.
+2.2. ✅ `SyncService.sync()` : cycle D1 (création, lecture, validation, fusion,
      envoi avec `expectedRevision`, trois essais sur `modifiedElsewhere`,
      écriture locale, mémorisation de `BackupState`).
-2.3. Consentement au geste, un seul nouvel essai (D1).
-2.4. Providers `syncServiceProvider` (`null` sans compte) ; retrait de
-     `BackupService` et de `backupServiceProvider` ; garde-fou
-     `no_account_journeys_test.dart` mis à jour.
-2.5. Tests avec `FakeDriveClient` et base en mémoire : sans fichier, avec
+2.3. ✅ Consentement au geste, un seul nouvel essai (D1).
+2.4. ✅ Providers `syncServiceProvider` et `syncLastProvider` (`null` sans
+     compte) ; garde-fou `no_account_journeys_test.dart` mis à jour. Le
+     retrait de `BackupService` et de `backupServiceProvider` se fait au
+     groupe 3, quand l'écran passe à la synchro (3.2).
+2.5. ✅ Tests avec `FakeDriveClient` et base en mémoire : sans fichier, avec
      fichier, fusion de saisies différentes, modification concurrente
      (fichier changé pendant l'envoi, puis succès au 2e et 3e essai, puis
      `retryLater`), fichier illisible / trop récent / incohérent, hors-ligne,
@@ -36,7 +37,8 @@ Chaque groupe se termine par `dart format`, `flutter analyze` et
 
 3.1. Textes FR/EN (ARB) : « Synchroniser », messages, suppression des textes
      de sauvegarde devenus inutiles ; `flutter gen-l10n`.
-3.2. `BackupTile` : bouton « Synchroniser », indicateur, date de dernière
+3.2. Retrait de `BackupService`, `backupServiceProvider`, `backupLastProvider`
+     et de leurs tests (repris par `SyncService`). `BackupTile` : bouton « Synchroniser », indicateur, date de dernière
      synchro, snackbars ; « Restaurer » et l'invitation inchangés.
 3.3. Tests de widgets : synchro réussie, chaque message, bouton désactivé en
      cours, absence sans compte, textes FR et EN.
