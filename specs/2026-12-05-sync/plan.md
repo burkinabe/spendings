@@ -45,11 +45,11 @@ Chaque groupe se termine par `dart format`, `flutter analyze` et
 
 ## 4. Essai réel et finalisation
 
-4.1. `integration_test/sync_real_test.dart` (manuel, hors CI) : deux appareils
+4.1. ✅ `integration_test/sync_real_test.dart` (manuel, hors CI) : deux appareils
      simulés sur `spendings-sync-test.json` (D6) ; retrait de
      `backup_real_test.dart`.
-4.2. Mettre à jour `docs/google-cloud-setup.md` (synchro, essai réel).
-4.3. Cocher 6.6 dans `specs/roadmap.md` avec le lien vers ce dossier ;
+4.2. ✅ Mettre à jour `docs/google-cloud-setup.md` (synchro, essai réel).
+4.3. ✅ Cocher 6.6 dans `specs/roadmap.md` avec le lien vers ce dossier ;
      `specs/tech-stack.md` si besoin.
-4.4. Essai à la main sur le Pixel, dérouler `validation.md`, pousser la
+4.4. ✅ Essai à la main sur le Pixel, dérouler `validation.md`, pousser la
      branche, ouvrir la pull request.
