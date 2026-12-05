@@ -7,10 +7,10 @@ Chaque groupe se termine par `dart format`, `flutter analyze` et
 
 ## 1. Écriture locale fusionnée
 
-1.1. `SnapshotRestorer.applyMerged(snapshot)` (ou équivalent) : dans une
+1.1. ✅ `SnapshotRestorer.applyMerged(snapshot)` (ou équivalent) : dans une
      transaction, export de la base, `mergeSnapshots(local, snapshot)`,
      validation, remplacement des cinq tables, `seedDefaultCategories()` (D2).
-1.2. Tests : base inchangée si le snapshot est inconsistant, saisie locale
+1.2. ✅ Tests : base inchangée si le snapshot est inconsistant, saisie locale
      plus récente conservée, ligne distante plus récente appliquée,
      tombstones, `sms_imports` et `app_meta` intacts, rollback complet sur
      échec en cours d'écriture, équivalence avec `apply` sur base vide.

@@ -3,6 +3,8 @@ import 'package:drift/drift.dart';
 import '../../features/categories/data/default_categories.dart';
 import '../database/app_database.dart';
 import 'snapshot.dart';
+import 'snapshot_exporter.dart';
+import 'snapshot_merge.dart';
 import 'snapshot_validation.dart';
 
 /// Applique un [Snapshot] à la base locale (étape 6.4).
@@ -45,24 +47,44 @@ class SnapshotRestorer {
   /// base inchangée.
   Future<void> apply(Snapshot snapshot) async {
     snapshot.validate();
+    await _db.transaction(() => _replaceAll(snapshot));
+  }
+
+  /// Écrit [snapshot] **fusionné avec l'état actuel de la base** (étape 6.6,
+  /// D2).
+  ///
+  /// Dans une seule transaction : relit la base, la fusionne avec [snapshot]
+  /// (`mergeSnapshots`, la ligne la plus récente gagne) puis remplace les cinq
+  /// tables. Une saisie faite pendant que [snapshot] voyageait sur le réseau
+  /// est donc conservée, au lieu d'être écrasée.
+  ///
+  /// Même contrat d'échec que [apply] : snapshot incohérent ou fusion
+  /// incohérente = `SnapshotException(invalid)`, rien n'est écrit.
+  Future<void> applyMerged(Snapshot snapshot) async {
+    snapshot.validate();
     await _db.transaction(() async {
-      await _db.delete(_db.categories).go();
-      await _db.delete(_db.people).go();
-      await _db.delete(_db.transactions).go();
-      await _db.delete(_db.debts).go();
-      await _db.delete(_db.repayments).go();
-      await _db.batch((batch) {
-        batch
-          ..insertAll(_db.categories, snapshot.categories)
-          ..insertAll(_db.people, snapshot.people)
-          ..insertAll(_db.transactions, snapshot.transactions)
-          ..insertAll(_db.debts, snapshot.debts)
-          ..insertAll(_db.repayments, snapshot.repayments);
-      });
-      // Catégories par défaut absentes du snapshot (D4) : insertion sans
-      // écrasement, sans recréer celles que l'utilisateur a supprimées
-      // (leur ligne tombstone vient d'être restaurée).
-      await _db.seedDefaultCategories();
+      final local = await SnapshotExporter(_db).export();
+      await _replaceAll(mergeSnapshots(local, snapshot));
     });
+  }
+
+  Future<void> _replaceAll(Snapshot snapshot) async {
+    await _db.delete(_db.categories).go();
+    await _db.delete(_db.people).go();
+    await _db.delete(_db.transactions).go();
+    await _db.delete(_db.debts).go();
+    await _db.delete(_db.repayments).go();
+    await _db.batch((batch) {
+      batch
+        ..insertAll(_db.categories, snapshot.categories)
+        ..insertAll(_db.people, snapshot.people)
+        ..insertAll(_db.transactions, snapshot.transactions)
+        ..insertAll(_db.debts, snapshot.debts)
+        ..insertAll(_db.repayments, snapshot.repayments);
+    });
+    // Catégories par défaut absentes du snapshot (D4) : insertion sans
+    // écrasement, sans recréer celles que l'utilisateur a supprimées (leur
+    // ligne tombstone vient d'être écrite).
+    await _db.seedDefaultCategories();
   }
 }
