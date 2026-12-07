@@ -31,7 +31,7 @@ flutter build apk --debug
 
 - [x] Formatage conforme, analyse sans aucun problème.
 - [x] Tous les tests passent, y compris les existants.
-- [ ] La CI GitHub Actions est verte sur la branche.
+- [x] La CI GitHub Actions est verte sur la branche.
 
 ## 2. État du coordinateur (tests, temps simulé)
 
@@ -78,4 +78,4 @@ flutter build apk --debug
 
 - [x] `specs/roadmap.md` : 6.8 cochée avec le lien vers
       `2026-12-08-sync-status`.
-- [ ] Pull request ouverte, CI verte.
+- [x] Pull request ouverte, CI verte.
