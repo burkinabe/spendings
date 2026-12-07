@@ -130,7 +130,7 @@ void main() {
 
     expect(find.text('Synchronisation terminée'), findsOneWidget);
     expect(find.text('Jamais synchronisé'), findsNothing);
-    expect(find.textContaining('Dernière synchronisation :'), findsOneWidget);
+    expect(find.text("Synchronisé à l'instant"), findsOneWidget);
     expect(drive.fileCount, 1);
     final info = (await drive.findByName(snapshotFileName))!;
     expect(Snapshot.fromBytes(drive.bytesOf(info.id)!).deviceId, isNotEmpty);
@@ -145,7 +145,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Sync complete'), findsOneWidget);
-    expect(find.textContaining('Last sync:'), findsOneWidget);
+    expect(find.text('Synced just now'), findsOneWidget);
   });
 
   testWidgets('fichier d’un autre appareil : fusion sans confirmation', (
@@ -374,7 +374,7 @@ void main() {
         find.text('Une sauvegarde est disponible sur votre Drive'),
         findsNothing,
       );
-      expect(find.textContaining('Dernière synchronisation :'), findsOneWidget);
+      expect(find.text("Synchronisé à l'instant"), findsOneWidget);
     });
 
     testWidgets('données locales : confirmation, refus = rien de changé', (
