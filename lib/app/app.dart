@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../features/account/presentation/auto_sync_host.dart';
 import '../features/mobile_money/presentation/mobile_money_sms_listener.dart';
 import '../l10n/app_localizations.dart';
 import 'router.dart';
@@ -34,8 +35,11 @@ class SpendingsApp extends ConsumerWidget {
       localeResolutionCallback: resolveLocale,
       routerConfig: ref.watch(routerProvider),
       // Réception des SMS Mobile Money, active sur toute l'app (étape 4.7).
-      builder: (context, child) =>
-          MobileMoneySmsListener(child: child ?? const SizedBox.shrink()),
+      // Synchro automatique avec Drive, active seulement après une première
+      // synchro manuelle (étape 6.7).
+      builder: (context, child) => AutoSyncHost(
+        child: MobileMoneySmsListener(child: child ?? const SizedBox.shrink()),
+      ),
     );
   }
 }

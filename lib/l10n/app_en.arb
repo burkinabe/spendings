@@ -302,6 +302,8 @@
       }
     }
   },
+  "autoSyncTitle": "Automatic sync",
+  "autoSyncSubtitle": "Syncs in the background while the app is open",
   "syncNow": "Sync now",
   "syncing": "Syncing…",
   "syncSuccess": "Sync complete",

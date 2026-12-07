@@ -49,6 +49,7 @@ dependencies:
   googleapis: ^19.0.0
   googleapis_auth: ^2.4.0
   http: ^1.6.0
+  connectivity_plus: ^7.3.2
 
 dev_dependencies:
   flutter_test:

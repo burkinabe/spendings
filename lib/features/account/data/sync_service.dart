@@ -61,6 +61,13 @@ class SyncService {
     return state != null && state.accountId == _accountId ? state : null;
   }
 
+  /// Empreinte du contenu local actuel (étape 6.7, D5).
+  Future<String> currentFingerprint() async =>
+      snapshotFingerprint(await _exporter.export());
+
+  /// Empreinte du contenu à la dernière synchro réussie de ce compte.
+  Future<String?> lastFingerprint() => _store.readFingerprint(_accountId);
+
   /// Synchronise la base locale avec le fichier Drive.
   ///
   /// - Pas de fichier distant : création.
