@@ -69,7 +69,7 @@ L'ordre suit le choix : **dépenses/revenus d'abord** (en local), puis **dettes/
 - **6.4 Restauration** ✅ — à la connexion sur un nouvel appareil, proposer de restaurer depuis Drive. Spec : [2026-12-04-restore-backup](2026-12-04-restore-backup/).
 - **6.5 Fusion** ✅ — fusion par enregistrement (*last-writer-wins* sur `updatedAt`, *tombstones*) ; tests unitaires des cas de conflit. Spec : [2026-12-04-snapshot-merge](2026-12-04-snapshot-merge/).
 - **6.6 Synchro avec verrou optimiste** ✅ — télécharger → fusionner → téléverser, avec nouvelle tentative si le fichier distant a changé. Spec : [2026-12-05-sync](2026-12-05-sync/).
-- **6.7 Synchro automatique** — au démarrage, au retour du réseau, et après modification (temporisée).
+- **6.7 Synchro automatique** ✅ — au démarrage, au retour du réseau, et après modification (temporisée). Spec : [2026-12-07-auto-sync](2026-12-07-auto-sync/).
 - **6.8 État de synchro** — indicateur « Synchronisé il y a X min » / erreur / hors-ligne.
 - **6.9 Purge des tombstones** — suppression des enregistrements supprimés depuis plus de 90 jours.
 
