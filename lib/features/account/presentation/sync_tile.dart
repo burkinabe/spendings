@@ -1,15 +1,18 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/clock.dart';
 import '../../../core/format/date_format.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../data/database/database_providers.dart';
 import '../../../data/drive/drive_exception.dart';
 import '../../../data/snapshot/snapshot_exception.dart';
+import '../data/auto_sync_coordinator.dart';
 import '../data/backup_state.dart';
 import '../data/drive_providers.dart';
 import '../data/restore_service.dart';
 import '../data/sync_service.dart';
+import 'sync_status_text.dart';
 
 /// Tuiles « Synchronisation » et « Restaurer depuis Drive » des Réglages
 /// (D4 de l'étape 6.6, D1 et D6 de l'étape 6.4) : bouton « Synchroniser »,
@@ -35,6 +38,14 @@ class _SyncTileState extends ConsumerState<SyncTile> {
     final l10n = context.l10n;
     final last = ref.watch(syncLastProvider).value;
     final invite = ref.watch(restoreAvailableProvider).value ?? false;
+    // État détaillé seulement quand la synchro automatique est active (D2 de
+    // l'étape 6.8) ; sinon la tuile reste celle de la 6.6.
+    final active = ref.watch(autoSyncActiveProvider);
+    final status = active
+        ? ref.watch(syncStatusProvider).value ?? SyncStatus.synced
+        : SyncStatus.synced;
+    if (active) ref.watch(minuteTickProvider);
+    final retry = active && syncStatusNeedsAction(status);
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -45,6 +56,13 @@ class _SyncTileState extends ConsumerState<SyncTile> {
           subtitle: Text(
             _action == _Action.sync
                 ? l10n.syncing
+                : active
+                ? syncStatusText(
+                    context,
+                    status,
+                    savedAt: last?.savedAt,
+                    now: ref.watch(clockProvider)(),
+                  )
                 : last == null
                 ? l10n.syncNever
                 : l10n.syncLast(
@@ -56,7 +74,7 @@ class _SyncTileState extends ConsumerState<SyncTile> {
               : FilledButton.tonal(
                   key: const Key('syncNowButton'),
                   onPressed: _busy ? null : _sync,
-                  child: Text(l10n.syncNow),
+                  child: Text(retry ? l10n.syncRetry : l10n.syncNow),
                 ),
         ),
         // Proposée seulement une fois la première synchro réussie (D2 de
@@ -107,7 +125,9 @@ class _SyncTileState extends ConsumerState<SyncTile> {
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text(message)));
 
+    final coordinator = ref.read(autoSyncCoordinatorProvider);
     setState(() => _action = _Action.sync);
+    coordinator.onManualSyncStarted();
     try {
       switch (await service.sync()) {
         case SyncOutcome.synced:
@@ -117,23 +137,30 @@ class _SyncTileState extends ConsumerState<SyncTile> {
             ..invalidate(restoreAvailableProvider);
           say(l10n.syncSuccess);
         case SyncOutcome.retryLater:
+          coordinator.onManualSyncFailed(
+            const DriveException(DriveFailure.other),
+          );
           say(l10n.syncRetryLater);
         case SyncOutcome.accessDenied:
+          coordinator.onManualSyncFailed();
           say(l10n.syncErrorDenied);
       }
     } on SnapshotException catch (error) {
+      coordinator.onManualSyncFailed(error);
       say(switch (error.failure) {
         SnapshotFailure.unsupportedVersion => l10n.syncErrorNewer,
         SnapshotFailure.invalid => l10n.syncErrorInvalid,
       });
     } on DriveException catch (error) {
+      coordinator.onManualSyncFailed(error);
       say(switch (error.failure) {
         DriveFailure.offline => l10n.syncErrorOffline,
         DriveFailure.quota => l10n.syncErrorQuota,
         DriveFailure.notAuthorized => l10n.syncErrorDenied,
         _ => l10n.syncErrorOther,
       });
-    } on Object {
+    } on Object catch (error) {
+      coordinator.onManualSyncFailed(error);
       say(l10n.syncErrorOther);
     } finally {
       if (mounted) setState(() => _action = null);

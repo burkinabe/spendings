@@ -302,6 +302,14 @@
       }
     }
   },
+  "syncStatusJustNow": "Synced just now",
+  "syncStatusMinutes": "Synced {count} min ago",
+  "syncStatusHours": "Synced {count} h ago",
+  "syncStatusOffline": "Offline — resumes when the network is back",
+  "syncStatusRetrying": "Temporary problem — retrying automatically",
+  "syncStatusAccess": "Google Drive access needs renewing",
+  "syncStatusFile": "Drive file unreadable or from a newer version",
+  "syncRetry": "Retry",
   "autoSyncTitle": "Automatic sync",
   "autoSyncSubtitle": "Syncs in the background while the app is open",
   "syncNow": "Sync now",

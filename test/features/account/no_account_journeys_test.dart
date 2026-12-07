@@ -238,7 +238,9 @@ void main() {
           source.contains('syncLastProvider') ||
           source.contains('autoSyncCoordinatorProvider') ||
           source.contains('autoSyncActiveProvider') ||
-          source.contains('autoSyncOffProvider')) {
+          source.contains('autoSyncOffProvider') ||
+          source.contains('syncStatusProvider') ||
+          source.contains('minuteTickProvider')) {
         offenders.add(path);
       }
     }

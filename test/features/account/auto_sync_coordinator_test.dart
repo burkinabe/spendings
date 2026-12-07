@@ -19,7 +19,11 @@ class _Bench {
       now: clock.now,
       onFinished: () => finished++,
     );
+    coordinator.statusChanges.listen(statuses.add);
   }
+
+  /// Changements d'état reçus, dans l'ordre.
+  final statuses = <SyncStatus>[];
 
   late final AutoSyncCoordinator coordinator;
   int syncs = 0;
@@ -415,6 +419,194 @@ void main() {
       c.onManualSync();
       _tick(async, const Duration(minutes: 3));
       expect(b.syncs, 1);
+    });
+  });
+
+  group('état affiché (6.8)', () {
+    _run('état initial : synced, sans émission', (async, b, c) {
+      expect(c.status, SyncStatus.synced);
+      c.enabled = true;
+      _tick(async, const Duration(seconds: 4));
+      expect(b.statuses, isEmpty);
+    });
+
+    _run('synchro réussie : syncing puis synced', (async, b, c) {
+      b.gate = Completer<void>();
+      c.enabled = true;
+      _tick(async, const Duration(seconds: 5));
+      expect(c.status, SyncStatus.syncing);
+
+      final gate = b.gate!;
+      b.gate = null;
+      gate.complete();
+      _tick(async, _s);
+      expect(c.status, SyncStatus.synced);
+      expect(b.statuses, [SyncStatus.syncing, SyncStatus.synced]);
+    });
+
+    _run('modification sans changement réel : aucun changement detat', (
+      async,
+      b,
+      c,
+    ) {
+      c.enabled = true;
+      _tick(async, const Duration(seconds: 5));
+      b.statuses.clear();
+
+      c.onLocalChange();
+      _tick(async, const Duration(minutes: 1));
+      expect(b.statuses, isEmpty);
+    });
+
+    _run('hors-ligne : offline, puis synced au retour du réseau', (
+      async,
+      b,
+      c,
+    ) {
+      b.next = const DriveException(DriveFailure.offline);
+      c.enabled = true;
+      _tick(async, const Duration(seconds: 5));
+      expect(c.status, SyncStatus.offline);
+
+      b.next = SyncOutcome.synced;
+      c.onNetworkRestored();
+      _tick(async, _s);
+      expect(c.status, SyncStatus.synced);
+    });
+
+    for (final failure in [
+      const DriveException(DriveFailure.quota),
+      const DriveException(DriveFailure.other),
+      StateError('inattendu'),
+      SyncOutcome.retryLater,
+    ]) {
+      _run('échec temporaire ($failure) : retrying, puis synced', (
+        async,
+        b,
+        c,
+      ) {
+        b.next = failure;
+        c.enabled = true;
+        _tick(async, const Duration(seconds: 5));
+        expect(c.status, SyncStatus.retrying);
+
+        b.next = SyncOutcome.synced;
+        _tick(async, _min);
+        expect(c.status, SyncStatus.synced);
+      });
+    }
+
+    _run('accès refusé : accessNeeded, levé par une synchro manuelle', (
+      async,
+      b,
+      c,
+    ) {
+      b.next = SyncOutcome.accessDenied;
+      c.enabled = true;
+      _tick(async, const Duration(seconds: 5));
+      expect(c.status, SyncStatus.accessNeeded);
+
+      _tick(async, const Duration(hours: 1));
+      expect(c.status, SyncStatus.accessNeeded);
+
+      c.onManualSync();
+      _tick(async, _s);
+      expect(c.status, SyncStatus.synced);
+    });
+
+    _run('jeton refusé : accessNeeded', (async, b, c) {
+      b.next = const DriveException(DriveFailure.notAuthorized);
+      c.enabled = true;
+      _tick(async, const Duration(seconds: 5));
+      expect(c.status, SyncStatus.accessNeeded);
+    });
+
+    _run('fichier illisible ou plus récent : fileProblem', (async, b, c) {
+      b.next = const SnapshotException(SnapshotFailure.unsupportedVersion);
+      c.enabled = true;
+      _tick(async, const Duration(seconds: 5));
+      expect(c.status, SyncStatus.fileProblem);
+
+      c.onManualSync();
+      _tick(async, _s);
+      expect(c.status, SyncStatus.synced);
+    });
+
+    _run('synchro manuelle : syncing au départ', (async, b, c) {
+      c.onManualSyncStarted();
+      expect(c.status, SyncStatus.syncing);
+      c.onManualSync();
+      _tick(async, _s);
+      expect(c.status, SyncStatus.synced);
+    });
+
+    _run('synchro manuelle échouée : même politique que automatique', (
+      async,
+      b,
+      c,
+    ) {
+      c.enabled = true;
+      _tick(async, const Duration(seconds: 5));
+
+      c.onManualSyncStarted();
+      c.onManualSyncFailed(const DriveException(DriveFailure.offline));
+      expect(c.status, SyncStatus.offline);
+
+      c.onManualSyncStarted();
+      c.onManualSyncFailed();
+      expect(c.status, SyncStatus.accessNeeded);
+
+      c.onManualSyncStarted();
+      c.onManualSyncFailed(const SnapshotException(SnapshotFailure.invalid));
+      expect(c.status, SyncStatus.fileProblem);
+
+      c.onManualSyncStarted();
+      c.onManualSyncFailed(const DriveException(DriveFailure.quota));
+      expect(c.status, SyncStatus.retrying);
+    });
+
+    _run('échec manuel hors-ligne : le retour du réseau relance', (
+      async,
+      b,
+      c,
+    ) {
+      c.enabled = true;
+      _tick(async, const Duration(seconds: 5));
+      final before = b.syncs;
+
+      c.onManualSyncFailed(const DriveException(DriveFailure.offline));
+      c.onNetworkRestored();
+      _tick(async, _s);
+      expect(b.syncs, before + 1);
+      expect(c.status, SyncStatus.synced);
+    });
+
+    _run('échec manuel acces : la synchro automatique reste arrêtée', (
+      async,
+      b,
+      c,
+    ) {
+      c.enabled = true;
+      _tick(async, const Duration(seconds: 5));
+      final before = b.syncs;
+
+      c.onManualSyncFailed();
+      _tick(async, const Duration(hours: 1));
+      c.onResumed();
+      c.onNetworkRestored();
+      _tick(async, _s);
+      expect(b.syncs, before);
+    });
+
+    _run('désactivation : retour à synced', (async, b, c) {
+      b.next = SyncOutcome.accessDenied;
+      c.enabled = true;
+      _tick(async, const Duration(seconds: 5));
+      expect(c.status, SyncStatus.accessNeeded);
+
+      c.enabled = false;
+      _tick(async, _s);
+      expect(c.status, SyncStatus.synced);
     });
   });
 

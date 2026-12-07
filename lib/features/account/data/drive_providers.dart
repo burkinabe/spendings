@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 
@@ -122,3 +124,23 @@ final autoSyncCoordinatorProvider = Provider<AutoSyncCoordinator>((ref) {
   ref.onDispose(coordinator.dispose);
   return coordinator;
 });
+
+/// État de la synchro en direct (étape 6.8, D1) ; `synced` tant que rien n'a
+/// été tenté.
+final syncStatusProvider = StreamProvider<SyncStatus>((ref) {
+  final coordinator = ref.watch(autoSyncCoordinatorProvider);
+  final controller = StreamController<SyncStatus>();
+  final subscription = coordinator.statusChanges.listen(controller.add);
+  controller.add(coordinator.status);
+  ref.onDispose(() {
+    unawaited(subscription.cancel());
+    unawaited(controller.close());
+  });
+  return controller.stream;
+});
+
+/// Tic d'une minute pour rafraîchir « il y a X min » (étape 6.8, D4). Lié à
+/// l'écran : le minuteur s'arrête quand plus rien n'écoute.
+final minuteTickProvider = StreamProvider.autoDispose<DateTime>(
+  (ref) => Stream.periodic(const Duration(minutes: 1), (_) => DateTime.now()),
+);

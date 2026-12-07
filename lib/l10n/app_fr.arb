@@ -1383,6 +1383,48 @@
       }
     }
   },
+  "syncStatusJustNow": "Synchronisé à l'instant",
+  "@syncStatusJustNow": {
+    "description": "État de synchro : moins d'une minute après la dernière synchronisation."
+  },
+  "syncStatusMinutes": "Synchronisé il y a {count} min",
+  "@syncStatusMinutes": {
+    "description": "État de synchro : minutes écoulées depuis la dernière synchronisation.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "syncStatusHours": "Synchronisé il y a {count} h",
+  "@syncStatusHours": {
+    "description": "État de synchro : heures écoulées depuis la dernière synchronisation.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "syncStatusOffline": "Hors-ligne — reprise au retour du réseau",
+  "@syncStatusOffline": {
+    "description": "État de synchro : appareil hors-ligne."
+  },
+  "syncStatusRetrying": "Problème temporaire — nouvel essai automatique",
+  "@syncStatusRetrying": {
+    "description": "État de synchro : échec temporaire, nouvel essai programmé."
+  },
+  "syncStatusAccess": "Accès à Google Drive à renouveler",
+  "@syncStatusAccess": {
+    "description": "État de synchro : l'accès à Drive doit être renouvelé."
+  },
+  "syncStatusFile": "Fichier Drive illisible ou d'une version plus récente",
+  "@syncStatusFile": {
+    "description": "État de synchro : le fichier distant ne peut pas être lu."
+  },
+  "syncRetry": "Réessayer",
+  "@syncRetry": {
+    "description": "Bouton de reprise manuelle quand la synchro est bloquée."
+  },
   "autoSyncTitle": "Synchronisation automatique",
   "@autoSyncTitle": {
     "description": "Interrupteur de la synchro automatique avec Drive, dans les Réglages."

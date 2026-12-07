@@ -243,6 +243,23 @@ Règle pour toute fonctionnalité Drive (étape 6) :
 - **Dépendance** : `connectivity_plus` (permission `ACCESS_NETWORK_STATE`,
   ajoutée automatiquement au manifeste).
 
+### État de synchro (étape 6.8)
+
+- **Où** : sous-titre de la tuile « Synchronisation », quand la synchro
+  automatique est active (sinon : « Jamais synchronisé » ou la date de la
+  dernière synchro, comme en 6.6).
+- **États** : « Synchronisé à l'instant / il y a X min / il y a X h » (au-delà
+  de 24 h, la date), « Synchronisation en cours… », « Hors-ligne — reprise au
+  retour du réseau », « Problème temporaire — nouvel essai automatique »,
+  « Accès à Google Drive à renouveler », « Fichier Drive illisible ou d'une
+  version plus récente ». Le texte relatif se rafraîchit chaque minute.
+- **Reprise** : pour les deux derniers états, le bouton devient
+  « Réessayer » (synchro manuelle, seule à pouvoir rouvrir le consentement
+  Drive). Une synchro réussie lève le problème. Une pastille apparaît alors
+  sur l'onglet Réglages jusqu'à la reprise.
+- **En mémoire** : l'état n'est pas conservé entre deux lancements (la
+  synchro de démarrage le recalcule) ; aucune table ni migration.
+
 ## Restauration (étape 6.4)
 
 - **Où** : Réglages → ligne « Restaurer depuis Drive », sous « Synchronisation »,

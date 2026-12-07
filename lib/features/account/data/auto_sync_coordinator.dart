@@ -4,6 +4,27 @@ import '../../../data/drive/drive_exception.dart';
 import '../../../data/snapshot/snapshot_exception.dart';
 import 'sync_service.dart';
 
+/// État de la synchro, tel que l'utilisateur doit le voir (étape 6.8, D1).
+enum SyncStatus {
+  /// La dernière tentative a réussi (ou rien n'a encore été tenté).
+  synced,
+
+  /// Une synchro, automatique ou manuelle, est en cours.
+  syncing,
+
+  /// Hors-ligne : on attend le retour du réseau.
+  offline,
+
+  /// Échec temporaire : un nouvel essai est programmé.
+  retrying,
+
+  /// Accès Drive refusé ou jeton refusé : synchro automatique arrêtée.
+  accessNeeded,
+
+  /// Fichier distant illisible ou plus récent : synchro automatique arrêtée.
+  fileProblem,
+}
+
 /// Quand et pourquoi lancer une synchro automatique (étape 6.7, D1 à D5).
 ///
 /// Dart pur : les minuteurs sont ceux de la zone courante et l'horloge est
@@ -66,6 +87,21 @@ class AutoSyncCoordinator {
 
   bool get enabled => _enabled;
 
+  SyncStatus _status = SyncStatus.synced;
+  final _statusChanges = StreamController<SyncStatus>.broadcast();
+
+  /// État courant (étape 6.8, D1) : `synced` au départ.
+  SyncStatus get status => _status;
+
+  /// Émet à chaque **changement** d'état.
+  Stream<SyncStatus> get statusChanges => _statusChanges.stream;
+
+  void _setStatus(SyncStatus value) {
+    if (_disposed || value == _status) return;
+    _status = value;
+    _statusChanges.add(value);
+  }
+
   /// Active ou coupe la synchro automatique (compte connecté, déjà
   /// synchronisé une fois, interrupteur sur « activé »).
   ///
@@ -77,6 +113,7 @@ class AutoSyncCoordinator {
     _enabled = value;
     _cancelTimers();
     _pending = null;
+    _setStatus(SyncStatus.synced);
     if (!value) return;
     _halted = false;
     _waitingNetwork = false;
@@ -121,6 +158,7 @@ class AutoSyncCoordinator {
   /// les attentes sont annulées et les échecs oubliés (D1).
   void onManualSync() {
     if (_disposed) return;
+    _setStatus(SyncStatus.synced);
     _cancelTimers();
     _pending = null;
     _halted = false;
@@ -129,10 +167,42 @@ class AutoSyncCoordinator {
     _lastAttempt = _now();
   }
 
+  /// L'utilisateur lance une synchro à la main : l'état passe à `syncing`.
+  void onManualSyncStarted() => _setStatus(SyncStatus.syncing);
+
+  /// La synchro manuelle a échoué ([error] : l'exception levée, ou `null`
+  /// pour un accès refusé ou une nouvelle tentative demandée). L'état suit la
+  /// même politique que la synchro automatique (étape 6.8, D1, D3).
+  void onManualSyncFailed([Object? error]) {
+    if (_disposed) return;
+    switch (error) {
+      case null:
+        _fail(SyncStatus.accessNeeded);
+      case SnapshotException():
+        _fail(SyncStatus.fileProblem);
+      case DriveException(failure: DriveFailure.notAuthorized):
+        _fail(SyncStatus.accessNeeded);
+      case DriveException(failure: DriveFailure.offline):
+        _waitingNetwork = _enabled;
+        _setStatus(SyncStatus.offline);
+      case _:
+        if (_enabled && _backoffTimer == null) _scheduleRetry();
+        _setStatus(SyncStatus.retrying);
+    }
+  }
+
+  /// Un problème qui arrête la synchro automatique.
+  void _fail(SyncStatus problem) {
+    _halted = _enabled;
+    _cancelTimers();
+    _setStatus(problem);
+  }
+
   void dispose() {
     _disposed = true;
     _cancelTimers();
     _pending = null;
+    unawaited(_statusChanges.close());
   }
 
   bool _recentlyAttempted() {
@@ -191,27 +261,33 @@ class AutoSyncCoordinator {
       if (!_enabled || _disposed) return false;
     }
     _lastAttempt = _now();
+    _setStatus(SyncStatus.syncing);
     try {
       final outcome = await sync();
       switch (outcome) {
         case SyncOutcome.synced:
           _failures = 0;
+          _setStatus(SyncStatus.synced);
         case SyncOutcome.accessDenied:
           _halted = true;
           _cancelTimers();
+          _setStatus(SyncStatus.accessNeeded);
         case SyncOutcome.retryLater:
           _scheduleRetry();
       }
     } on SnapshotException {
       _halted = true;
       _cancelTimers();
+      _setStatus(SyncStatus.fileProblem);
     } on DriveException catch (error) {
       switch (error.failure) {
         case DriveFailure.notAuthorized:
           _halted = true;
           _cancelTimers();
+          _setStatus(SyncStatus.accessNeeded);
         case DriveFailure.offline:
           _waitingNetwork = true;
+          _setStatus(SyncStatus.offline);
         case _:
           _scheduleRetry();
       }
@@ -223,6 +299,7 @@ class AutoSyncCoordinator {
 
   /// 1, 2, 4 … minutes, plafonné à [maxBackoff].
   void _scheduleRetry() {
+    _setStatus(SyncStatus.retrying);
     _failures++;
     var delay = baseBackoff;
     for (var i = 1; i < _failures && delay < maxBackoff; i++) {
