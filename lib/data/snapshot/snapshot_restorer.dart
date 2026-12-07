@@ -5,6 +5,7 @@ import '../database/app_database.dart';
 import 'snapshot.dart';
 import 'snapshot_exporter.dart';
 import 'snapshot_merge.dart';
+import 'snapshot_purge.dart';
 import 'snapshot_validation.dart';
 
 /// Applique un [Snapshot] à la base locale (étape 6.4).
@@ -58,13 +59,21 @@ class SnapshotRestorer {
   /// tables. Une saisie faite pendant que [snapshot] voyageait sur le réseau
   /// est donc conservée, au lieu d'être écrasée.
   ///
+  /// Si [now] est fourni, les tombstones de plus de 90 jours sont retirés du
+  /// résultat avant l'écriture (étape 6.9, D4) : sans cela, les lignes encore
+  /// présentes en local feraient revenir celles que la synchro vient de
+  /// purger. Sans [now], aucune purge.
+  ///
   /// Même contrat d'échec que [apply] : snapshot incohérent ou fusion
   /// incohérente = `SnapshotException(invalid)`, rien n'est écrit.
-  Future<void> applyMerged(Snapshot snapshot) async {
+  Future<void> applyMerged(Snapshot snapshot, {DateTime? now}) async {
     snapshot.validate();
     await _db.transaction(() async {
       final local = await SnapshotExporter(_db).export();
-      await _replaceAll(mergeSnapshots(local, snapshot));
+      final merged = mergeSnapshots(local, snapshot);
+      await _replaceAll(
+        now == null ? merged : purgeTombstones(merged, now: now),
+      );
     });
   }
 

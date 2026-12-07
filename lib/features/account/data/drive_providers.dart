@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 
+import '../../../core/clock.dart';
 import '../../../data/database/database_providers.dart';
 import '../../../data/drive/drive_access.dart';
 import '../../../data/drive/drive_client.dart';
@@ -81,6 +82,7 @@ final syncServiceProvider = Provider<SyncService?>((ref) {
     restorer: SnapshotRestorer(db),
     store: BackupStateStore(db),
     accountId: account.id,
+    now: ref.watch(clockProvider),
   );
 });
 

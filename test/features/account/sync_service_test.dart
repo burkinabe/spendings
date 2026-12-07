@@ -22,6 +22,9 @@ import '../../helpers.dart';
 DateTime _at(int minute) => DateTime.utc(2026, 12, 5, 10, minute);
 final _now = DateTime.utc(2026, 12, 5, 12);
 
+/// Horloge du service (étape 6.9) ; remise à [_now] avant chaque test.
+DateTime _clock = _now;
+
 class _Access implements DriveAccessTokenSource {
   bool consentGranted = true;
   int requestCalls = 0;
@@ -99,6 +102,7 @@ class _Device {
       restorer: SnapshotRestorer(db),
       store: store,
       accountId: 'acc-1',
+      now: () => _clock,
     );
   }
 
@@ -155,6 +159,7 @@ void main() {
   }
 
   setUp(() {
+    _clock = _now;
     drive = FakeDriveClient();
     devices.clear();
   });
@@ -628,6 +633,164 @@ void main() {
         expect(text, isNot(contains('auto_sync_off')));
       },
     );
+  });
+
+  group('purge des tombstones (6.9)', () {
+    // Les suppressions de ces tests datent du 5 décembre 2026 : 100 jours
+    // plus tard, elles sont périmées ; le jour même, elles sont récentes.
+    final later = DateTime.utc(2027, 3, 15);
+
+    Future<void> deletedPerson(_Device d, int n) async {
+      await d.addPerson(n);
+      await d.editPerson(n, at: 5, delete: true);
+    }
+
+    Future<List<String>> remoteIds() async =>
+        (await remote()).people.map((p) => p.id).toList();
+
+    test('périmé : absent du fichier et de la base', () async {
+      final a = device('a');
+      await deletedPerson(a, 1);
+      await a.addPerson(2);
+      _clock = later;
+
+      await a.service.sync();
+
+      expect(await remoteIds(), hasLength(1));
+      expect((await a.people()).map((p) => p.name), ['Personne 2 (a)']);
+    });
+
+    test('récent : conservé partout', () async {
+      final a = device('a');
+      await deletedPerson(a, 1);
+
+      await a.service.sync();
+
+      expect(await remoteIds(), hasLength(1));
+      expect(await a.people(), hasLength(1));
+    });
+
+    test('périmé seulement en local : retiré du fichier et du local', () async {
+      final a = device('a');
+      final b = device('b');
+      await a.addPerson(1);
+      await a.service.sync();
+      await deletedPerson(b, 2);
+      _clock = later;
+
+      await b.service.sync();
+
+      expect(await remoteIds(), hasLength(1));
+      expect((await b.people()).map((p) => p.name), ['Personne 1 (a)']);
+    });
+
+    test(
+      'périmé seulement dans le fichier : pas réintroduit en local',
+      () async {
+        final a = device('a');
+        await deletedPerson(a, 1);
+        await a.service.sync();
+        expect(await remoteIds(), hasLength(1));
+        _clock = later;
+        final c = device('c');
+
+        await c.service.sync();
+
+        expect(await c.people(), isEmpty);
+        expect(await remoteIds(), isEmpty);
+      },
+    );
+
+    test('deux appareils convergent vers le même contenu purgé', () async {
+      final a = device('a');
+      final b = device('b');
+      await deletedPerson(a, 1);
+      await a.addPerson(3);
+      await deletedPerson(b, 2);
+      await b.addPerson(4);
+      _clock = later;
+
+      await a.service.sync();
+      await b.service.sync();
+      await a.service.sync();
+
+      expect(await a.people(), await b.people());
+      expect(await a.people(), hasLength(2));
+      expect((await remote()).people, await a.people());
+    });
+
+    test(
+      "l'empreinte porte sur le contenu purgé : pas de nouvelle synchro",
+      () async {
+        final a = device('a');
+        await deletedPerson(a, 1);
+        await a.addPerson(2);
+        _clock = later;
+
+        await a.service.sync();
+
+        expect(
+          await a.store.readFingerprint('acc-1'),
+          snapshotFingerprint(await a.exporter.export()),
+        );
+      },
+    );
+
+    test("échec d'envoi : rien n'est purgé en local", () async {
+      final seed = device('seed');
+      await seed.addPerson(9);
+      await seed.service.sync();
+      final a = device('a', client: _FailingUpdateClient(drive));
+      await deletedPerson(a, 1);
+      _clock = later;
+
+      await expectLater(a.service.sync(), _failure(DriveFailure.offline));
+
+      expect(await a.people(), hasLength(1));
+      expect(await a.service.lastSync(), isNull);
+    });
+
+    test('catégorie par défaut supprimée : tombstone conservé', () async {
+      final a = device('a');
+      final defaults = (await a.exporter.export()).categories
+          .where((c) => c.key != null)
+          .toList();
+      final victim = defaults.first;
+      await (a.db.update(
+        a.db.categories,
+      )..where((t) => t.id.equals(victim.id))).write(
+        CategoriesCompanion(
+          updatedAt: Value(_at(5)),
+          deletedAt: Value(_at(5)),
+          deviceId: const Value('a'),
+        ),
+      );
+      _clock = later;
+
+      await a.service.sync();
+
+      final inFile = (await remote()).categories.firstWhere(
+        (c) => c.id == victim.id,
+      );
+      expect(inFile.deletedAt, isNotNull);
+      final inBase = (await a.exporter.export()).categories.firstWhere(
+        (c) => c.id == victim.id,
+      );
+      expect(inBase.deletedAt, isNotNull);
+    });
+
+    test('la restauration ne purge pas, app_meta est intact', () async {
+      final a = device('a');
+      await deletedPerson(a, 1);
+      final deviceId = await a.db.deviceId();
+      final snapshot = await a.exporter.export();
+      _clock = later;
+
+      await SnapshotRestorer(a.db).apply(snapshot);
+
+      expect(await a.people(), hasLength(1));
+      expect(await a.db.deviceId(), deviceId);
+    });
   });
 
   group('lastSync', () {

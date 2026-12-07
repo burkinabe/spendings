@@ -262,5 +262,53 @@ void main() {
       expect(after.toBytes(), before.toBytes());
       expect(after.people.single.name, 'Local');
     });
+    group('purge (étape 6.9)', () {
+      final later = DateTime.utc(2027, 3, 15);
+
+      test(
+        'avec now : les tombstones périmés, locaux ou distants, partent',
+        () async {
+          await addLocalPerson(1, at: 5, deletedAt: _at(5));
+          final remote = _remote(
+            people: [
+              _person(2, at: 5, deletedAt: _at(5)),
+              _person(3),
+            ],
+            debts: const [],
+          );
+
+          await restorer.applyMerged(remote, now: later);
+
+          expect((await exporter.export()).people.map((p) => p.id), [_id(103)]);
+        },
+      );
+
+      test('avec now récent : tout est conservé', () async {
+        await addLocalPerson(1, at: 5, deletedAt: _at(5));
+
+        await restorer.applyMerged(_remote(), now: _now);
+
+        expect((await exporter.export()).people, hasLength(1));
+      });
+
+      test('sans now : aucune purge', () async {
+        await addLocalPerson(1, at: 5, deletedAt: _at(5));
+
+        await restorer.applyMerged(_remote());
+
+        expect((await exporter.export()).people, hasLength(1));
+      });
+
+      test('apply (restauration) ne purge jamais', () async {
+        await restorer.apply(
+          _remote(
+            people: [_person(2, at: 5, deletedAt: _at(5))],
+            debts: const [],
+          ),
+        );
+
+        expect((await exporter.export()).people, hasLength(1));
+      });
+    });
   });
 }
