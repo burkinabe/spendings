@@ -5,6 +5,7 @@ import '../../../data/snapshot/snapshot.dart';
 import '../../../data/snapshot/snapshot_exporter.dart';
 import '../../../data/snapshot/snapshot_fingerprint.dart';
 import '../../../data/snapshot/snapshot_merge.dart';
+import '../../../data/snapshot/snapshot_purge.dart';
 import '../../../data/snapshot/snapshot_restorer.dart';
 import '../../../data/snapshot/snapshot_validation.dart';
 import 'backup_state.dart';
@@ -40,7 +41,8 @@ class SyncService {
     required this._accountId,
     this.fileName = snapshotFileName,
     this.maxAttempts = 3,
-  });
+    DateTime Function()? now,
+  }) : _now = now ?? DateTime.now;
 
   final DriveClient _client;
   final DriveAccessTokenSource _access;
@@ -48,6 +50,7 @@ class SyncService {
   final SnapshotRestorer _restorer;
   final BackupStateStore _store;
   final String _accountId;
+  final DateTime Function() _now;
 
   /// Nom du fichier distant ; ne change que pour l'essai réel manuel.
   final String fileName;
@@ -101,16 +104,25 @@ class SyncService {
     for (var attempt = 0; attempt < maxAttempts; attempt++) {
       final remote = await _client.findByName(fileName);
 
+      // Les tombstones de plus de 90 jours sont retirés du fichier et de la
+      // base à chaque synchro (étape 6.9, D4).
+      final now = _now();
+
       if (remote == null) {
         final local = await _exporter.export();
-        final created = await _client.create(fileName, local.toBytes());
-        await _remember(created.revision, local);
+        final purged = purgeTombstones(local, now: now);
+        final created = await _client.create(fileName, purged.toBytes());
+        if (purged != local) await _restorer.applyMerged(purged, now: now);
+        await _remember(created.revision, purged);
         return SyncOutcome.synced;
       }
 
       final theirs = Snapshot.fromBytes(await _client.read(remote.id))
         ..validate();
-      final merged = mergeSnapshots(await _exporter.export(), theirs);
+      final merged = purgeTombstones(
+        mergeSnapshots(await _exporter.export(), theirs),
+        now: now,
+      );
 
       final String revision;
       try {
@@ -124,7 +136,7 @@ class SyncService {
         rethrow;
       }
 
-      await _restorer.applyMerged(merged);
+      await _restorer.applyMerged(merged, now: now);
       await _remember(revision, merged);
       return SyncOutcome.synced;
     }

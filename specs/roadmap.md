@@ -71,7 +71,7 @@ L'ordre suit le choix : **dépenses/revenus d'abord** (en local), puis **dettes/
 - **6.6 Synchro avec verrou optimiste** ✅ — télécharger → fusionner → téléverser, avec nouvelle tentative si le fichier distant a changé. Spec : [2026-12-05-sync](2026-12-05-sync/).
 - **6.7 Synchro automatique** ✅ — au démarrage, au retour du réseau, et après modification (temporisée). Spec : [2026-12-07-auto-sync](2026-12-07-auto-sync/).
 - **6.8 État de synchro** ✅ — indicateur « Synchronisé il y a X min » / erreur / hors-ligne. Spec : [2026-12-08-sync-status](2026-12-08-sync-status/).
-- **6.9 Purge des tombstones** — suppression des enregistrements supprimés depuis plus de 90 jours.
+- **6.9 Purge des tombstones** ✅ — suppression des enregistrements supprimés depuis plus de 90 jours. Spec : [2026-12-09-tombstone-purge](2026-12-09-tombstone-purge/).
 
 ## Étape 7 — Confort d'usage
 

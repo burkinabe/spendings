@@ -260,6 +260,28 @@ Règle pour toute fonctionnalité Drive (étape 6) :
 - **En mémoire** : l'état n'est pas conservé entre deux lancements (la
   synchro de démarrage le recalcule) ; aucune table ni migration.
 
+## Purge des tombstones (étape 6.9)
+
+- **Règle** : un enregistrement supprimé (*tombstone*) est retiré après
+  **90 jours** (date de suppression strictement plus ancienne). Une ligne
+  active n'est jamais retirée.
+- **Quand** : pendant une synchro réussie seulement. Le fichier Drive et la
+  base locale sont nettoyés ensemble ; un appareil qui ne synchronise jamais
+  ne purge rien. Aucun écran, réglage ni message.
+- **Références** : une ligne n'est retirée que si plus aucune ligne conservée
+  ne la référence (remboursement → dette → personne ; transaction →
+  catégorie). Le tombstone d'une catégorie par défaut supprimée est toujours
+  conservé, sinon elle serait recréée au démarrage.
+- **Limite connue** : un appareil resté plus de 90 jours sans synchroniser
+  peut faire réapparaître des lignes supprimées entre-temps (leur suppression
+  n'existe plus dans le fichier). Synchroniser au moins une fois tous les
+  90 jours évite ce cas.
+- **Essai réel (manuel, hors CI)** :
+  `flutter test integration_test/purge_real_test.dart -d <appareil>`.
+  Deux gestes sur l'appareil (compte, consentement) ; simule deux appareils
+  sur `spendings-purge-test.json` avec une horloge avancée de 100 jours et
+  supprime le fichier à la fin.
+
 ## Restauration (étape 6.4)
 
 - **Où** : Réglages → ligne « Restaurer depuis Drive », sous « Synchronisation »,

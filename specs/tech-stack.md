@@ -66,7 +66,7 @@ Validation par l'utilisateur ─▶ création d'une `transaction` (source = `sms
 2. Synchro = **télécharger** le snapshot distant → **fusionner** enregistrement par enregistrement (*last-writer-wins* sur `updatedAt` ; à égalité, le `deviceId` le plus grand, puis la ligne locale) → **écrire** en local → **téléverser** le snapshot fusionné.
 3. Le téléversement utilise la révision du fichier (`headRevisionId` / `modifiedTime`) : si le fichier distant a changé entre-temps, on recommence la fusion (verrou optimiste).
 4. Déclencheurs : ouverture de l'app, retour de connectivité, action manuelle « Synchroniser », et après modification (avec temporisation).
-5. Les *tombstones* sont purgés après 90 jours.
+5. Les *tombstones* sont purgés après 90 jours, pendant une synchro réussie, sans casser de référence et en gardant ceux des catégories par défaut (étape 6.9).
 
 Cette approche suffit pour un utilisateur sur quelques appareils ; un journal d'opérations pourra la remplacer plus tard si nécessaire.
 
