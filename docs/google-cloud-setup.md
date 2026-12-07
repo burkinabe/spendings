@@ -224,6 +224,25 @@ Règle pour toute fonctionnalité Drive (étape 6) :
   Deux gestes sur l'appareil (compte, consentement) ; simule deux appareils
   sur `spendings-sync-test.json` et le supprime à la fin.
 
+## Synchronisation automatique (étape 6.7)
+
+- **Activation** : après une première synchro manuelle réussie (le consentement
+  Drive est alors déjà donné), l'interrupteur « Synchronisation automatique »
+  apparaît dans la tuile, activé. Le couper mémorise `auto_sync_off` dans
+  `app_meta` ; sans compte, il n'y a ni interrupteur ni synchro automatique.
+- **Déclencheurs** (app ouverte uniquement, aucune tâche en arrière-plan) :
+  5 s après le lancement ; au retour au premier plan si la dernière tentative
+  date de 5 min ou plus ; au retour du réseau ; 30 s après la dernière
+  modification des données, et seulement si leur contenu a vraiment changé
+  (empreinte mémorisée dans `app_meta`, qui évite qu'une synchro en déclenche
+  une autre).
+- **Silencieuse** : jamais de fenêtre ni de message. Un accès non accordé ou un
+  fichier distant illisible arrête la synchro automatique jusqu'à la prochaine
+  synchro manuelle ou au prochain lancement. Hors-ligne, elle attend le retour
+  du réseau. Autres échecs : nouvel essai après 1, 2, 4 … 30 minutes au plus.
+- **Dépendance** : `connectivity_plus` (permission `ACCESS_NETWORK_STATE`,
+  ajoutée automatiquement au manifeste).
+
 ## Restauration (étape 6.4)
 
 - **Où** : Réglages → ligne « Restaurer depuis Drive », sous « Synchronisation »,

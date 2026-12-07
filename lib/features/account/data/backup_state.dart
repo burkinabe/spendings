@@ -58,9 +58,36 @@ class BackupStateStore {
     );
   }
 
-  Future<void> write(BackupState state) => _db.transaction(() async {
-    await _db.writeMeta(accountKey, state.accountId);
-    await _db.writeMeta(revisionKey, state.revision);
-    await _db.writeMeta(savedAtKey, state.savedAt.toUtc().toIso8601String());
-  });
+  Future<void> write(BackupState state, {String? fingerprint}) =>
+      _db.transaction(() async {
+        await _db.writeMeta(accountKey, state.accountId);
+        await _db.writeMeta(revisionKey, state.revision);
+        await _db.writeMeta(
+          savedAtKey,
+          state.savedAt.toUtc().toIso8601String(),
+        );
+        if (fingerprint != null) {
+          await _db.writeMeta(fingerprintAccountKey, state.accountId);
+          await _db.writeMeta(fingerprintKey, fingerprint);
+        }
+      });
+
+  static const fingerprintKey = 'sync_fingerprint';
+  static const fingerprintAccountKey = 'sync_fingerprint_account';
+  static const autoSyncOffKey = 'auto_sync_off';
+
+  /// Empreinte du contenu au moment de la dernière synchro réussie **de ce
+  /// compte** (étape 6.7, D5), sinon `null`.
+  Future<String?> readFingerprint(String accountId) async {
+    if (await _db.readMeta(fingerprintAccountKey) != accountId) return null;
+    return _db.readMeta(fingerprintKey);
+  }
+
+  /// Synchro automatique coupée par l'utilisateur ? (étape 6.7, D2). Absent =
+  /// activée.
+  Future<bool> isAutoSyncOff() async =>
+      await _db.readMeta(autoSyncOffKey) == '1';
+
+  Future<void> setAutoSyncOff(bool off) =>
+      _db.writeMeta(autoSyncOffKey, off ? '1' : '0');
 }

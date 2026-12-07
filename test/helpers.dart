@@ -9,12 +9,14 @@ import 'package:spendings/app/app.dart';
 import 'package:spendings/core/clock.dart';
 import 'package:spendings/data/database/app_database.dart';
 import 'package:spendings/data/database/database_providers.dart';
+import 'package:spendings/features/account/data/connectivity_monitor.dart';
 import 'package:spendings/features/account/data/google_account_providers.dart';
 import 'package:spendings/features/account/data/google_account_service.dart';
 import 'package:spendings/features/mobile_money/data/mobile_money_sms_providers.dart';
 import 'package:spendings/features/mobile_money/data/native_sms_channel.dart';
 import 'package:spendings/features/mobile_money/data/sms_permission_service.dart';
 
+import 'features/account/fake_connectivity_monitor.dart';
 import 'features/account/fake_google_account_service.dart';
 import 'features/mobile_money/fake_native_sms_channel.dart';
 import 'features/mobile_money/fake_sms_permission_service.dart';
@@ -59,6 +61,7 @@ Future<AppDatabase> pumpApp(
   bool smsAvailable = true,
   NativeSmsChannel? nativeSms,
   GoogleAccountService? googleAccount,
+  ConnectivityMonitor? connectivity,
   Future<void> Function(AppDatabase db)? seed,
   List<Override> overrides = const [],
 }) async {
@@ -80,6 +83,10 @@ Future<AppDatabase> pumpApp(
         ),
         googleAccountServiceProvider.overrideWithValue(
           googleAccount ?? FakeGoogleAccountService(supported: false),
+        ),
+        // Jamais le vrai plugin réseau dans les tests (étape 6.7).
+        connectivityMonitorProvider.overrideWithValue(
+          connectivity ?? FakeConnectivityMonitor(),
         ),
         ...overrides,
       ],

@@ -7,6 +7,7 @@ import '../../../data/drive/drive_client.dart';
 import '../../../data/drive/google_drive_client.dart';
 import '../../../data/snapshot/snapshot_exporter.dart';
 import '../../../data/snapshot/snapshot_restorer.dart';
+import 'auto_sync_coordinator.dart';
 import 'backup_state.dart';
 import 'google_account_providers.dart';
 import 'restore_service.dart';
@@ -86,4 +87,38 @@ final syncServiceProvider = Provider<SyncService?>((ref) {
 final syncLastProvider = FutureProvider.autoDispose<BackupState?>((ref) {
   final service = ref.watch(syncServiceProvider);
   return service?.lastSync() ?? Future.value();
+});
+
+/// Synchro automatique coupée par l'utilisateur ? (étape 6.7, D2) En direct.
+final autoSyncOffProvider = StreamProvider<bool>(
+  (ref) => ref
+      .watch(appDatabaseProvider)
+      .watchMeta(BackupStateStore.autoSyncOffKey)
+      .map((value) => value == '1'),
+);
+
+/// La synchro automatique doit-elle tourner ? Compte connecté, une première
+/// synchro réussie, interrupteur non coupé (étape 6.7, D2).
+final autoSyncActiveProvider = Provider<bool>((ref) {
+  final connected = ref.watch(syncServiceProvider) != null;
+  final synced = ref.watch(syncLastProvider).value != null;
+  final off = ref.watch(autoSyncOffProvider).value ?? false;
+  return connected && synced && !off;
+});
+
+/// Coordinateur de la synchro automatique (étape 6.7). Il lit le service au
+/// moment de chaque synchro : il survit aux changements de compte.
+final autoSyncCoordinatorProvider = Provider<AutoSyncCoordinator>((ref) {
+  final coordinator = AutoSyncCoordinator(
+    sync: () async =>
+        await ref.read(syncServiceProvider)?.sync(interactive: false) ??
+        SyncOutcome.accessDenied,
+    currentFingerprint: () async =>
+        await ref.read(syncServiceProvider)?.currentFingerprint() ?? '',
+    lastFingerprint: () async =>
+        ref.read(syncServiceProvider)?.lastFingerprint() ?? Future.value(),
+    onFinished: () => ref.invalidate(syncLastProvider),
+  );
+  ref.onDispose(coordinator.dispose);
+  return coordinator;
 });

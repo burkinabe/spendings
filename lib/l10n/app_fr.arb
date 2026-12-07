@@ -1383,6 +1383,14 @@
       }
     }
   },
+  "autoSyncTitle": "Synchronisation automatique",
+  "@autoSyncTitle": {
+    "description": "Interrupteur de la synchro automatique avec Drive, dans les Réglages."
+  },
+  "autoSyncSubtitle": "Synchronise en arrière-plan quand l'app est ouverte",
+  "@autoSyncSubtitle": {
+    "description": "Sous-titre de l'interrupteur de la synchro automatique."
+  },
   "syncNow": "Synchroniser",
   "@syncNow": {
     "description": "Bouton de synchronisation manuelle."

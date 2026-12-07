@@ -3,8 +3,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/format/date_format.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../data/database/database_providers.dart';
 import '../../../data/drive/drive_exception.dart';
 import '../../../data/snapshot/snapshot_exception.dart';
+import '../data/backup_state.dart';
 import '../data/drive_providers.dart';
 import '../data/restore_service.dart';
 import '../data/sync_service.dart';
@@ -57,6 +59,19 @@ class _SyncTileState extends ConsumerState<SyncTile> {
                   child: Text(l10n.syncNow),
                 ),
         ),
+        // Proposée seulement une fois la première synchro réussie (D2 de
+        // l'étape 6.7) : le consentement Drive est alors déjà donné.
+        if (last != null)
+          SwitchListTile(
+            key: const Key('autoSyncSwitch'),
+            secondary: const Icon(Icons.autorenew),
+            title: Text(l10n.autoSyncTitle),
+            subtitle: Text(l10n.autoSyncSubtitle),
+            value: !(ref.watch(autoSyncOffProvider).value ?? false),
+            onChanged: (on) =>
+                BackupStateStore(ref.read(appDatabaseProvider))
+                    .setAutoSyncOff(!on),
+          ),
         ListTile(
           key: const Key('restoreTile'),
           leading: const Icon(Icons.cloud_download_outlined),
@@ -96,6 +111,7 @@ class _SyncTileState extends ConsumerState<SyncTile> {
     try {
       switch (await service.sync()) {
         case SyncOutcome.synced:
+          ref.read(autoSyncCoordinatorProvider).onManualSync();
           ref
             ..invalidate(syncLastProvider)
             ..invalidate(restoreAvailableProvider);

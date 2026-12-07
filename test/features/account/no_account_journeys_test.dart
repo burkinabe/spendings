@@ -235,7 +235,10 @@ void main() {
           source.contains('restoreServiceProvider') ||
           source.contains('restoreAvailableProvider') ||
           source.contains('syncServiceProvider') ||
-          source.contains('syncLastProvider')) {
+          source.contains('syncLastProvider') ||
+          source.contains('autoSyncCoordinatorProvider') ||
+          source.contains('autoSyncActiveProvider') ||
+          source.contains('autoSyncOffProvider')) {
         offenders.add(path);
       }
     }
