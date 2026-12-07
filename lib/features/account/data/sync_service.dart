@@ -3,6 +3,7 @@ import '../../../data/drive/drive_client.dart';
 import '../../../data/drive/drive_exception.dart';
 import '../../../data/snapshot/snapshot.dart';
 import '../../../data/snapshot/snapshot_exporter.dart';
+import '../../../data/snapshot/snapshot_fingerprint.dart';
 import '../../../data/snapshot/snapshot_merge.dart';
 import '../../../data/snapshot/snapshot_restorer.dart';
 import '../../../data/snapshot/snapshot_validation.dart';
@@ -68,18 +69,23 @@ class SyncService {
   ///   fichier change pendant l'envoi : nouvelle lecture et nouvelle fusion,
   ///   [maxAttempts] fois au total, puis [SyncOutcome.retryLater].
   ///
-  /// Si l'accès Drive n'est pas accordé, ouvre **une fois** l'écran de
-  /// consentement (cet appel est le geste explicite de l'utilisateur) ; refus
-  /// = [SyncOutcome.accessDenied], sinon un seul nouvel essai.
+  /// Si l'accès Drive n'est pas accordé et que [interactive] est vrai, ouvre
+  /// **une fois** l'écran de consentement (cet appel est le geste explicite
+  /// de l'utilisateur) ; refus = [SyncOutcome.accessDenied], sinon un seul
+  /// nouvel essai. En mode non interactif (synchro automatique, étape 6.7,
+  /// D3), l'accès non accordé donne [SyncOutcome.accessDenied] sans ouvrir
+  /// aucune fenêtre.
   ///
   /// Lève [DriveException] ou `SnapshotException` pour tout échec ; ni la
   /// base ni l'état mémorisé ne changent dans ce cas (D3).
-  Future<SyncOutcome> sync() async {
+  Future<SyncOutcome> sync({bool interactive = true}) async {
     try {
       return await _cycle();
     } on DriveException catch (error) {
       if (error.failure != DriveFailure.notAuthorized) rethrow;
-      if (!await _access.requestAccess()) return SyncOutcome.accessDenied;
+      if (!interactive || !await _access.requestAccess()) {
+        return SyncOutcome.accessDenied;
+      }
       return _cycle();
     }
   }
@@ -124,5 +130,6 @@ class SyncService {
       revision: revision,
       savedAt: snapshot.exportedAt,
     ),
+    fingerprint: snapshotFingerprint(snapshot),
   );
 }

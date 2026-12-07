@@ -11,6 +11,7 @@ import 'package:spendings/data/drive/drive_file_info.dart';
 import 'package:spendings/data/snapshot/snapshot.dart';
 import 'package:spendings/data/snapshot/snapshot_exception.dart';
 import 'package:spendings/data/snapshot/snapshot_exporter.dart';
+import 'package:spendings/data/snapshot/snapshot_fingerprint.dart';
 import 'package:spendings/data/snapshot/snapshot_restorer.dart';
 import 'package:spendings/features/account/data/backup_state.dart';
 import 'package:spendings/features/account/data/sync_service.dart';
@@ -507,6 +508,124 @@ void main() {
           _failure(DriveFailure.notAuthorized),
         );
         expect(a.access.requestCalls, 1);
+      },
+    );
+  });
+
+  group('mode non interactif (6.7)', () {
+    test(
+      "accès non accordé : accessDenied, aucune fenêtre, rien d'écrit",
+      () async {
+        final a = device('a');
+        await a.addPerson(1);
+        drive.failNext = DriveFailure.notAuthorized;
+
+        expect(
+          await a.service.sync(interactive: false),
+          SyncOutcome.accessDenied,
+        );
+
+        expect(a.access.requestCalls, 0);
+        expect(drive.fileCount, 0);
+        expect(await a.service.lastSync(), isNull);
+      },
+    );
+
+    test('accès accordé : synchro normale, aucune fenêtre', () async {
+      final a = device('a');
+      await a.addPerson(1);
+
+      expect(await a.service.sync(interactive: false), SyncOutcome.synced);
+
+      expect(a.access.requestCalls, 0);
+      expect(drive.fileCount, 1);
+    });
+
+    test('les autres échecs remontent comme en mode interactif', () async {
+      final a = device('a');
+      drive.failAlways = DriveFailure.offline;
+
+      await expectLater(
+        a.service.sync(interactive: false),
+        _failure(DriveFailure.offline),
+      );
+    });
+  });
+
+  group('empreinte et interrupteur (6.7)', () {
+    test('mémorisée après une synchro réussie, avec le compte', () async {
+      final a = device('a');
+      await a.addPerson(1);
+      expect(await a.store.readFingerprint('acc-1'), isNull);
+
+      await a.service.sync();
+
+      final saved = await a.store.readFingerprint('acc-1');
+      expect(saved, snapshotFingerprint(await a.exporter.export()));
+      expect(await a.store.readFingerprint('autre-compte'), isNull);
+    });
+
+    test('change quand les données locales changent', () async {
+      final a = device('a');
+      await a.addPerson(1);
+      await a.service.sync();
+      final before = await a.store.readFingerprint('acc-1');
+
+      await a.addPerson(2);
+      expect(snapshotFingerprint(await a.exporter.export()), isNot(before));
+
+      await a.service.sync();
+      expect(await a.store.readFingerprint('acc-1'), isNot(before));
+    });
+
+    test("après une synchro, le contenu local égale l'empreinte", () async {
+      final a = device('a');
+      final b = device('b');
+      await a.addPerson(1);
+      await b.addPerson(2);
+      await a.service.sync();
+      await b.service.sync();
+
+      expect(
+        await b.store.readFingerprint('acc-1'),
+        snapshotFingerprint(await b.exporter.export()),
+      );
+    });
+
+    test('non mémorisée sur échec', () async {
+      final a = device('a');
+      await a.addPerson(1);
+      drive.failAlways = DriveFailure.offline;
+
+      await expectLater(a.service.sync(), _failure(DriveFailure.offline));
+
+      expect(await a.store.readFingerprint('acc-1'), isNull);
+    });
+
+    test('interrupteur : activé par défaut, coupé puis réactivé', () async {
+      final a = device('a');
+      expect(await a.store.isAutoSyncOff(), isFalse);
+
+      await a.store.setAutoSyncOff(true);
+      expect(await a.store.isAutoSyncOff(), isTrue);
+
+      await a.store.setAutoSyncOff(false);
+      expect(await a.store.isAutoSyncOff(), isFalse);
+    });
+
+    test(
+      "l'empreinte et l'interrupteur ne partent pas dans le snapshot",
+      () async {
+        final a = device('a');
+        await a.addPerson(1);
+        await a.store.setAutoSyncOff(true);
+        await a.service.sync();
+
+        final text = String.fromCharCodes(
+          drive.bytesOf((await drive.findByName(snapshotFileName))!.id)!,
+        );
+        expect(text, isNot(contains('sync_fingerprint')));
+        expect(text, isNot(contains('auto_sync_off')));
       },
     );
   });
