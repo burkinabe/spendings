@@ -16,10 +16,10 @@ import 'package:spendings/data/drive/drive_access.dart';
 import 'package:spendings/data/drive/google_drive_client.dart';
 import 'package:spendings/data/snapshot/snapshot_exporter.dart';
 import 'package:spendings/data/snapshot/snapshot_restorer.dart';
-import 'package:spendings/features/account/data/backup_service.dart';
 import 'package:spendings/features/account/data/backup_state.dart';
 import 'package:spendings/features/account/data/plugin_google_account_service.dart';
 import 'package:spendings/features/account/data/restore_service.dart';
+import 'package:spendings/features/account/data/sync_service.dart';
 
 const _testFile = 'spendings-restore-test.json';
 
@@ -51,15 +51,16 @@ void main() {
             deviceId: 'appareil-a',
           ),
         );
-    final backup = BackupService(
+    final backup = SyncService(
       client: client,
       access: access,
       exporter: SnapshotExporter(source),
+      restorer: SnapshotRestorer(source),
       store: BackupStateStore(source),
       accountId: user.id,
       fileName: _testFile,
     );
-    expect(await backup.backup(), BackupOutcome.saved);
+    expect(await backup.sync(), SyncOutcome.synced);
 
     // Appareil B : vide. L'invitation (vérification silencieuse) apparaît.
     final target = AppDatabase(NativeDatabase.memory());
@@ -82,16 +83,17 @@ void main() {
     expect(restored.categories, original.categories);
     expect(restored.people.single.name, 'Awa');
 
-    // La sauvegarde suivante de B passe sans confirmation inutile.
-    final backupOfTarget = BackupService(
+    // La synchro suivante de B passe sans confirmation.
+    final syncOfTarget = SyncService(
       client: client,
       access: access,
       exporter: SnapshotExporter(target),
+      restorer: SnapshotRestorer(target),
       store: BackupStateStore(target),
       accountId: user.id,
       fileName: _testFile,
     );
-    expect(await backupOfTarget.backup(), BackupOutcome.saved);
+    expect(await syncOfTarget.sync(), SyncOutcome.synced);
 
     // B a maintenant des données : l'invitation disparaît, la restauration
     // demande confirmation.

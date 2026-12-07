@@ -201,25 +201,32 @@ Règle pour toute fonctionnalité Drive (étape 6) :
   Deux gestes sur l'appareil : choisir le compte, accepter l'accès. Seul
   le fichier `spendings-drive-test.json` est touché, puis supprimé.
 
-## Sauvegarde manuelle (étape 6.3)
+## Synchronisation manuelle (étapes 6.3 à 6.6)
 
-- **Où** : Réglages → tuile « Sauvegarde » → « Sauvegarder maintenant »,
-  visible seulement avec un compte Google connecté.
+- **Où** : Réglages → tuile « Synchronisation » → « Synchroniser », visible
+  seulement avec un compte Google connecté. Elle remplace le bouton
+  « Sauvegarder maintenant » de l'étape 6.3.
 - **Consentement** : le premier tap ouvre l'écran d'accès au dossier caché
   de l'application (`drive.appdata`) ; jamais avant, jamais sans geste.
-- **Fichier** : `spendings-snapshot.json` dans `appDataFolder`, remplacé à
-  chaque sauvegarde. L'appareil mémorise (dans `app_meta`) la révision Drive
-  de sa dernière sauvegarde ; si le fichier distant a une autre révision, ou
-  si l'appareil n'a jamais sauvegardé avec ce compte, une confirmation
-  d'écrasement est demandée (la fusion arrive en 6.5).
+- **Fichier** : `spendings-snapshot.json` dans `appDataFolder`. Sans fichier,
+  il est créé. Sinon l'appli le lit, le contrôle, le **fusionne** avec les
+  données locales (la ligne la plus récente gagne, `deviceId` en cas
+  d'égalité, suppressions comprises), l'envoie, puis écrit le résultat en
+  local. Aucune confirmation d'écrasement.
+- **Verrou optimiste** : l'envoi précise la révision (`headRevisionId`) lue ;
+  si un autre appareil a modifié le fichier entre-temps, l'appli relit et
+  refusionne, trois essais au plus, puis demande de réessayer. Une saisie
+  faite pendant la synchro est conservée en local et partira à la suivante.
+- **Échecs** : réseau, quota, accès refusé, fichier illisible ou d'une version
+  plus récente : message dédié, données et état mémorisé inchangés.
 - **Essai réel (manuel, hors CI)** :
-  `flutter test integration_test/backup_real_test.dart -d <appareil>`.
-  Deux gestes sur l'appareil (compte, consentement) ; travaille sur
-  `spendings-backup-test.json` et le supprime à la fin.
+  `flutter test integration_test/sync_real_test.dart -d <appareil>`.
+  Deux gestes sur l'appareil (compte, consentement) ; simule deux appareils
+  sur `spendings-sync-test.json` et le supprime à la fin.
 
 ## Restauration (étape 6.4)
 
-- **Où** : Réglages → ligne « Restaurer depuis Drive », sous « Sauvegarde »,
+- **Où** : Réglages → ligne « Restaurer depuis Drive », sous « Synchronisation »,
   visible seulement avec un compte Google connecté.
 - **Invitation** : sur un appareil sans donnée saisie, si une sauvegarde
   existe, la ligne l'annonce et son bouton devient le bouton principal. La
@@ -233,9 +240,9 @@ Règle pour toute fonctionnalité Drive (étape 6) :
   demande une confirmation. Le snapshot est contrôlé en entier avant la
   moindre écriture ; un fichier invalide ou d'une version plus récente est
   refusé sans rien changer.
-- **Après** : la révision du fichier restauré est mémorisée, la sauvegarde
-  suivante n'a pas besoin de confirmation. La fusion (6.5) remplacera ce
-  remplacement.
+- **Après** : la révision du fichier restauré est mémorisée ; la synchro
+  suivante fusionne ensuite normalement. « Restaurer » reste utile pour
+  repartir d'une copie propre.
 - **Essai réel (manuel, hors CI)** :
   `flutter test integration_test/restore_real_test.dart -d <appareil>` ;
   travaille sur `spendings-restore-test.json` et le supprime à la fin.

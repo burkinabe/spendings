@@ -40,9 +40,8 @@ class _Access implements DriveAccessTokenSource {
 }
 
 void main() {
-  final tile = find.byKey(const Key('backupTile'));
-  final button = find.byKey(const Key('backupNowButton'));
-  final confirm = find.byKey(const Key('backupOverwriteConfirm'));
+  final tile = find.byKey(const Key('syncTile'));
+  final button = find.byKey(const Key('syncNowButton'));
 
   late FakeDriveClient drive;
   late _Access access;
@@ -54,6 +53,7 @@ void main() {
     FakeGoogleAccountService? account,
     Locale locale = const Locale('fr'),
     Completer<void>? gate,
+    bool racing = false,
     Future<void> Function(FakeDriveClient drive)? prepareDrive,
     Future<void> Function(AppDatabase db)? prepareDb,
   }) async {
@@ -75,6 +75,8 @@ void main() {
         driveClientProvider.overrideWith(
           (ref) => ref.watch(googleAccountProvider).value == null
               ? null
+              : racing
+              ? _RacingDrive(drive)
               : gate == null
               ? drive
               : _GatedDrive(drive, gate.future),
@@ -103,15 +105,15 @@ void main() {
     expect(tile, findsNothing);
   });
 
-  testWidgets('connecté, jamais sauvegardé : bouton et sous-titre', (
+  testWidgets('connecté, jamais synchronisé : bouton et sous-titre', (
     tester,
   ) async {
     await openSettings(tester);
 
     expect(tile, findsOneWidget);
-    expect(find.text('Sauvegarde'), findsOneWidget);
-    expect(find.text('Jamais sauvegardé'), findsOneWidget);
-    expect(find.text('Sauvegarder maintenant'), findsOneWidget);
+    expect(find.text('Synchronisation'), findsOneWidget);
+    expect(find.text('Jamais synchronisé'), findsOneWidget);
+    expect(find.text('Synchroniser'), findsOneWidget);
     expect(
       drive.calls,
       1,
@@ -120,15 +122,15 @@ void main() {
     expect(access.requestCalls, 0);
   });
 
-  testWidgets('tap : sauvegarde, message et date affichée', (tester) async {
+  testWidgets('tap : synchro, message et date affichée', (tester) async {
     await openSettings(tester);
 
     await tester.tap(button);
     await tester.pumpAndSettle();
 
-    expect(find.text('Sauvegarde terminée'), findsOneWidget);
-    expect(find.text('Jamais sauvegardé'), findsNothing);
-    expect(find.textContaining('Dernière sauvegarde :'), findsOneWidget);
+    expect(find.text('Synchronisation terminée'), findsOneWidget);
+    expect(find.text('Jamais synchronisé'), findsNothing);
+    expect(find.textContaining('Dernière synchronisation :'), findsOneWidget);
     expect(drive.fileCount, 1);
     final info = (await drive.findByName(snapshotFileName))!;
     expect(Snapshot.fromBytes(drive.bytesOf(info.id)!).deviceId, isNotEmpty);
@@ -137,47 +139,103 @@ void main() {
   testWidgets('en anglais', (tester) async {
     await openSettings(tester, locale: const Locale('en'));
 
-    expect(find.text('Backup'), findsOneWidget);
-    expect(find.text('Never backed up'), findsOneWidget);
-    await tester.tap(find.text('Back up now'));
+    expect(find.text('Sync'), findsOneWidget);
+    expect(find.text('Never synced'), findsOneWidget);
+    await tester.tap(find.text('Sync now'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Backup complete'), findsOneWidget);
-    expect(find.textContaining('Last backup:'), findsOneWidget);
+    expect(find.text('Sync complete'), findsOneWidget);
+    expect(find.textContaining('Last sync:'), findsOneWidget);
   });
 
-  testWidgets('fichier existant d\'un autre appareil : confirmation, '
-      'refus = rien d\'écrit', (tester) async {
-    await openSettings(tester);
-    await drive.create(snapshotFileName, Uint8List.fromList(utf8.encode('{}')));
+  testWidgets('fichier d’un autre appareil : fusion sans confirmation', (
+    tester,
+  ) async {
+    await openSettings(tester, prepareDb: _addLocalPerson);
+    await drive.create(snapshotFileName, await _remoteBytes());
 
     await tester.tap(button);
     await tester.pumpAndSettle();
 
-    expect(find.text('Remplacer la sauvegarde existante ?'), findsOneWidget);
-    await tester.tap(find.text('Annuler'));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Jamais sauvegardé'), findsOneWidget);
+    expect(find.text('Synchronisation terminée'), findsOneWidget);
+    expect(find.textContaining('Remplacer'), findsNothing);
+    final names = [for (final p in await db.select(db.people).get()) p.name];
+    expect(names, unorderedEquals(['Locale', 'Awa']));
     final info = (await drive.findByName(snapshotFileName))!;
-    expect(utf8.decode(drive.bytesOf(info.id)!), '{}');
-    expect(find.text('Sauvegarde terminée'), findsNothing);
+    expect(
+      Snapshot.fromBytes(drive.bytesOf(info.id)!).people.map((p) => p.name),
+      unorderedEquals(['Locale', 'Awa']),
+    );
   });
 
-  testWidgets('confirmation acceptée : le fichier est remplacé', (
+  testWidgets('fichier modifié à chaque tentative : message, rien changé', (
+    tester,
+  ) async {
+    await openSettings(tester, racing: true, prepareDb: _addLocalPerson);
+    await drive.create(snapshotFileName, await _remoteBytes());
+
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text(
+        'Le fichier Drive a changé pendant la synchronisation. '
+        'Réessayez dans un instant.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Jamais synchronisé'), findsOneWidget);
+    expect(
+      [for (final p in await db.select(db.people).get()) p.name],
+      ['Locale'],
+    );
+  });
+
+  testWidgets('fichier illisible ou plus récent : message dédié', (
     tester,
   ) async {
     await openSettings(tester);
-    await drive.create(snapshotFileName, Uint8List.fromList(utf8.encode('{}')));
+    final file = await drive.create(
+      snapshotFileName,
+      Uint8List.fromList(utf8.encode('pas du json')),
+    );
 
     await tester.tap(button);
     await tester.pumpAndSettle();
-    await tester.tap(confirm);
+    expect(
+      find.text(
+        "La sauvegarde Drive est illisible ou incohérente : rien n'a été "
+        'modifié.',
+      ),
+      findsOneWidget,
+    );
+    ScaffoldMessenger.of(tester.element(tile)).hideCurrentSnackBar();
     await tester.pumpAndSettle();
 
-    expect(find.text('Sauvegarde terminée'), findsOneWidget);
-    final info = (await drive.findByName(snapshotFileName))!;
-    expect(Snapshot.fromBytes(drive.bytesOf(info.id)!).people, isEmpty);
+    drive.modifyExternally(
+      file.id,
+      Uint8List.fromList(
+        utf8.encode(
+          jsonEncode({
+            'schemaVersion': 99,
+            'exportedAt': '2026-12-05T10:00:00.000Z',
+            'deviceId': 'x',
+            'data': <String, Object?>{},
+          }),
+        ),
+      ),
+    );
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text(
+        "La sauvegarde Drive vient d'une version plus récente de "
+        "l'application. Mettez l'application à jour.",
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Jamais synchronisé'), findsOneWidget);
   });
 
   testWidgets('consentement refusé : message dédié', (tester) async {
@@ -189,7 +247,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      find.text('Accès à Drive refusé : la sauvegarde n\'a pas été faite.'),
+      find.text("Accès à Drive refusé : rien n'a été synchronisé."),
       findsOneWidget,
     );
     expect(access.requestCalls, 1);
@@ -199,17 +257,19 @@ void main() {
   testWidgets('chaque erreur Drive a son message', (tester) async {
     await openSettings(tester);
     final cases = {
-      DriveFailure.offline: 'Sauvegarde impossible : vérifiez votre connexion.',
+      DriveFailure.offline:
+          'Synchronisation impossible : vérifiez votre '
+          'connexion.',
       DriveFailure.quota:
-          'Sauvegarde impossible : limite ou espace Drive atteint.',
-      DriveFailure.other: 'Sauvegarde impossible. Réessayez plus tard.',
+          'Synchronisation impossible : limite ou espace Drive atteint.',
+      DriveFailure.other: 'Synchronisation impossible. Réessayez plus tard.',
     };
     for (final entry in cases.entries) {
       drive.failNext = entry.key;
       await tester.tap(button);
       await tester.pumpAndSettle();
       expect(find.text(entry.value), findsOneWidget);
-      expect(find.text('Jamais sauvegardé'), findsOneWidget);
+      expect(find.text('Jamais synchronisé'), findsOneWidget);
       expect(drive.fileCount, 0);
       ScaffoldMessenger.of(tester.element(tile)).hideCurrentSnackBar();
       await tester.pumpAndSettle();
@@ -314,7 +374,7 @@ void main() {
         find.text('Une sauvegarde est disponible sur votre Drive'),
         findsNothing,
       );
-      expect(find.textContaining('Dernière sauvegarde :'), findsOneWidget);
+      expect(find.textContaining('Dernière synchronisation :'), findsOneWidget);
     });
 
     testWidgets('données locales : confirmation, refus = rien de changé', (
@@ -442,7 +502,7 @@ void main() {
     });
   });
 
-  testWidgets('pendant l’envoi : indicateur, pas de second bouton', (
+  testWidgets('pendant la synchro : indicateur, pas de second bouton', (
     tester,
   ) async {
     final gate = Completer<void>();
@@ -451,7 +511,7 @@ void main() {
     await tester.tap(button);
     await tester.pump();
 
-    expect(find.text('Sauvegarde en cours…'), findsOneWidget);
+    expect(find.text('Synchronisation en cours…'), findsOneWidget);
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
     expect(button, findsNothing);
 
@@ -459,12 +519,14 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(button, findsOneWidget);
-    expect(find.text('Sauvegarde terminée'), findsOneWidget);
+    expect(find.text('Synchronisation terminée'), findsOneWidget);
     expect(drive.fileCount, 1);
     expect(
       drive.calls,
-      3,
-      reason: 'invitation silencieuse + recherche + création',
+      4,
+      reason:
+          'invitation silencieuse + recherche + création + nouvelle '
+          'vérification de l’invitation',
     );
   });
 }
@@ -498,6 +560,56 @@ class _GatedDrive implements DriveClient {
     Uint8List bytes, {
     String? expectedRevision,
   }) => _inner.update(fileId, bytes, expectedRevision: expectedRevision);
+
+  @override
+  Future<void> delete(String fileId) => _inner.delete(fileId);
+}
+
+Future<Uint8List> _remoteBytes() async {
+  final other = memoryDatabase();
+  addTearDown(other.close);
+  await _addPerson(other, 'Awa', id: '00000000-0000-0000-0000-0000000000aa');
+  return (await SnapshotExporter(other).export()).toBytes();
+}
+
+Future<void> _addPerson(AppDatabase db, String name, {String? id}) => db
+    .into(db.people)
+    .insert(
+      PeopleCompanion.insert(
+        id: id ?? '00000000-0000-0000-0000-0000000000bb',
+        name: name,
+        updatedAt: DateTime.utc(2026, 12, 3),
+        deviceId: 'local',
+      ),
+    );
+
+Future<void> _addLocalPerson(AppDatabase db) => _addPerson(db, 'Locale');
+
+/// Client dont l'envoi trouve toujours le fichier modifié ailleurs.
+class _RacingDrive implements DriveClient {
+  _RacingDrive(this._inner);
+
+  final FakeDriveClient _inner;
+
+  @override
+  Future<DriveFileInfo?> findByName(String name) => _inner.findByName(name);
+
+  @override
+  Future<Uint8List> read(String fileId) => _inner.read(fileId);
+
+  @override
+  Future<DriveFileInfo> create(
+    String name,
+    Uint8List bytes, {
+    String mimeType = 'application/json',
+  }) => _inner.create(name, bytes, mimeType: mimeType);
+
+  @override
+  Future<DriveFileInfo> update(
+    String fileId,
+    Uint8List bytes, {
+    String? expectedRevision,
+  }) async => throw const DriveException(DriveFailure.modifiedElsewhere);
 
   @override
   Future<void> delete(String fileId) => _inner.delete(fileId);

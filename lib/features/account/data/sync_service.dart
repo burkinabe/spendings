@@ -1,0 +1,128 @@
+import '../../../data/drive/drive_access.dart';
+import '../../../data/drive/drive_client.dart';
+import '../../../data/drive/drive_exception.dart';
+import '../../../data/snapshot/snapshot.dart';
+import '../../../data/snapshot/snapshot_exporter.dart';
+import '../../../data/snapshot/snapshot_merge.dart';
+import '../../../data/snapshot/snapshot_restorer.dart';
+import '../../../data/snapshot/snapshot_validation.dart';
+import 'backup_state.dart';
+
+/// Issue d'une demande de synchro (les échecs Drive restent des
+/// `DriveException`, les snapshots illisibles des `SnapshotException`).
+enum SyncOutcome {
+  /// Drive et la base locale contiennent les mêmes données fusionnées.
+  synced,
+
+  /// Le fichier a changé à chaque tentative : rien n'a été modifié en local,
+  /// l'utilisateur peut réessayer (D1).
+  retryLater,
+
+  /// L'utilisateur a refusé ou fermé l'écran de consentement Drive : rien
+  /// n'a été lu ni écrit.
+  accessDenied,
+}
+
+/// Synchro manuelle avec verrou optimiste (étape 6.6) : télécharger →
+/// fusionner → téléverser → écrire en local.
+///
+/// Remplace la sauvegarde 6.3 : la fusion (6.5) tient lieu de confirmation
+/// d'écrasement. Le snapshot ne passe que par la mémoire ; il n'est ni
+/// journalisé ni affiché (D5).
+class SyncService {
+  SyncService({
+    required this._client,
+    required this._access,
+    required this._exporter,
+    required this._restorer,
+    required this._store,
+    required this._accountId,
+    this.fileName = snapshotFileName,
+    this.maxAttempts = 3,
+  });
+
+  final DriveClient _client;
+  final DriveAccessTokenSource _access;
+  final SnapshotExporter _exporter;
+  final SnapshotRestorer _restorer;
+  final BackupStateStore _store;
+  final String _accountId;
+
+  /// Nom du fichier distant ; ne change que pour l'essai réel manuel.
+  final String fileName;
+
+  /// Nombre de tentatives quand le fichier change pendant l'envoi (D1).
+  final int maxAttempts;
+
+  /// Dernière synchro réussie **pour ce compte**, sinon `null`.
+  Future<BackupState?> lastSync() async {
+    final state = await _store.read();
+    return state != null && state.accountId == _accountId ? state : null;
+  }
+
+  /// Synchronise la base locale avec le fichier Drive.
+  ///
+  /// - Pas de fichier distant : création.
+  /// - Sinon : lecture, contrôle, fusion, envoi avec verrou (`expectedRevision`),
+  ///   puis écriture locale (qui re-fusionne la base courante, D2). Si le
+  ///   fichier change pendant l'envoi : nouvelle lecture et nouvelle fusion,
+  ///   [maxAttempts] fois au total, puis [SyncOutcome.retryLater].
+  ///
+  /// Si l'accès Drive n'est pas accordé, ouvre **une fois** l'écran de
+  /// consentement (cet appel est le geste explicite de l'utilisateur) ; refus
+  /// = [SyncOutcome.accessDenied], sinon un seul nouvel essai.
+  ///
+  /// Lève [DriveException] ou `SnapshotException` pour tout échec ; ni la
+  /// base ni l'état mémorisé ne changent dans ce cas (D3).
+  Future<SyncOutcome> sync() async {
+    try {
+      return await _cycle();
+    } on DriveException catch (error) {
+      if (error.failure != DriveFailure.notAuthorized) rethrow;
+      if (!await _access.requestAccess()) return SyncOutcome.accessDenied;
+      return _cycle();
+    }
+  }
+
+  Future<SyncOutcome> _cycle() async {
+    for (var attempt = 0; attempt < maxAttempts; attempt++) {
+      final remote = await _client.findByName(fileName);
+
+      if (remote == null) {
+        final local = await _exporter.export();
+        final created = await _client.create(fileName, local.toBytes());
+        await _remember(created.revision, local);
+        return SyncOutcome.synced;
+      }
+
+      final theirs = Snapshot.fromBytes(await _client.read(remote.id))
+        ..validate();
+      final merged = mergeSnapshots(await _exporter.export(), theirs);
+
+      final String revision;
+      try {
+        revision = (await _client.update(
+          remote.id,
+          merged.toBytes(),
+          expectedRevision: remote.revision,
+        )).revision;
+      } on DriveException catch (error) {
+        if (error.failure == DriveFailure.modifiedElsewhere) continue;
+        rethrow;
+      }
+
+      await _restorer.applyMerged(merged);
+      await _remember(revision, merged);
+      return SyncOutcome.synced;
+    }
+    return SyncOutcome.retryLater;
+  }
+
+  Future<void> _remember(String revision, Snapshot snapshot) => _store.write(
+    BackupState(
+      accountId: _accountId,
+      revision: revision,
+      savedAt: snapshot.exportedAt,
+    ),
+  );
+}

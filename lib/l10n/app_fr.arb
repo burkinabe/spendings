@@ -1366,62 +1366,62 @@
   "@accountErrorOther": {
     "description": "Autre erreur de connexion Google."
   },
-  "backupTitle": "Sauvegarde",
-  "@backupTitle": {
-    "description": "Titre de la tuile de sauvegarde dans les Réglages."
+  "syncTitle": "Synchronisation",
+  "@syncTitle": {
+    "description": "Titre de la tuile de synchronisation dans les Réglages."
   },
-  "backupNever": "Jamais sauvegardé",
-  "@backupNever": {
-    "description": "Sous-titre : aucune sauvegarde faite avec ce compte sur cet appareil."
+  "syncNever": "Jamais synchronisé",
+  "@syncNever": {
+    "description": "Sous-titre : aucune synchronisation faite avec ce compte sur cet appareil."
   },
-  "backupLast": "Dernière sauvegarde : {date}",
-  "@backupLast": {
-    "description": "Sous-titre : date et heure de la dernière sauvegarde.",
+  "syncLast": "Dernière synchronisation : {date}",
+  "@syncLast": {
+    "description": "Sous-titre : date et heure de la dernière synchronisation.",
     "placeholders": {
       "date": {
         "type": "String"
       }
     }
   },
-  "backupNow": "Sauvegarder maintenant",
-  "@backupNow": {
-    "description": "Bouton de sauvegarde manuelle."
+  "syncNow": "Synchroniser",
+  "@syncNow": {
+    "description": "Bouton de synchronisation manuelle."
   },
-  "backupSaving": "Sauvegarde en cours…",
-  "@backupSaving": {
-    "description": "Libellé pendant l'envoi."
+  "syncing": "Synchronisation en cours…",
+  "@syncing": {
+    "description": "Libellé pendant la synchronisation."
   },
-  "backupSuccess": "Sauvegarde terminée",
-  "@backupSuccess": {
-    "description": "Message après une sauvegarde réussie."
+  "syncSuccess": "Synchronisation terminée",
+  "@syncSuccess": {
+    "description": "Message après une synchronisation réussie."
   },
-  "backupOverwriteTitle": "Remplacer la sauvegarde existante ?",
-  "@backupOverwriteTitle": {
-    "description": "Titre du dialogue de confirmation d'écrasement."
+  "syncRetryLater": "Le fichier Drive a changé pendant la synchronisation. Réessayez dans un instant.",
+  "@syncRetryLater": {
+    "description": "Le verrou optimiste a échoué à chaque tentative."
   },
-  "backupOverwriteBody": "Une sauvegarde existe déjà sur votre Drive et n'a pas été envoyée par cet appareil avec ce compte (autre appareil, autre compte ou modification récente). Elle sera remplacée par les données de cet appareil.",
-  "@backupOverwriteBody": {
-    "description": "Corps du dialogue de confirmation d'écrasement."
+  "syncErrorNewer": "La sauvegarde Drive vient d'une version plus récente de l'application. Mettez l'application à jour.",
+  "@syncErrorNewer": {
+    "description": "Snapshot distant d'une version de format plus récente."
   },
-  "backupOverwriteConfirm": "Remplacer",
-  "@backupOverwriteConfirm": {
-    "description": "Bouton de confirmation d'écrasement."
+  "syncErrorInvalid": "La sauvegarde Drive est illisible ou incohérente : rien n'a été modifié.",
+  "@syncErrorInvalid": {
+    "description": "Snapshot distant illisible ou incohérent."
   },
-  "backupErrorOffline": "Sauvegarde impossible : vérifiez votre connexion.",
-  "@backupErrorOffline": {
-    "description": "Erreur réseau pendant la sauvegarde."
+  "syncErrorOffline": "Synchronisation impossible : vérifiez votre connexion.",
+  "@syncErrorOffline": {
+    "description": "Erreur réseau pendant la synchronisation."
   },
-  "backupErrorQuota": "Sauvegarde impossible : limite ou espace Drive atteint.",
-  "@backupErrorQuota": {
+  "syncErrorQuota": "Synchronisation impossible : limite ou espace Drive atteint.",
+  "@syncErrorQuota": {
     "description": "Quota Drive dépassé."
   },
-  "backupErrorDenied": "Accès à Drive refusé : la sauvegarde n'a pas été faite.",
-  "@backupErrorDenied": {
+  "syncErrorDenied": "Accès à Drive refusé : rien n'a été synchronisé.",
+  "@syncErrorDenied": {
     "description": "Consentement Drive refusé ou fermé."
   },
-  "backupErrorOther": "Sauvegarde impossible. Réessayez plus tard.",
-  "@backupErrorOther": {
-    "description": "Autre erreur de sauvegarde."
+  "syncErrorOther": "Synchronisation impossible. Réessayez plus tard.",
+  "@syncErrorOther": {
+    "description": "Autre erreur de synchronisation."
   },
   "restoreTitle": "Restaurer depuis Drive",
   "@restoreTitle": {

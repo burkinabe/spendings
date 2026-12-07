@@ -8,10 +8,10 @@ import 'package:spendings/data/database/app_database.dart';
 import 'package:spendings/data/database/database_providers.dart';
 import 'package:spendings/data/drive/drive_access.dart';
 import 'package:spendings/data/drive/drive_exception.dart';
-import 'package:spendings/features/account/data/backup_service.dart';
 import 'package:spendings/features/account/data/drive_providers.dart';
 import 'package:spendings/features/account/data/google_account_providers.dart';
 import 'package:spendings/features/account/data/restore_service.dart';
+import 'package:spendings/features/account/data/sync_service.dart';
 import 'package:spendings/features/account/domain/google_account.dart';
 
 import '../../helpers.dart';
@@ -178,12 +178,12 @@ void main() {
     expect(backend.promptCalls, 1);
   });
 
-  group('backupServiceProvider', () {
+  group('syncServiceProvider', () {
     test('sans compte : null', () async {
       final container = containerWith(FakeGoogleAccountService());
       await settle();
 
-      expect(container.read(backupServiceProvider), isNull);
+      expect(container.read(syncServiceProvider), isNull);
     });
 
     test('compte connecté : service lié au compte', () async {
@@ -194,11 +194,11 @@ void main() {
       await service.signIn();
       await settle();
 
-      final backup = container.read(backupServiceProvider);
+      final backup = container.read(syncServiceProvider);
       expect(backup, isNotNull);
-      expect(await backup!.lastBackup(), isNull);
-      expect(await backup.backup(), BackupOutcome.saved);
-      expect((await backup.lastBackup())!.accountId, _alice.id);
+      expect(await backup!.lastSync(), isNull);
+      expect(await backup.sync(), SyncOutcome.synced);
+      expect((await backup.lastSync())!.accountId, _alice.id);
       expect(requests.map((r) => r.method), contains('POST'));
     });
 
@@ -214,8 +214,8 @@ void main() {
         await settle();
 
         expect(
-          await container.read(backupServiceProvider)!.backup(),
-          BackupOutcome.accessDenied,
+          await container.read(syncServiceProvider)!.sync(),
+          SyncOutcome.accessDenied,
         );
         expect(backend.promptCalls, 1);
         expect(requests, isEmpty);
@@ -229,12 +229,12 @@ void main() {
       await settle();
       await service.signIn();
       await settle();
-      expect(container.read(backupServiceProvider), isNotNull);
+      expect(container.read(syncServiceProvider), isNotNull);
 
       await service.signOut();
       await settle();
 
-      expect(container.read(backupServiceProvider), isNull);
+      expect(container.read(syncServiceProvider), isNull);
     });
   });
 

@@ -9,9 +9,9 @@ import 'package:spendings/data/snapshot/snapshot.dart';
 import 'package:spendings/data/snapshot/snapshot_exception.dart';
 import 'package:spendings/data/snapshot/snapshot_exporter.dart';
 import 'package:spendings/data/snapshot/snapshot_restorer.dart';
-import 'package:spendings/features/account/data/backup_service.dart';
 import 'package:spendings/features/account/data/backup_state.dart';
 import 'package:spendings/features/account/data/restore_service.dart';
+import 'package:spendings/features/account/data/sync_service.dart';
 
 import '../../data/drive/fake_drive_client.dart';
 import '../../helpers.dart';
@@ -72,10 +72,11 @@ void main() {
         );
   }
 
-  BackupService backupOf(AppDatabase db) => BackupService(
+  SyncService syncOf(AppDatabase db) => SyncService(
     client: drive,
     access: access,
     exporter: SnapshotExporter(db, now: () => _now),
+    restorer: SnapshotRestorer(db),
     store: BackupStateStore(db),
     accountId: 'acc-1',
   );
@@ -95,7 +96,7 @@ void main() {
   Future<void> seedRemoteFromSource() async {
     await addPerson(source, 'Awa');
     await addPerson(source, 'Moussa');
-    expect(await backupOf(source).backup(), BackupOutcome.saved);
+    expect(await syncOf(source).sync(), SyncOutcome.synced);
   }
 
   group('restore', () {
@@ -130,7 +131,7 @@ void main() {
         expect(state.revision, remote.revision);
         expect(state.savedAt, remote.modifiedTime);
 
-        expect(await backupOf(target).backup(), BackupOutcome.saved);
+        expect(await syncOf(target).sync(), SyncOutcome.synced);
       },
     );
 
