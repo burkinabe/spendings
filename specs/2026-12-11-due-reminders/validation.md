@@ -31,7 +31,7 @@ flutter build apk --debug
 
 - [x] Formatage conforme, analyse sans aucun problème.
 - [x] Tous les tests passent, y compris les existants.
-- [ ] La CI GitHub Actions est verte sur la branche.
+- [x] La CI GitHub Actions est verte sur la branche.
 
 ## 2. Calcul des rappels (tests)
 
@@ -74,4 +74,4 @@ flutter build apk --debug
 ## 7. Finalisation
 
 - [x] `specs/roadmap.md` : 7.2 cochée avec le lien vers `2026-12-11-due-reminders`.
-- [ ] Pull request ouverte, CI verte.
+- [x] Pull request ouverte, CI verte.
