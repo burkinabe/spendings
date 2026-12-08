@@ -29,33 +29,33 @@ flutter test
 flutter build apk --debug
 ```
 
-- [ ] Formatage conforme, analyse sans aucun problème.
-- [ ] Tous les tests passent, y compris les existants.
+- [x] Formatage conforme, analyse sans aucun problème.
+- [x] Tous les tests passent, y compris les existants.
 - [ ] La CI GitHub Actions est verte sur la branche.
 
 ## 2. Calcul (tests)
 
-- [ ] Répartition et évolution calculées dans la devise reçue ; les autres
+- [x] Répartition et évolution calculées dans la devise reçue ; les autres
       devises sont ignorées, jamais additionnées.
-- [ ] Devises proposées : celles présentes, devise par défaut d'abord, les
+- [x] Devises proposées : celles présentes, devise par défaut d'abord, les
       autres par code.
-- [ ] Devise effective : choix conservé s'il est proposé, sinon devise par
+- [x] Devise effective : choix conservé s'il est proposé, sinon devise par
       défaut, sinon première, sinon devise par défaut.
 
 ## 3. Choix de la devise (tests)
 
-- [ ] Bascule des deux graphiques ; choix conservé en changeant de mois tant
+- [x] Bascule des deux graphiques ; choix conservé en changeant de mois tant
       que la devise est proposée, repli sinon.
-- [ ] Devise par défaut sans donnée : le graphique s'affiche dans la première
+- [x] Devise par défaut sans donnée : le graphique s'affiche dans la première
       devise présente.
-- [ ] Choix non stocké : aucune écriture dans `app_meta`.
+- [x] Choix non stocké : aucune écriture dans `app_meta`.
 
 ## 4. Interface (tests de widgets)
 
-- [ ] Rangée de puces visible à partir de deux devises, masquée avec une
+- [x] Rangée de puces visible à partir de deux devises, masquée avec une
       seule ; Accueil inchangé dans ce cas.
-- [ ] Titres avec le code de la devise ; plus de mention « non incluses ».
-- [ ] Textes FR et EN, libellé d'accessibilité.
+- [x] Titres avec le code de la devise ; plus de mention « non incluses ».
+- [x] Textes FR et EN, libellé d'accessibilité.
 
 ## 5. Essai réel sur le Pixel
 
@@ -67,11 +67,11 @@ flutter build apk --debug
 
 ## 6. Confidentialité et périmètre
 
-- [ ] Aucune donnée journalisée ou envoyée ; aucune table, migration ni
+- [x] Aucune donnée journalisée ou envoyée ; aucune table, migration ni
       changement du format du snapshot ; aucune conversion ni accès réseau.
-- [ ] `git grep -iE "client_secret|private_key"` ne renvoie aucun secret.
+- [x] `git grep -iE "client_secret|private_key"` ne renvoie aucun secret.
 
 ## 7. Finalisation
 
-- [ ] `specs/roadmap.md` : 7.4 cochée avec le lien vers `2026-12-13-multi-currency`.
+- [x] `specs/roadmap.md` : 7.4 cochée avec le lien vers `2026-12-13-multi-currency`.
 - [ ] Pull request ouverte, CI verte.
