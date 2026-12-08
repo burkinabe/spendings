@@ -426,5 +426,9 @@
   "exportSourceSms": "SMS",
   "exportFileTransactions": "transactions",
   "exportFileDebts": "debts",
-  "exportFileRepayments": "repayments"
+  "exportFileRepayments": "repayments",
+  "exportTitle": "Export as CSV",
+  "exportSubtitle": "Transactions, debts and repayments, to open in a spreadsheet.",
+  "exportEmpty": "Nothing to export yet.",
+  "exportError": "The export failed. Try again."
 }

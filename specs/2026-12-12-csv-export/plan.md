@@ -25,7 +25,8 @@ Chaque groupe se termine par `dart format`, `flutter analyze` et
 2.2. Construction des trois tableaux selon la langue (en-têtes, types,
      sens, source, statut, nom des catégories par défaut) (D2).
 2.3. Écriture des fichiers dans le dossier temporaire avec leurs noms datés,
-     suppression après partage et nettoyage au lancement (D6).
+     suppression si le partage est abandonné, nettoyage au prochain export et au
+     lancement (D6).
 2.4. Tests sur base en mémoire : colonnes et ordre, montants décimaux,
      lignes supprimées exclues, catégorie archivée, personne absente,
      statuts, langue FR et EN, base vide.

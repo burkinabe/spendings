@@ -50,7 +50,9 @@ flutter build apk --debug
       vide.
 - [ ] Statut de la dette au jour de l'export ; reste = montant - remboursé.
 - [ ] Base vide : rien à exporter ; fichier sans ligne non partagé.
-- [ ] Fichiers supprimés après partage et nettoyés au lancement.
+- [ ] Fichiers supprimés si la feuille est fermée ou en cas d'erreur ;
+      sinon conservés jusqu'au prochain export ou lancement, qui les
+      nettoient.
 
 ## 4. Interface (tests de widgets)
 
@@ -64,7 +66,8 @@ flutter build apk --debug
 - [ ] Export, enregistrement des fichiers et ouverture dans un tableur :
       accents, colonnes et montants à virgule corrects.
 - [ ] Note commençant par `=` affichée comme du texte, jamais calculée.
-- [ ] Aucun fichier résiduel dans le dossier de l'app après le partage.
+- [ ] Aucun fichier résiduel dans le dossier de l'app après le prochain
+      export ou le prochain lancement.
 
 ## 6. Confidentialité et périmètre
 

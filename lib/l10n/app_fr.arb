@@ -1741,5 +1741,21 @@
   "exportFileRepayments": "remboursements",
   "@exportFileRepayments": {
     "description": "Fichier CSV exporté : nom de fichier (sans date)."
+  },
+  "exportTitle": "Exporter en CSV",
+  "@exportTitle": {
+    "description": "Titre de la tuile des Réglages qui exporte les données en fichiers CSV."
+  },
+  "exportSubtitle": "Transactions, dettes et remboursements, à ouvrir dans un tableur.",
+  "@exportSubtitle": {
+    "description": "Sous-titre de la tuile d'export CSV."
+  },
+  "exportEmpty": "Rien à exporter pour le moment.",
+  "@exportEmpty": {
+    "description": "Message quand il n'y a aucune donnée à exporter."
+  },
+  "exportError": "L'export a échoué. Réessayez.",
+  "@exportError": {
+    "description": "Message générique quand l'export ou le partage échoue."
   }
 }

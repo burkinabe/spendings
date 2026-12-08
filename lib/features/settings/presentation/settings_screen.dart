@@ -6,6 +6,7 @@ import '../../../app/router.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../account/presentation/google_account_tile.dart';
 import '../../account/presentation/sync_tile.dart';
+import '../../export/presentation/csv_export_tile.dart';
 import '../../mobile_money/presentation/mobile_money_sms_entry.dart';
 import '../../reminders/presentation/due_reminders_tile.dart';
 import '../../search/presentation/search_screen.dart';
@@ -37,6 +38,7 @@ class SettingsScreen extends ConsumerWidget {
           ),
           const _CurrencyTile(),
           const DueRemindersTile(),
+          const CsvExportTile(),
           const MobileMoneySmsTile(),
           const SmsHistoryImportTile(),
           if (ref.watch(isDebugBuildProvider)) const _DeveloperSection(),

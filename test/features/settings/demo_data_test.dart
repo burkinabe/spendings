@@ -166,6 +166,11 @@ void main() {
       WidgetTester tester, {
       required bool debug,
     }) async {
+      // Écran haut : les Réglages comptent assez de tuiles pour pousser la
+      // section Développement hors de l'écran de test par défaut.
+      tester.view.physicalSize = const Size(800, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
       final db = memoryDatabase();
       closeAfterUnmount(tester, db);
       await tester.pumpWidget(

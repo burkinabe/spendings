@@ -79,10 +79,14 @@ de changement du snapshot ; rien du contenu exporté n'est journalisé.
   l'exécute jamais. Les montants et les dates, produits par l'app, ne sont
   pas concernés.
 - **D6. Partage.** Les fichiers sont écrits dans le dossier temporaire privé
-  de l'app, partagés avec `share_plus` (type `text/csv`), puis supprimés dès
-  le retour de la feuille de partage, et nettoyés au lancement suivant s'il
-  en reste. Aucune permission de stockage. Une erreur d'écriture ou de
-  partage affiche un message générique, sans détail.
+  de l'app, partagés avec `share_plus` (type `text/csv`). Si la feuille de
+  partage est fermée **sans destination**, ou en cas d'erreur, ils sont
+  supprimés aussitôt. Si une destination est choisie, l'app qui la gère peut
+  lire le fichier après le retour de la feuille (Drive, messagerie) : les
+  fichiers **restent** alors dans le dossier privé jusqu'au prochain export
+  ou au prochain lancement, qui les suppriment. Aucune permission de
+  stockage. Une erreur d'écriture ou de partage affiche un message générique,
+  sans détail.
 - **D7. Confidentialité.** L'export est une action volontaire : les données
   ne quittent l'appareil que vers la destination choisie par l'utilisateur
   dans la feuille de partage. Aucun contenu, nom ni montant n'est journalisé ;
@@ -93,4 +97,4 @@ de changement du snapshot ; rien du contenu exporté n'est journalisé.
   partiellement remboursée) : exporter, enregistrer les fichiers (Drive ou
   Fichiers), les ouvrir dans un tableur, vérifier accents, colonnes,
   montants (virgule décimale), statuts, absence de formule exécutée et
-  absence de fichier résiduel.
+  absence de fichier résiduel après le prochain export.
