@@ -75,7 +75,7 @@ L'ordre suit le choix : **dépenses/revenus d'abord** (en local), puis **dettes/
 
 ## Étape 7 — Confort d'usage
 
-- **7.1 Recherche** — recherche texte dans les notes, personnes, catégories.
+- **7.1 Recherche** ✅ — recherche texte dans les notes, personnes, catégories, montants. Spec : [2026-12-10-search](2026-12-10-search/).
 - **7.2 Rappels d'échéance** — notifications locales avant l'échéance d'une dette/créance.
 - **7.3 Export CSV** — export des transactions et des dettes, partage via le système.
 - **7.4 Multi-devises** — totaux séparés par devise dans le tableau de bord.

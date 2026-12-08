@@ -166,4 +166,31 @@ void main() {
     expect(find.byKey(const Key('searchField')), findsNothing);
     expect(find.text('Marché de Zogona'), findsOneWidget);
   });
+
+  testWidgets('la requête est effacée à la réouverture', (tester) async {
+    await pumpApp(tester, seed: _seed);
+    await _openSearch(tester);
+    await _type(tester, 'awa');
+
+    await tester.tap(find.byTooltip('Retour'));
+    await tester.pumpAndSettle();
+    await _openSearch(tester);
+
+    expect(find.textContaining('Tapez un mot'), findsOneWidget);
+    expect(find.text('Personnes (1)'), findsNothing);
+  });
+
+  testWidgets('textes en anglais', (tester) async {
+    await pumpApp(tester, locale: const Locale('en'), seed: _seed);
+    await tester.tap(find.byKey(const Key('searchButton')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Type a word'), findsOneWidget);
+
+    await _type(tester, 'awa');
+    expect(find.text('People (1)'), findsOneWidget);
+    expect(find.text('Debts and loans (1)'), findsOneWidget);
+
+    await _type(tester, 'zzz');
+    expect(find.text('No results.'), findsOneWidget);
+  });
 }
