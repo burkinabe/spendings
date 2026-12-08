@@ -19,6 +19,7 @@ import '../features/mobile_money/presentation/sms_paste_screen.dart';
 import '../features/people/presentation/people_screen.dart';
 import '../features/people/presentation/person_detail_screen.dart';
 import '../features/people/presentation/person_form_screen.dart';
+import '../features/search/presentation/search_screen.dart';
 import '../features/settings/presentation/settings_screen.dart';
 import '../features/transactions/domain/transaction.dart';
 import '../features/transactions/presentation/transaction_form_screen.dart';
@@ -87,6 +88,9 @@ abstract final class AppRoutes {
   /// (Réglages ou boîte « À valider »).
   static const mobileMoneySms = '/mobile-money-sms';
 
+  /// Recherche globale (étape 7.1), au-dessus des onglets.
+  static const search = '/search';
+
   /// Import des anciens SMS (D2 de la phase 4.8), premier niveau lui aussi.
   static const smsHistoryImport = '/mobile-money-sms/import';
 
@@ -111,6 +115,11 @@ final routerProvider = Provider<GoRouter>((ref) {
     navigatorKey: rootNavigatorKey,
     initialLocation: AppRoutes.dashboard,
     routes: [
+      GoRoute(
+        path: AppRoutes.search,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => const SearchScreen(),
+      ),
       GoRoute(
         path: AppRoutes.mobileMoneySms,
         parentNavigatorKey: rootNavigatorKey,

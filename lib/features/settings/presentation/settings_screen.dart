@@ -7,6 +7,7 @@ import '../../../core/l10n/l10n.dart';
 import '../../account/presentation/google_account_tile.dart';
 import '../../account/presentation/sync_tile.dart';
 import '../../mobile_money/presentation/mobile_money_sms_entry.dart';
+import '../../search/presentation/search_screen.dart';
 import '../data/demo_data.dart';
 import '../data/settings_repository.dart';
 import 'currency_sheet.dart';
@@ -18,7 +19,10 @@ class SettingsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.navSettings)),
+      appBar: AppBar(
+        title: Text(l10n.navSettings),
+        actions: const [SearchButton()],
+      ),
       body: ListView(
         children: [
           const GoogleAccountTile(),

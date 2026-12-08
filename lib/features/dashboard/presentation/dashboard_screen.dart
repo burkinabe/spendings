@@ -12,6 +12,7 @@ import '../../../core/money/money.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../debts/data/debt_repository.dart';
 import '../../debts/domain/debt.dart';
+import '../../search/presentation/search_screen.dart';
 import '../../settings/data/settings_repository.dart';
 import '../../transactions/data/transaction_list.dart';
 import '../../transactions/domain/transaction.dart';
@@ -52,6 +53,7 @@ class DashboardScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.navDashboard),
+        actions: const [SearchButton()],
         // Sélecteur de mois à la place de la ligne du mois (D1, D7).
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(48),
