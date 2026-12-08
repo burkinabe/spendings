@@ -9,6 +9,7 @@ l'appareil et dans le Google Drive de l'utilisateur.
 - Roadmap : [specs/roadmap.md](specs/roadmap.md)
 - Base de données et migrations : [docs/database.md](docs/database.md)
 - Rappels d'échéance (notifications locales) : [docs/due-reminders.md](docs/due-reminders.md)
+- Export CSV : [docs/csv-export.md](docs/csv-export.md)
 
 ## Démarrer
 

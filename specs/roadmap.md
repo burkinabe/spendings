@@ -77,7 +77,7 @@ L'ordre suit le choix : **dépenses/revenus d'abord** (en local), puis **dettes/
 
 - **7.1 Recherche** ✅ — recherche texte dans les notes, personnes, catégories, montants. Spec : [2026-12-10-search](2026-12-10-search/).
 - **7.2 Rappels d'échéance** ✅ — notifications locales 3 jours avant et le jour de l'échéance d'une dette/créance. Spec : [2026-12-11-due-reminders](2026-12-11-due-reminders/).
-- **7.3 Export CSV** — export des transactions et des dettes, partage via le système.
+- **7.3 Export CSV** ✅ — export des transactions, dettes et remboursements en CSV (format Excel français), partage via le système. Spec : [2026-12-12-csv-export](2026-12-12-csv-export/).
 - **7.4 Multi-devises** — totaux séparés par devise dans le tableau de bord.
 - **7.5 Verrouillage** — code ou biométrie à l'ouverture (optionnel).
 - **7.6 Thème sombre** — et respect du réglage système.
