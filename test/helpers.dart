@@ -1,10 +1,11 @@
+import 'dart:io';
+
 import 'package:drift/drift.dart' show DatabaseConnection;
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-
 import 'package:spendings/app/app.dart';
 import 'package:spendings/core/clock.dart';
 import 'package:spendings/data/database/app_database.dart';
@@ -12,6 +13,7 @@ import 'package:spendings/data/database/database_providers.dart';
 import 'package:spendings/features/account/data/connectivity_monitor.dart';
 import 'package:spendings/features/account/data/google_account_providers.dart';
 import 'package:spendings/features/account/data/google_account_service.dart';
+import 'package:spendings/features/export/data/file_sharer.dart';
 import 'package:spendings/features/mobile_money/data/mobile_money_sms_providers.dart';
 import 'package:spendings/features/mobile_money/data/native_sms_channel.dart';
 import 'package:spendings/features/mobile_money/data/sms_permission_service.dart';
@@ -19,6 +21,7 @@ import 'package:spendings/features/reminders/data/reminder_scheduler.dart';
 
 import 'features/account/fake_connectivity_monitor.dart';
 import 'features/account/fake_google_account_service.dart';
+import 'features/export/fake_file_sharer.dart';
 import 'features/mobile_money/fake_native_sms_channel.dart';
 import 'features/mobile_money/fake_sms_permission_service.dart';
 
@@ -54,6 +57,10 @@ void closeAfterUnmount(WidgetTester tester, AppDatabase db) {
 /// passe par [googleAccount] (par défaut un faux non pris en charge : la
 /// tuile est alors absente des Réglages). [overrides] s'ajoute aux
 /// remplacements ci-dessus.
+/// Dossier d'export des tests qui n'en fournissent pas : jamais le dossier
+/// temporaire du système lui-même, que le nettoyage viderait.
+Directory? exportFallback;
+
 Future<AppDatabase> pumpApp(
   WidgetTester tester, {
   Locale locale = const Locale('fr'),
@@ -64,6 +71,8 @@ Future<AppDatabase> pumpApp(
   GoogleAccountService? googleAccount,
   ConnectivityMonitor? connectivity,
   ReminderScheduler? reminderScheduler,
+  FileSharer? fileSharer,
+  Directory? exportDirectory,
   Future<void> Function(AppDatabase db)? seed,
   List<Override> overrides = const [],
 }) async {
@@ -94,6 +103,16 @@ Future<AppDatabase> pumpApp(
         reminderSchedulerProvider.overrideWithValue(
           reminderScheduler ?? const UnsupportedReminderScheduler(),
         ),
+        // Jamais le vrai partage ni path_provider dans les tests (étape 7.3).
+        fileSharerProvider.overrideWithValue(fileSharer ?? FakeFileSharer()),
+        exportDirectoryProvider.overrideWithValue(() async {
+          final directory =
+              exportDirectory ??
+              (exportFallback ??= Directory.systemTemp.createTempSync(
+                'spendings_export_',
+              ));
+          return directory;
+        }),
         ...overrides,
       ],
       child: SpendingsApp(locale: locale),
