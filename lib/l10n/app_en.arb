@@ -395,5 +395,10 @@
   "searchGroupTransactions": "Transactions ({count})",
   "searchGroupDebts": "Debts and loans ({count})",
   "searchGroupPeople": "People ({count})",
-  "searchRefine": "Refine your search to see more."
+  "searchRefine": "Refine your search to see more.",
+  "reminderChannelName": "Due date reminders",
+  "reminderTitle": "{direction, select, iOwe{Debt due} other{Loan due}}",
+  "reminderBodySoon": "{name}: due in {days} days",
+  "reminderBodyToday": "{name}: due today",
+  "reminderNoPerson": "A debt"
 }

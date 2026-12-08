@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../features/account/presentation/auto_sync_host.dart';
 import '../features/mobile_money/presentation/mobile_money_sms_listener.dart';
+import '../features/reminders/presentation/due_reminders_host.dart';
 import '../l10n/app_localizations.dart';
 import 'router.dart';
 import 'theme.dart';
@@ -37,8 +38,13 @@ class SpendingsApp extends ConsumerWidget {
       // Réception des SMS Mobile Money, active sur toute l'app (étape 4.7).
       // Synchro automatique avec Drive, active seulement après une première
       // synchro manuelle (étape 6.7).
+      // Rappels d'échéance programmés par le système (étape 7.2).
       builder: (context, child) => AutoSyncHost(
-        child: MobileMoneySmsListener(child: child ?? const SizedBox.shrink()),
+        child: DueRemindersHost(
+          child: MobileMoneySmsListener(
+            child: child ?? const SizedBox.shrink(),
+          ),
+        ),
       ),
     );
   }

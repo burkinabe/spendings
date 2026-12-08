@@ -60,6 +60,19 @@ class SettingsRepository {
   Future<void> setMobileMoneySmsEnabled(bool enabled) =>
       _db.writeMeta(mobileMoneySmsEnabledKey, enabled ? 'true' : 'false');
 
+  static const dueRemindersEnabledKey = 'due_reminders_enabled';
+
+  /// Rappels d'échéance activés (D3 de l'étape 7.2), propres à l'appareil ;
+  /// `false` si le réglage est absent ou illisible.
+  Future<bool> dueRemindersEnabled() async =>
+      await _db.readMeta(dueRemindersEnabledKey) == 'true';
+
+  Stream<bool> watchDueRemindersEnabled() =>
+      _db.watchMeta(dueRemindersEnabledKey).map((v) => v == 'true').distinct();
+
+  Future<void> setDueRemindersEnabled(bool enabled) =>
+      _db.writeMeta(dueRemindersEnabledKey, enabled ? 'true' : 'false');
+
   static const googleAccountHintKey = 'google_account_was_connected';
 
   /// Un compte Google a déjà été connecté sur cet appareil (et pas

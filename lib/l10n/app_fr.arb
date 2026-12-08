@@ -1591,5 +1591,43 @@
   "searchRefine": "Précisez votre recherche pour voir la suite.",
   "@searchRefine": {
     "description": "Sous un groupe plafonné à 50 lignes."
+  },
+  "reminderChannelName": "Rappels d'échéance",
+  "@reminderChannelName": {
+    "description": "Nom du canal de notification Android des rappels d'échéance."
+  },
+  "reminderTitle": "{direction, select, iOwe{Échéance de dette} other{Échéance de créance}}",
+  "@reminderTitle": {
+    "description": "Titre d'un rappel d'échéance ; direction : iOwe (je dois) ou owedToMe (on me doit).",
+    "placeholders": {
+      "direction": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderBodySoon": "{name} : échéance dans {days} jours",
+  "@reminderBodySoon": {
+    "description": "Texte du rappel envoyé quelques jours avant l'échéance. Ne contient jamais le montant.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "reminderBodyToday": "{name} : échéance aujourd'hui",
+  "@reminderBodyToday": {
+    "description": "Texte du rappel envoyé le jour de l'échéance. Ne contient jamais le montant.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderNoPerson": "Une dette",
+  "@reminderNoPerson": {
+    "description": "Nom affiché dans un rappel quand la personne de la dette est introuvable."
   }
 }
