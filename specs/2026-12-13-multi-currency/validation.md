@@ -59,11 +59,11 @@ flutter build apk --debug
 
 ## 5. Essai réel sur le Pixel
 
-- [ ] Avec deux devises : rangée visible, les deux graphiques changent de
+- [x] Avec deux devises : rangée visible, les deux graphiques changent de
       devise, montants et pourcentages corrects.
-- [ ] Choix conservé en changeant de mois ; devise par défaut au lancement
+- [x] Choix conservé en changeant de mois ; devise par défaut au lancement
       suivant.
-- [ ] Avec une seule devise : aucune rangée.
+- [x] Avec une seule devise : aucune rangée.
 
 ## 6. Confidentialité et périmètre
 
