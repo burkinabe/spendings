@@ -11,14 +11,21 @@
   "dashboardShowTransactions": "Show transactions for {month}",
   "transactionSmsBadge": "SMS",
   "transactionSmsImported": "Imported from an SMS",
+  "chartTitleWithCurrency": "{title} · {currency}",
+  "@chartTitleWithCurrency": {
+    "description": "Dashboard: chart title followed by the displayed currency code.",
+    "placeholders": {"title": {"type": "String"}, "currency": {"type": "String"}}
+  },
+  "chartCurrencySelectorLabel": "Charts currency",
+  "@chartCurrencySelectorLabel": {
+    "description": "Dashboard: accessible label of the charts currency selector."
+  },
   "trendTitle": "Last 6 months",
-  "trendOtherCurrencies": "Income and expenses in {codes} not included",
   "trendMonthSemantics": "{month}: income {income}, expenses {expense}",
   "trendSelectMonth": "Select {month}",
   "categoryChartTitle": "Spending by category",
   "categoryChartOthers": "Other",
   "categoryChartTiny": "<1%",
-  "categoryChartOtherCurrencies": "Expenses in {codes} not included",
   "categoryChartSemantics": "Spending by category, total {total}",
   "categoryChartShow": "Show expenses: {name}",
   "dashboardDebtsTitle": "Open debts",

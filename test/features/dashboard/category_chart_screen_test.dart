@@ -153,7 +153,6 @@ void main() {
     expect(textOf(tester, 'categoryPercent:$transport'), percent(30));
     expect(textOf(tester, 'categoryPercent:$housing'), percent(10));
     expect(find.text('Autres'), findsNothing);
-    expect(find.byKey(const Key('categoryOtherCurrencies')), findsNothing);
     expect(
       find.bySemanticsLabel('Dépenses par catégorie, total ${money(10000)}'),
       findsOneWidget,
@@ -232,7 +231,7 @@ void main() {
     );
   });
 
-  testWidgets('autre devise : mention, jamais additionnée', (tester) async {
+  testWidgets('autre devise : jamais additionnée', (tester) async {
     await openDashboard(
       tester,
       seed: (db) async {
@@ -243,10 +242,6 @@ void main() {
     );
 
     expect(textOf(tester, 'categoryChartTotal'), money(5000));
-    expect(
-      textOf(tester, 'categoryOtherCurrencies'),
-      'Dépenses en EUR, USD non incluses',
-    );
   });
 
   testWidgets('suit le mois ; masquée sans dépense', (tester) async {
@@ -326,10 +321,9 @@ void main() {
       },
     );
 
-    expect(find.text('Spending by category'), findsOneWidget);
+    expect(find.text('Spending by category · XOF'), findsOneWidget);
     expect(find.text('Food'), findsOneWidget);
     expect(find.text('Other'), findsOneWidget);
-    expect(find.text('Expenses in EUR not included'), findsOneWidget);
     expect(find.text(percent(25, 'en')), findsOneWidget);
   });
 

@@ -8,6 +8,7 @@ import 'package:spendings/core/money/money.dart';
 import 'package:spendings/data/database/app_database.dart';
 import 'package:spendings/data/database/database_providers.dart';
 import 'package:spendings/features/categories/domain/category.dart';
+import 'package:spendings/features/dashboard/data/chart_providers.dart';
 import 'package:spendings/features/dashboard/data/month_summary.dart';
 import 'package:spendings/features/dashboard/data/monthly_trend.dart';
 import 'package:spendings/features/transactions/data/transaction_repository.dart';
@@ -47,7 +48,6 @@ void main() {
         point(2026, 11, 0, 2500),
       ]);
       expect(trend.max, xof(2500));
-      expect(trend.otherCurrencies, isEmpty);
       expect(trend.isEmpty, isFalse);
     });
 
@@ -100,10 +100,9 @@ void main() {
 
       expect(trend.months.last, point(2026, 11, 1000, 500));
       expect(trend.max, xof(1000));
-      expect(trend.otherCurrencies, [Currency.eur, Currency.usd]);
     });
 
-    test('vide : rien dans la devise par défaut', () {
+    test('vide : rien dans la devise affichée', () {
       final none = monthlyTrend([], YearMonth(2026, 11), Currency.xof);
       expect(none.isEmpty, isTrue);
       expect(none.months, hasLength(6));
@@ -115,7 +114,6 @@ void main() {
         Currency.xof,
       );
       expect(euros.isEmpty, isTrue);
-      expect(euros.otherCurrencies, [Currency.eur]);
     });
 
     test('non modifiable', () {

@@ -166,8 +166,9 @@ void main() {
         .toList();
 
     expect(cardCodes(), ['XOF', 'EUR']);
-    expect(find.text('XOF'), findsOneWidget);
-    expect(find.text('EUR'), findsOneWidget);
+    // Une fois sur la carte, une fois sur la puce du sélecteur de devise.
+    expect(find.text('XOF'), findsNWidgets(2));
+    expect(find.text('EUR'), findsNWidgets(2));
     expect(textOf(tester, 'balance:XOF'), fr(-5000));
     expect(textOf(tester, 'balance:EUR'), fr(10000, Currency.eur));
 

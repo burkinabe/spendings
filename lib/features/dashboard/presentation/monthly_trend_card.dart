@@ -10,6 +10,7 @@ import '../../../core/format/date_format.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/money/money.dart';
 import '../../transactions/domain/transaction_filter.dart';
+import '../data/chart_providers.dart';
 import '../data/month_summary.dart';
 import '../data/monthly_trend.dart';
 
@@ -23,6 +24,7 @@ class MonthlyTrendSection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) =>
       switch (ref.watch(monthlyTrendProvider)) {
         AsyncData(:final value) when !value.isEmpty => MonthlyTrendCard(
+          currencyCode: ref.watch(chartCurrencyLabelProvider),
           value,
           onMonthTap: ref.read(dashboardMonthProvider.notifier).select,
         ),
@@ -33,7 +35,14 @@ class MonthlyTrendSection extends ConsumerWidget {
 /// Revenus et dépenses de 6 mois en barres groupées (D2, D3 et D6 de la
 /// phase 3.4).
 class MonthlyTrendCard extends StatelessWidget {
-  const MonthlyTrendCard(this.trend, {required this.onMonthTap, super.key});
+  const MonthlyTrendCard(
+    this.trend, {
+    required this.onMonthTap,
+    this.currencyCode,
+    super.key,
+  });
+
+  final String? currencyCode;
 
   final MonthlyTrend trend;
   final ValueChanged<YearMonth> onMonthTap;
@@ -137,7 +146,15 @@ class MonthlyTrendCard extends StatelessWidget {
           children: [
             Padding(
               padding: const EdgeInsets.only(left: 8, bottom: 12),
-              child: Text(l10n.trendTitle, style: theme.textTheme.titleMedium),
+              child: Text(
+                currencyCode == null
+                    ? l10n.trendTitle
+                    : l10n.chartTitleWithCurrency(
+                        l10n.trendTitle,
+                        currencyCode!,
+                      ),
+                style: theme.textTheme.titleMedium,
+              ),
             ),
             Semantics(
               key: const Key('monthlyTrendChart'),
@@ -211,19 +228,6 @@ class MonthlyTrendCard extends StatelessWidget {
                 _LegendItem(color: expenseColor, label: l10n.summaryExpense),
               ],
             ),
-            if (trend.otherCurrencies.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.only(left: 8, top: 8),
-                child: Text(
-                  l10n.trendOtherCurrencies(
-                    trend.otherCurrencies.map((c) => c.code).join(', '),
-                  ),
-                  key: const Key('trendOtherCurrencies'),
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              ),
           ],
         ),
       ),

@@ -24,6 +24,7 @@ import '../data/category_breakdown.dart';
 import '../data/debt_summary.dart';
 import '../data/month_summary.dart';
 import 'category_chart_card.dart';
+import 'chart_currency_selector.dart';
 import 'monthly_trend_card.dart';
 
 /// Accueil : résumé du mois choisi, une carte par devise (D1 à D7 de la
@@ -246,6 +247,7 @@ class _DashboardList extends StatelessWidget {
     // 3.4).
     children: [
       ...top,
+      const ChartCurrencySelector(),
       chart,
       const MonthlyTrendSection(),
       const DebtSummarySection(),
