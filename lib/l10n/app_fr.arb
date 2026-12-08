@@ -1661,5 +1661,85 @@
   "dueRemindersDenied": "Notifications refusées. Autorisez-les dans les réglages du système pour recevoir les rappels.",
   "@dueRemindersDenied": {
     "description": "Message quand la permission de notification est refusée."
+  },
+  "exportHeaderDate": "Date",
+  "@exportHeaderDate": {
+    "description": "En-tête de colonne des fichiers CSV exportés."
+  },
+  "exportHeaderType": "Type",
+  "@exportHeaderType": {
+    "description": "En-tête de colonne des fichiers CSV exportés."
+  },
+  "exportHeaderAmount": "Montant",
+  "@exportHeaderAmount": {
+    "description": "En-tête de colonne des fichiers CSV exportés."
+  },
+  "exportHeaderCurrency": "Devise",
+  "@exportHeaderCurrency": {
+    "description": "En-tête de colonne des fichiers CSV exportés."
+  },
+  "exportHeaderCategory": "Catégorie",
+  "@exportHeaderCategory": {
+    "description": "En-tête de colonne des fichiers CSV exportés."
+  },
+  "exportHeaderNote": "Note",
+  "@exportHeaderNote": {
+    "description": "En-tête de colonne des fichiers CSV exportés."
+  },
+  "exportHeaderSource": "Source",
+  "@exportHeaderSource": {
+    "description": "En-tête de colonne des fichiers CSV exportés."
+  },
+  "exportHeaderDirection": "Sens",
+  "@exportHeaderDirection": {
+    "description": "En-tête de colonne des fichiers CSV exportés."
+  },
+  "exportHeaderPerson": "Personne",
+  "@exportHeaderPerson": {
+    "description": "En-tête de colonne des fichiers CSV exportés."
+  },
+  "exportHeaderInitialAmount": "Montant initial",
+  "@exportHeaderInitialAmount": {
+    "description": "En-tête de colonne des fichiers CSV exportés."
+  },
+  "exportHeaderRepaid": "Remboursé",
+  "@exportHeaderRepaid": {
+    "description": "En-tête de colonne des fichiers CSV exportés."
+  },
+  "exportHeaderRemaining": "Reste",
+  "@exportHeaderRemaining": {
+    "description": "En-tête de colonne des fichiers CSV exportés."
+  },
+  "exportHeaderDueDate": "Échéance",
+  "@exportHeaderDueDate": {
+    "description": "En-tête de colonne des fichiers CSV exportés."
+  },
+  "exportHeaderStatus": "Statut",
+  "@exportHeaderStatus": {
+    "description": "En-tête de colonne des fichiers CSV exportés."
+  },
+  "exportHeaderDebtDate": "Date de la dette",
+  "@exportHeaderDebtDate": {
+    "description": "En-tête de colonne des fichiers CSV exportés."
+  },
+  "exportSourceManual": "Manuelle",
+  "@exportSourceManual": {
+    "description": "Valeur de la colonne Source du fichier CSV."
+  },
+  "exportSourceSms": "SMS",
+  "@exportSourceSms": {
+    "description": "Valeur de la colonne Source du fichier CSV."
+  },
+  "exportFileTransactions": "transactions",
+  "@exportFileTransactions": {
+    "description": "Fichier CSV exporté : nom de fichier (sans date)."
+  },
+  "exportFileDebts": "dettes",
+  "@exportFileDebts": {
+    "description": "Fichier CSV exporté : nom de fichier (sans date)."
+  },
+  "exportFileRepayments": "remboursements",
+  "@exportFileRepayments": {
+    "description": "Fichier CSV exporté : nom de fichier (sans date)."
   }
 }
