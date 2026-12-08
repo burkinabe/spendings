@@ -12,6 +12,9 @@ android {
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
+        // flutter_local_notifications (étape 7.2) exige les API Java récentes
+        // sur les anciens Android.
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
@@ -51,6 +54,7 @@ flutter {
 }
 
 dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
     // Tests unitaires JVM du récepteur SMS (étape 4.7). org.json d'android.jar
     // n'est qu'un bouchon hors appareil : on teste avec la vraie bibliothèque.
     testImplementation("junit:junit:4.13.2")

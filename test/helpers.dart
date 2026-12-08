@@ -15,6 +15,7 @@ import 'package:spendings/features/account/data/google_account_service.dart';
 import 'package:spendings/features/mobile_money/data/mobile_money_sms_providers.dart';
 import 'package:spendings/features/mobile_money/data/native_sms_channel.dart';
 import 'package:spendings/features/mobile_money/data/sms_permission_service.dart';
+import 'package:spendings/features/reminders/data/reminder_scheduler.dart';
 
 import 'features/account/fake_connectivity_monitor.dart';
 import 'features/account/fake_google_account_service.dart';
@@ -62,6 +63,7 @@ Future<AppDatabase> pumpApp(
   NativeSmsChannel? nativeSms,
   GoogleAccountService? googleAccount,
   ConnectivityMonitor? connectivity,
+  ReminderScheduler? reminderScheduler,
   Future<void> Function(AppDatabase db)? seed,
   List<Override> overrides = const [],
 }) async {
@@ -87,6 +89,10 @@ Future<AppDatabase> pumpApp(
         // Jamais le vrai plugin réseau dans les tests (étape 6.7).
         connectivityMonitorProvider.overrideWithValue(
           connectivity ?? FakeConnectivityMonitor(),
+        ),
+        // Jamais le vrai plugin de notifications dans les tests (étape 7.2).
+        reminderSchedulerProvider.overrideWithValue(
+          reminderScheduler ?? const UnsupportedReminderScheduler(),
         ),
         ...overrides,
       ],

@@ -395,5 +395,16 @@
   "searchGroupTransactions": "Transactions ({count})",
   "searchGroupDebts": "Debts and loans ({count})",
   "searchGroupPeople": "People ({count})",
-  "searchRefine": "Refine your search to see more."
+  "searchRefine": "Refine your search to see more.",
+  "reminderChannelName": "Due date reminders",
+  "reminderTitle": "{direction, select, iOwe{Debt due} other{Loan due}}",
+  "reminderBodySoon": "{name}: due in {days} days",
+  "reminderBodyToday": "{name}: due today",
+  "reminderNoPerson": "A debt",
+  "dueRemindersTitle": "Due date reminders",
+  "dueRemindersSubtitle": "{days, plural, =1{A notification the day before and on the due date, at {hour}:00.} other{A notification {days} days before and on the due date, at {hour}:00.}}",
+  "dueRemindersExplainTitle": "Turn on reminders?",
+  "dueRemindersExplainBody": "The app will send you a notification before the due date and on the day itself, for each debt or loan that is not settled. The amount never appears in it. The system will then ask your permission to send notifications.",
+  "dueRemindersExplainContinue": "Continue",
+  "dueRemindersDenied": "Notifications denied. Allow them in the system settings to receive reminders."
 }

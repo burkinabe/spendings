@@ -2,7 +2,6 @@ import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-
 import 'package:spendings/app/app.dart';
 import 'package:spendings/core/clock.dart';
 import 'package:spendings/core/local_date.dart';
@@ -11,6 +10,7 @@ import 'package:spendings/data/database/app_database.dart';
 import 'package:spendings/data/database/database_providers.dart';
 import 'package:spendings/features/account/data/google_account_providers.dart';
 import 'package:spendings/features/categories/data/default_categories.dart';
+import 'package:spendings/features/reminders/data/reminder_scheduler.dart';
 import 'package:spendings/features/settings/data/demo_data.dart';
 import 'package:spendings/features/transactions/data/transaction_repository.dart';
 import 'package:spendings/features/transactions/domain/transaction.dart';
@@ -174,6 +174,9 @@ void main() {
             clockProvider.overrideWithValue(() => testNow),
             appDatabaseProvider.overrideWithValue(db),
             isDebugBuildProvider.overrideWithValue(debug),
+            reminderSchedulerProvider.overrideWithValue(
+              const UnsupportedReminderScheduler(),
+            ),
             googleAccountServiceProvider.overrideWithValue(
               FakeGoogleAccountService(supported: false),
             ),
