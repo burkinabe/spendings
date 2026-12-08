@@ -90,7 +90,6 @@ void main() {
       expect(ids(b), ['c2', 'c1', 'c0']);
       expect(b.total, xof(10000));
       expect([for (final s in b.slices) s.percent], [60, 30, 10]);
-      expect(b.otherCurrencies, isEmpty);
       expect(b.isEmpty, isFalse);
     });
 
@@ -140,7 +139,7 @@ void main() {
       expect(b.slices.last.amount, xof(5000));
     });
 
-    test('devise par défaut seule ; autres devises listées', () {
+    test('une seule devise, jamais de somme entre devises', () {
       final b = categoryBreakdown(
         [
           total('c0', xof(1000)),
@@ -152,7 +151,6 @@ void main() {
       );
       expect(ids(b), ['c0']);
       expect(b.total, xof(1000));
-      expect(b.otherCurrencies, [Currency.eur, Currency.usd]);
 
       final euros = categoryBreakdown(
         [total('c0', xof(1000)), total('c0', eur(200))],
@@ -160,7 +158,6 @@ void main() {
         Currency.eur,
       );
       expect(euros.total, eur(200));
-      expect(euros.otherCurrencies, [Currency.xof]);
     });
 
     test('part arrondie à 0 % : « < 1 % »', () {
@@ -182,11 +179,10 @@ void main() {
       expect(one.slices.last.isTiny, isFalse);
     });
 
-    test('vide : aucune dépense dans la devise par défaut', () {
+    test('vide : aucune dépense dans la devise affichée', () {
       expect(categoryBreakdown([], cats, Currency.xof).isEmpty, isTrue);
       final b = categoryBreakdown([total('c0', eur(10))], cats, Currency.xof);
       expect(b.isEmpty, isTrue);
-      expect(b.otherCurrencies, [Currency.eur]);
     });
 
     test('non modifiable', () {

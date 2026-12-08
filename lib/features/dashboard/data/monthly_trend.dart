@@ -9,7 +9,7 @@ import 'month_summary.dart';
 /// Nombre de mois du graphique d'évolution (D1 de la phase 3.4).
 const trendMonths = 6;
 
-/// Revenus et dépenses d'un mois de la fenêtre, dans la devise par défaut.
+/// Revenus et dépenses d'un mois de la fenêtre, dans la devise affichée.
 final class TrendMonth {
   const TrendMonth({
     required this.month,
@@ -40,11 +40,7 @@ final class TrendMonth {
 /// Les [trendMonths] mois se terminant au mois choisi (D1 et D4 de la
 /// phase 3.4).
 final class MonthlyTrend {
-  const MonthlyTrend({
-    required this.months,
-    required this.max,
-    required this.otherCurrencies,
-  });
+  const MonthlyTrend({required this.months, required this.max});
 
   /// Du plus ancien au mois choisi, mois vides compris.
   final List<TrendMonth> months;
@@ -52,10 +48,7 @@ final class MonthlyTrend {
   /// Plus grand montant (revenus ou dépenses) de la fenêtre.
   final Money max;
 
-  /// Devises des transactions non incluses, par code.
-  final List<Currency> otherCurrencies;
-
-  /// Aucune transaction dans la devise par défaut : carte masquée (D7).
+  /// Aucune transaction dans la devise affichée : carte masquée (D7).
   bool get isEmpty => months.every((m) => m.isEmpty);
 }
 
@@ -69,30 +62,25 @@ YearMonth trendStart(YearMonth lastMonth) {
 }
 
 /// Évolution sur [trendMonths] mois se terminant à [lastMonth], dans
-/// [defaultCurrency] (D1 et D4 de la phase 3.4). Les mois hors fenêtre de
-/// [totals] sont ignorés ; les autres devises sont seulement listées.
+/// [currency] (D1 et D4 de la phase 3.4, D4 de l'étape 7.4). Les mois hors
+/// fenêtre de [totals] sont ignorés ; les autres devises sont ignorées,
+/// jamais additionnées.
 MonthlyTrend monthlyTrend(
   Iterable<MonthlyTotal> totals,
   YearMonth lastMonth,
-  Currency defaultCurrency,
+  Currency currency,
 ) {
   final start = trendStart(lastMonth);
   final byMonth = <YearMonth, MonthlyTotal>{};
-  final otherCurrencies = <Currency>{};
   for (final total in totals) {
     if (total.month.isBefore(start) || total.month.isAfter(lastMonth)) {
       continue;
     }
-    if (total.income.currency != defaultCurrency) {
-      if (!total.income.isZero || !total.expense.isZero) {
-        otherCurrencies.add(total.income.currency);
-      }
-      continue;
-    }
+    if (total.income.currency != currency) continue;
     byMonth[total.month] = total;
   }
 
-  final zero = Money(0, defaultCurrency);
+  final zero = Money(0, currency);
   final months = <TrendMonth>[];
   var max = zero;
   for (var month = start, i = 0; i < trendMonths; month = month.next, i++) {
@@ -107,13 +95,7 @@ MonthlyTrend monthlyTrend(
     }
     months.add(point);
   }
-  return MonthlyTrend(
-    months: List.unmodifiable(months),
-    max: max,
-    otherCurrencies: List.unmodifiable(
-      otherCurrencies.toList()..sort((a, b) => a.code.compareTo(b.code)),
-    ),
-  );
+  return MonthlyTrend(months: List.unmodifiable(months), max: max);
 }
 
 /// Totaux des 6 mois se terminant au mois de l'Accueil, en direct.

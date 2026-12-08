@@ -211,19 +211,6 @@ class MonthlyTrendCard extends StatelessWidget {
                 _LegendItem(color: expenseColor, label: l10n.summaryExpense),
               ],
             ),
-            if (trend.otherCurrencies.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.only(left: 8, top: 8),
-                child: Text(
-                  l10n.trendOtherCurrencies(
-                    trend.otherCurrencies.map((c) => c.code).join(', '),
-                  ),
-                  key: const Key('trendOtherCurrencies'),
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              ),
           ],
         ),
       ),

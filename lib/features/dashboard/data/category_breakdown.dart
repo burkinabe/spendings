@@ -37,25 +37,18 @@ final class BreakdownSlice {
   bool get isOthers => category == null;
 }
 
-/// Répartition des dépenses d'un mois dans la devise par défaut (D2 de la
-/// phase 3.3).
+/// Répartition des dépenses d'un mois dans une devise (D2 de la phase 3.3,
+/// D4 de l'étape 7.4).
 final class CategoryBreakdown {
-  const CategoryBreakdown({
-    required this.slices,
-    required this.total,
-    required this.otherCurrencies,
-  });
+  const CategoryBreakdown({required this.slices, required this.total});
 
   /// Parts du plus gros au plus petit, « Autres » en dernier.
   final List<BreakdownSlice> slices;
 
-  /// Total des dépenses du mois dans la devise par défaut.
+  /// Total des dépenses du mois dans la devise affichée.
   final Money total;
 
-  /// Devises des dépenses non incluses, par code.
-  final List<Currency> otherCurrencies;
-
-  /// Aucune dépense dans la devise par défaut : carte masquée (D8).
+  /// Aucune dépense dans la devise affichée : carte masquée (D8).
   bool get isEmpty => slices.isEmpty;
 }
 
@@ -80,8 +73,9 @@ List<int> percentages(List<int> amounts) {
   return result;
 }
 
-/// Répartition des dépenses [totals] dans [defaultCurrency] (D2 à D5 de la
-/// phase 3.3).
+/// Répartition des dépenses [totals] dans [currency] (D2 à D5 de la phase
+/// 3.3, D4 de l'étape 7.4). Les dépenses des autres devises sont ignorées,
+/// jamais additionnées.
 ///
 /// Tri par montant décroissant, puis par ordre des catégories
 /// (`sortOrder`, puis `id`). Les [maxVisibleCategories] premières sont
@@ -91,18 +85,13 @@ List<int> percentages(List<int> amounts) {
 CategoryBreakdown categoryBreakdown(
   Iterable<CategoryTotal> totals,
   Map<String, Category> categories,
-  Currency defaultCurrency,
+  Currency currency,
 ) {
   final known = <(Category, Money)>[];
   final unknown = <String, Money>{};
-  final otherCurrencies = <Currency>{};
-  var total = Money(0, defaultCurrency);
+  var total = Money(0, currency);
   for (final (:categoryId, total: amount) in totals) {
-    if (amount.currency != defaultCurrency) {
-      if (amount.isPositive) otherCurrencies.add(amount.currency);
-      continue;
-    }
-    if (!amount.isPositive) continue;
+    if (amount.currency != currency || !amount.isPositive) continue;
     total += amount;
     switch (categories[categoryId]) {
       case final category?:
@@ -128,7 +117,7 @@ CategoryBreakdown categoryBreakdown(
   final othersAmount = Money.sum([
     for (final (_, amount) in grouped) amount,
     ...unknown.values,
-  ], defaultCurrency);
+  ], currency);
 
   final parts = [
     for (final (category, amount) in visible)
@@ -149,9 +138,6 @@ CategoryBreakdown categoryBreakdown(
         ),
     ]),
     total: total,
-    otherCurrencies: List.unmodifiable(
-      otherCurrencies.toList()..sort((a, b) => a.code.compareTo(b.code)),
-    ),
   );
 }
 

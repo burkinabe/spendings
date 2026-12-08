@@ -143,7 +143,6 @@ void main() {
       greaterThanOrEqualTo(tester.getBottomLeft(trendCard).dy),
     );
     expect(find.text('Revenus'), findsWidgets);
-    expect(find.byKey(const Key('trendOtherCurrencies')), findsNothing);
   });
 
   testWidgets('6 mois, mois choisi en gras, barres justes', (tester) async {
@@ -216,7 +215,7 @@ void main() {
     ]);
   });
 
-  testWidgets('autre devise : mention, jamais additionnée', (tester) async {
+  testWidgets('autre devise : jamais additionnée', (tester) async {
     await openDashboard(
       tester,
       seed: (db) async {
@@ -226,10 +225,6 @@ void main() {
     );
 
     expect(bars(tester).last, (0, 5000));
-    expect(
-      tester.widget<Text>(find.byKey(const Key('trendOtherCurrencies'))).data,
-      'Revenus et dépenses en EUR non inclus',
-    );
   });
 
   testWidgets('masquée sans transaction dans la fenêtre', (tester) async {
@@ -300,10 +295,6 @@ void main() {
 
     expect(find.text('Last 6 months'), findsOneWidget);
     expect(labels(tester), ['Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov']);
-    expect(
-      find.text('Income and expenses in USD not included'),
-      findsOneWidget,
-    );
   });
 
   // Écran étroit (360 dp) : la police des tests est environ deux fois plus

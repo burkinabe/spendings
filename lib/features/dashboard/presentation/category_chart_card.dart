@@ -107,19 +107,6 @@ class CategoryChartCard extends StatelessWidget {
           const SizedBox(height: 8),
           for (final slice in breakdown.slices)
             _SliceRow(slice, onTap: () => onSliceTap(slice)),
-          if (breakdown.otherCurrencies.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
-              child: Text(
-                l10n.categoryChartOtherCurrencies(
-                  breakdown.otherCurrencies.map((c) => c.code).join(', '),
-                ),
-                key: const Key('categoryOtherCurrencies'),
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-              ),
-            ),
           const SizedBox(height: 12),
         ],
       ),
