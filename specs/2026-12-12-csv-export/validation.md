@@ -1,0 +1,78 @@
+# Étape 7.3 — Export CSV : validation
+
+La branche `feat/csv-export` peut être fusionnée dans `main` quand **toutes**
+les cases ci-dessous sont cochées.
+
+## 1. Vérifications automatiques (en local)
+
+```powershell
+flutter pub get
+```
+
+```powershell
+flutter gen-l10n
+```
+
+```powershell
+dart format --output=none --set-exit-if-changed lib test integration_test
+```
+
+```powershell
+flutter analyze
+```
+
+```powershell
+flutter test
+```
+
+```powershell
+flutter build apk --debug
+```
+
+- [ ] Formatage conforme, analyse sans aucun problème.
+- [ ] Tous les tests passent, y compris les existants.
+- [ ] La CI GitHub Actions est verte sur la branche.
+
+## 2. Écriture CSV (tests)
+
+- [ ] Séparateur `;`, fin de ligne `\r\n`, BOM UTF-8, guillemets doublés,
+      cellules à `;`, `"` ou saut de ligne entre guillemets.
+- [ ] Une note commençant par `=`, `+`, `-`, `@`, tabulation ou retour
+      chariot reçoit une apostrophe ; un montant n'est jamais modifié.
+- [ ] Montants : 5000 XOF → `5000`, 1250 EUR → `12,50`, devises à 0, 2 et 3
+      décimales, valeur absolue, aucun séparateur de milliers.
+
+## 3. Données et fichiers (tests)
+
+- [ ] Trois tableaux avec les colonnes et l'ordre de D2, en FR et en EN.
+- [ ] Lignes supprimées exclues ; catégories archivées et dettes soldées
+      incluses ; catégorie par défaut traduite ; personne absente = cellule
+      vide.
+- [ ] Statut de la dette au jour de l'export ; reste = montant - remboursé.
+- [ ] Base vide : rien à exporter ; fichier sans ligne non partagé.
+- [ ] Fichiers supprimés après partage et nettoyés au lancement.
+
+## 4. Interface (tests de widgets)
+
+- [ ] Tuile dans les Réglages ; un toucher partage les fichiers attendus.
+- [ ] Base vide : message « Rien à exporter », aucun partage ; erreur :
+      message générique.
+- [ ] Textes FR et EN.
+
+## 5. Essai réel sur le Pixel
+
+- [ ] Export, enregistrement des fichiers et ouverture dans un tableur :
+      accents, colonnes et montants à virgule corrects.
+- [ ] Note commençant par `=` affichée comme du texte, jamais calculée.
+- [ ] Aucun fichier résiduel dans le dossier de l'app après le partage.
+
+## 6. Confidentialité et périmètre
+
+- [ ] Aucune donnée, nom ou montant journalisé ; aucune table, migration ni
+      changement du format du snapshot ; aucun envoi réseau par l'export.
+- [ ] `git grep -iE "client_secret|private_key"` ne renvoie aucun secret.
+
+## 7. Finalisation
+
+- [ ] `specs/roadmap.md` : 7.3 cochée avec le lien vers `2026-12-12-csv-export`.
+- [ ] Pull request ouverte, CI verte.
