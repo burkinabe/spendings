@@ -1,9 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/money/money.dart';
-import '../../categories/data/category_repository.dart';
 import '../../categories/domain/category.dart';
-import '../../settings/data/settings_repository.dart';
 import '../../transactions/data/transaction_repository.dart';
 import 'month_summary.dart';
 
@@ -147,30 +145,3 @@ final expensesByCategoryProvider = StreamProvider<List<CategoryTotal>>(
       .watch(transactionRepositoryProvider)
       .watchExpensesByCategory(ref.watch(dashboardMonthProvider)),
 );
-
-/// Répartition des dépenses du mois de l'Accueil (D1 à D5 de la phase
-/// 3.3) ; catégories archivées comprises.
-final categoryBreakdownProvider = Provider<AsyncValue<CategoryBreakdown>>((
-  ref,
-) {
-  final totals = ref.watch(expensesByCategoryProvider);
-  final active = ref.watch(categoriesByTypeProvider(CategoryType.expense));
-  final archived = ref.watch(archivedCategoriesProvider);
-  final defaultCurrency =
-      ref.watch(defaultCurrencyProvider).value ??
-      SettingsRepository.fallbackCurrency;
-  for (final value in [totals, active, archived]) {
-    if (value case AsyncError(:final error, :final stackTrace)) {
-      return AsyncError(error, stackTrace);
-    }
-  }
-  if (!totals.hasValue || !active.hasValue || !archived.hasValue) {
-    return const AsyncLoading();
-  }
-  return AsyncData(
-    categoryBreakdown(totals.requireValue, {
-      for (final category in [...active.requireValue, ...archived.requireValue])
-        category.id: category,
-    }, defaultCurrency),
-  );
-});

@@ -8,6 +8,7 @@ import 'package:spendings/core/money/money.dart';
 import 'package:spendings/data/database/app_database.dart';
 import 'package:spendings/data/database/database_providers.dart';
 import 'package:spendings/features/categories/domain/category.dart';
+import 'package:spendings/features/dashboard/data/chart_providers.dart';
 import 'package:spendings/features/dashboard/data/month_summary.dart';
 import 'package:spendings/features/dashboard/data/monthly_trend.dart';
 import 'package:spendings/features/transactions/data/transaction_repository.dart';

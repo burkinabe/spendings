@@ -1,7 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/money/money.dart';
-import '../../settings/data/settings_repository.dart';
 import '../../transactions/data/transaction_repository.dart';
 import '../../transactions/domain/transaction_filter.dart';
 import 'month_summary.dart';
@@ -104,15 +103,4 @@ final monthlyTotalsProvider = StreamProvider<List<MonthlyTotal>>((ref) {
   return ref
       .watch(transactionRepositoryProvider)
       .watchMonthlyTotals(trendStart(last), last);
-});
-
-/// Évolution des 6 mois se terminant au mois de l'Accueil (phase 3.4).
-final monthlyTrendProvider = Provider<AsyncValue<MonthlyTrend>>((ref) {
-  final last = ref.watch(dashboardMonthProvider);
-  final defaultCurrency =
-      ref.watch(defaultCurrencyProvider).value ??
-      SettingsRepository.fallbackCurrency;
-  return ref
-      .watch(monthlyTotalsProvider)
-      .whenData((totals) => monthlyTrend(totals, last, defaultCurrency));
 });

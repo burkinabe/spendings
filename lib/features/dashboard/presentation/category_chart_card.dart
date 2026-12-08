@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../categories/presentation/category_icons.dart';
 import '../data/category_breakdown.dart';
+import '../data/chart_providers.dart';
 
 /// Carte du graphique par catégorie, masquée sans dépense dans la devise
 /// par défaut, pendant le chargement ou en erreur (D8 de la phase 3.3).

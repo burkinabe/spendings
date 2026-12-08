@@ -10,6 +10,7 @@ import '../../../core/format/date_format.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/money/money.dart';
 import '../../transactions/domain/transaction_filter.dart';
+import '../data/chart_providers.dart';
 import '../data/month_summary.dart';
 import '../data/monthly_trend.dart';
 

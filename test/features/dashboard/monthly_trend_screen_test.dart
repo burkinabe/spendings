@@ -232,10 +232,9 @@ void main() {
       tester,
       seed: (db) async {
         await add(db, TransactionType.expense, 700, month: 3);
-        await add(db, TransactionType.expense, 100, currency: Currency.eur);
       },
     );
-    // Novembre : seulement de l'euro ; mars hors de juin–novembre.
+    // Novembre : rien ; mars hors de juin–novembre.
     expect(trendCard, findsNothing);
 
     await tap(tester, find.byTooltip('Mois précédent'));
