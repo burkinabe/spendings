@@ -31,7 +31,7 @@ flutter build apk --debug
 
 - [x] Formatage conforme, analyse sans aucun problème.
 - [x] Tous les tests passent, y compris les existants.
-- [ ] La CI GitHub Actions est verte sur la branche.
+- [x] La CI GitHub Actions est verte sur la branche.
 
 ## 2. Calcul (tests)
 
@@ -74,4 +74,4 @@ flutter build apk --debug
 ## 7. Finalisation
 
 - [x] `specs/roadmap.md` : 7.4 cochée avec le lien vers `2026-12-13-multi-currency`.
-- [ ] Pull request ouverte, CI verte.
+- [x] Pull request ouverte, CI verte.
