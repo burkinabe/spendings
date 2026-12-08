@@ -8,6 +8,7 @@ l'appareil et dans le Google Drive de l'utilisateur.
 - Stack technique : [specs/tech-stack.md](specs/tech-stack.md)
 - Roadmap : [specs/roadmap.md](specs/roadmap.md)
 - Base de données et migrations : [docs/database.md](docs/database.md)
+- Rappels d'échéance (notifications locales) : [docs/due-reminders.md](docs/due-reminders.md)
 
 ## Démarrer
 
