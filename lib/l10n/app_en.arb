@@ -11,6 +11,15 @@
   "dashboardShowTransactions": "Show transactions for {month}",
   "transactionSmsBadge": "SMS",
   "transactionSmsImported": "Imported from an SMS",
+  "chartTitleWithCurrency": "{title} · {currency}",
+  "@chartTitleWithCurrency": {
+    "description": "Dashboard: chart title followed by the displayed currency code.",
+    "placeholders": {"title": {"type": "String"}, "currency": {"type": "String"}}
+  },
+  "chartCurrencySelectorLabel": "Charts currency",
+  "@chartCurrencySelectorLabel": {
+    "description": "Dashboard: accessible label of the charts currency selector."
+  },
   "trendTitle": "Last 6 months",
   "trendMonthSemantics": "{month}: income {income}, expenses {expense}",
   "trendSelectMonth": "Select {month}",

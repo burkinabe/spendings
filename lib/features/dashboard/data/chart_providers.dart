@@ -80,3 +80,10 @@ final monthlyTrendProvider = Provider<AsyncValue<MonthlyTrend>>((ref) {
       .watch(monthlyTotalsProvider)
       .whenData((totals) => monthlyTrend(totals, last, currency));
 });
+
+/// Code de la devise affichée, seulement quand le sélecteur est visible
+/// (au moins 2 devises) : sert à titrer les deux graphiques.
+final chartCurrencyLabelProvider = Provider<String?>((ref) {
+  if (ref.watch(chartCurrenciesProvider).length < 2) return null;
+  return ref.watch(effectiveChartCurrencyProvider).code;
+});

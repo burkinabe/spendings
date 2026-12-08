@@ -20,6 +20,7 @@ class CategoryChartSection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) =>
       switch (ref.watch(categoryBreakdownProvider)) {
         AsyncData(:final value) when !value.isEmpty => CategoryChartCard(
+          currencyCode: ref.watch(chartCurrencyLabelProvider),
           value,
           onSliceTap: onSliceTap,
         ),
@@ -33,11 +34,13 @@ class CategoryChartCard extends StatelessWidget {
   const CategoryChartCard(
     this.breakdown, {
     required this.onSliceTap,
+    this.currencyCode,
     super.key,
   });
 
   final CategoryBreakdown breakdown;
   final ValueChanged<BreakdownSlice> onSliceTap;
+  final String? currencyCode;
 
   static const _centerRadius = 56.0;
   static const _ringWidth = 28.0;
@@ -59,7 +62,12 @@ class CategoryChartCard extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
             child: Text(
-              l10n.categoryChartTitle,
+              currencyCode == null
+                  ? l10n.categoryChartTitle
+                  : l10n.chartTitleWithCurrency(
+                      l10n.categoryChartTitle,
+                      currencyCode!,
+                    ),
               style: theme.textTheme.titleMedium,
             ),
           ),

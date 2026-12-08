@@ -292,7 +292,7 @@ void main() {
       },
     );
 
-    expect(find.text('Last 6 months'), findsOneWidget);
+    expect(find.text('Last 6 months · XOF'), findsOneWidget);
     expect(labels(tester), ['Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov']);
   });
 

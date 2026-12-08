@@ -84,6 +84,15 @@
       }
     }
   },
+  "chartTitleWithCurrency": "{title} · {currency}",
+  "@chartTitleWithCurrency": {
+    "description": "Dashboard: chart title followed by the displayed currency code.",
+    "placeholders": {"title": {"type": "String"}, "currency": {"type": "String"}}
+  },
+  "chartCurrencySelectorLabel": "Devise des graphiques",
+  "@chartCurrencySelectorLabel": {
+    "description": "Dashboard: accessible label of the charts currency selector."
+  },
   "trendTitle": "Évolution sur 6 mois",
   "@trendTitle": {
     "description": "Accueil : titre de la carte revenus vs dépenses sur 6 mois."

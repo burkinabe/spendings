@@ -321,7 +321,7 @@ void main() {
       },
     );
 
-    expect(find.text('Spending by category'), findsOneWidget);
+    expect(find.text('Spending by category · XOF'), findsOneWidget);
     expect(find.text('Food'), findsOneWidget);
     expect(find.text('Other'), findsOneWidget);
     expect(find.text(percent(25, 'en')), findsOneWidget);
