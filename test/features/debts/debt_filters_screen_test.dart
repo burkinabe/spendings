@@ -1,7 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-
 import 'package:spendings/app/app.dart';
 import 'package:spendings/core/clock.dart';
 import 'package:spendings/core/local_date.dart';
@@ -13,6 +12,7 @@ import 'package:spendings/features/debts/data/repayment_repository.dart';
 import 'package:spendings/features/debts/domain/debt.dart';
 import 'package:spendings/features/debts/presentation/debts_screen.dart';
 import 'package:spendings/features/people/data/person_repository.dart';
+import 'package:spendings/features/reminders/data/reminder_scheduler.dart';
 
 import '../../helpers.dart';
 
@@ -78,6 +78,9 @@ Future<void> restart(WidgetTester tester, AppDatabase db) async {
       overrides: [
         clockProvider.overrideWithValue(() => testNow),
         appDatabaseProvider.overrideWithValue(db),
+        reminderSchedulerProvider.overrideWithValue(
+          const UnsupportedReminderScheduler(),
+        ),
       ],
       child: const SpendingsApp(locale: Locale('fr')),
     ),

@@ -1629,5 +1629,37 @@
   "reminderNoPerson": "Une dette",
   "@reminderNoPerson": {
     "description": "Nom affiché dans un rappel quand la personne de la dette est introuvable."
+  },
+  "dueRemindersTitle": "Rappels d'échéance",
+  "@dueRemindersTitle": {
+    "description": "Titre de la tuile des Réglages qui active les notifications d'échéance."
+  },
+  "dueRemindersSubtitle": "{days, plural, =1{Une notification la veille et le jour de l'échéance, à {hour} h.} other{Une notification {days} jours avant et le jour de l'échéance, à {hour} h.}}",
+  "@dueRemindersSubtitle": {
+    "description": "Sous-titre de la tuile des rappels d'échéance.",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "hour": {
+        "type": "int"
+      }
+    }
+  },
+  "dueRemindersExplainTitle": "Activer les rappels ?",
+  "@dueRemindersExplainTitle": {
+    "description": "Titre de l'explication affichée avant la demande de permission de notification."
+  },
+  "dueRemindersExplainBody": "L'app vous enverra une notification avant l'échéance et le jour même, pour chaque dette ou créance non soldée. Le montant n'y figure jamais. Le système va ensuite vous demander l'autorisation d'envoyer des notifications.",
+  "@dueRemindersExplainBody": {
+    "description": "Explication affichée avant la demande de permission de notification."
+  },
+  "dueRemindersExplainContinue": "Continuer",
+  "@dueRemindersExplainContinue": {
+    "description": "Bouton qui poursuit vers la demande de permission de notification."
+  },
+  "dueRemindersDenied": "Notifications refusées. Autorisez-les dans les réglages du système pour recevoir les rappels.",
+  "@dueRemindersDenied": {
+    "description": "Message quand la permission de notification est refusée."
   }
 }

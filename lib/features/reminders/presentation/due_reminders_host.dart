@@ -4,9 +4,12 @@ import 'package:drift/drift.dart' show TableUpdate, TableUpdateQuery;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/router.dart';
 import '../../../data/database/database_providers.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../debts/data/debt_repository.dart';
 import '../data/reminder_providers.dart';
+import '../data/reminder_scheduler.dart';
 
 /// Hôte des rappels d'échéance (étape 7.2, D2, D6), placé à la racine de
 /// l'app : recalcule les rappels au démarrage, au retour au premier plan, à
@@ -34,6 +37,7 @@ class DueRemindersHost extends ConsumerStatefulWidget {
 class _DueRemindersHostState extends ConsumerState<DueRemindersHost>
     with WidgetsBindingObserver {
   StreamSubscription<Set<TableUpdate>>? _tables;
+  StreamSubscription<String>? _taps;
   Timer? _timer;
   Locale? _locale;
 
@@ -48,6 +52,32 @@ class _DueRemindersHostState extends ConsumerState<DueRemindersHost>
           TableUpdateQuery.onAllTables([db.people, db.debts, db.repayments]),
         )
         .listen((_) => _later());
+    // Notification touchée : app ouverte, ou lancée à froid (D4).
+    final scheduler = ref.read(reminderSchedulerProvider);
+    _taps = scheduler.taps.listen(_open);
+    unawaited(_openLaunch(scheduler));
+  }
+
+  Future<void> _openLaunch(ReminderScheduler scheduler) async {
+    try {
+      final payload = await scheduler.takeLaunchPayload();
+      if (payload != null) await _open(payload);
+    } on Object {
+      // Silencieux (D7).
+    }
+  }
+
+  /// Ouvre le détail de la dette ; si elle n'existe plus, l'onglet Dettes.
+  Future<void> _open(String debtId) async {
+    try {
+      final found = await ref.read(debtRepositoryProvider).findById(debtId);
+      if (!mounted) return;
+      ref
+          .read(routerProvider)
+          .go(found == null ? AppRoutes.debts : AppRoutes.debtDetail(debtId));
+    } on Object {
+      // Silencieux (D7).
+    }
   }
 
   @override
@@ -67,6 +97,7 @@ class _DueRemindersHostState extends ConsumerState<DueRemindersHost>
     WidgetsBinding.instance.removeObserver(this);
     _timer?.cancel();
     unawaited(_tables?.cancel());
+    unawaited(_taps?.cancel());
     super.dispose();
   }
 
