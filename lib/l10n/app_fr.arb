@@ -1536,5 +1536,60 @@
   "restoreErrorOther": "Restauration impossible. Réessayez plus tard.",
   "@restoreErrorOther": {
     "description": "Autre erreur de restauration."
+  },
+  "searchOpen": "Rechercher",
+  "@searchOpen": {
+    "description": "Bulle d'aide de la loupe des barres d'onglets."
+  },
+  "searchHint": "Rechercher une note, une personne, un montant…",
+  "@searchHint": {
+    "description": "Texte d'invite du champ de recherche."
+  },
+  "searchClear": "Effacer",
+  "@searchClear": {
+    "description": "Bouton qui vide le champ de recherche."
+  },
+  "searchHelp": "Tapez un mot, un nom, une catégorie ou un montant pour retrouver une transaction, une dette ou une personne.",
+  "@searchHelp": {
+    "description": "Écran de recherche tant que le champ est vide."
+  },
+  "searchNoResults": "Aucun résultat.",
+  "@searchNoResults": {
+    "description": "Aucune correspondance pour la recherche."
+  },
+  "searchLoadError": "Impossible de charger les données.",
+  "@searchLoadError": {
+    "description": "Erreur de lecture des données de la recherche."
+  },
+  "searchGroupTransactions": "Transactions ({count})",
+  "@searchGroupTransactions": {
+    "description": "Titre du groupe des transactions trouvées.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchGroupDebts": "Dettes et créances ({count})",
+  "@searchGroupDebts": {
+    "description": "Titre du groupe des dettes trouvées.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchGroupPeople": "Personnes ({count})",
+  "@searchGroupPeople": {
+    "description": "Titre du groupe des personnes trouvées.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchRefine": "Précisez votre recherche pour voir la suite.",
+  "@searchRefine": {
+    "description": "Sous un groupe plafonné à 50 lignes."
   }
 }

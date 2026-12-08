@@ -12,6 +12,7 @@ import '../../../core/money/money.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../people/domain/person.dart';
 import '../../people/presentation/people_screen.dart';
+import '../../search/presentation/search_screen.dart';
 import '../../settings/data/settings_repository.dart';
 import '../../transactions/presentation/amount_format.dart';
 import '../data/debt_repository.dart';
@@ -122,6 +123,7 @@ class _DebtsScreenState extends ConsumerState<DebtsScreen>
         appBar: AppBar(
           title: Text(l10n.navDebts),
           actions: [
+            const SearchButton(),
             const _SortButton(),
             // Accès aux personnes (D2 de la phase 2.1).
             IconButton(

@@ -118,6 +118,12 @@ class DebtRepository {
   Stream<List<DebtWithPerson>> watchAll() =>
       _query().watch().map((rows) => rows.map(_read).toList());
 
+  /// Comme [watchAll], en lecture simple (la recherche, étape 7.1) : le
+  /// premier événement d'un flux Drift n'arrive jamais sous l'horloge
+  /// simulée des tests de widgets.
+  Future<List<DebtWithPerson>> listAll() async =>
+      (await _query().get()).map(_read).toList();
+
   /// La dette non supprimée [id] avec sa personne et le total remboursé,
   /// ou `null`.
   Future<DebtWithPerson?> findById(String id) async {

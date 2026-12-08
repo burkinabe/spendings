@@ -27,6 +27,19 @@ class PersonRepository {
     });
   }
 
+  /// Comme [watchAll], en lecture simple (la recherche, étape 7.1).
+  Future<List<Person>> listAll() async {
+    final rows = await (_db.select(
+      _db.people,
+    )..where((t) => t.deletedAt.isNull())).get();
+    final people = rows.map(toDomain).toList();
+    people.sort((a, b) {
+      final byName = personNameKey(a.name).compareTo(personNameKey(b.name));
+      return byName != 0 ? byName : a.id.compareTo(b.id);
+    });
+    return people;
+  }
+
   /// La personne non supprimée [id], ou `null`.
   Future<Person?> findById(String id) async {
     final row = await (_db.select(

@@ -385,5 +385,15 @@
   "restoreErrorOther": "Restore failed. Try again later.",
   "@restoreErrorOther": {
     "description": "Autre erreur de restauration."
-  }
+  },
+  "searchOpen": "Search",
+  "searchHint": "Search a note, a person, an amount…",
+  "searchClear": "Clear",
+  "searchHelp": "Type a word, a name, a category or an amount to find a transaction, a debt or a person.",
+  "searchNoResults": "No results.",
+  "searchLoadError": "Couldn't load the data.",
+  "searchGroupTransactions": "Transactions ({count})",
+  "searchGroupDebts": "Debts and loans ({count})",
+  "searchGroupPeople": "People ({count})",
+  "searchRefine": "Refine your search to see more."
 }
