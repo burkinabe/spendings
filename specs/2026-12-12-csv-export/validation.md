@@ -63,10 +63,10 @@ flutter build apk --debug
 
 ## 5. Essai réel sur le Pixel
 
-- [ ] Export, enregistrement des fichiers et ouverture dans un tableur :
+- [x] Export, enregistrement des fichiers et ouverture dans un tableur :
       accents, colonnes et montants à virgule corrects.
-- [ ] Note commençant par `=` affichée comme du texte, jamais calculée.
-- [ ] Aucun fichier résiduel dans le dossier de l'app après le prochain
+- [x] Note commençant par `=` affichée comme du texte, jamais calculée.
+- [x] Aucun fichier résiduel dans le dossier de l'app après le prochain
       export ou le prochain lancement.
 
 ## 6. Confidentialité et périmètre
