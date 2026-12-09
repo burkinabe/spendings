@@ -93,6 +93,22 @@
   "@chartCurrencySelectorLabel": {
     "description": "Dashboard: accessible label of the charts currency selector."
   },
+  "appLockTitle": "Verrouiller l'app",
+  "@appLockTitle": {"description": "Settings: app lock switch title."},
+  "appLockSubtitle": "Demande l'écran de verrouillage de l'appareil à l'ouverture et après 1 minute en arrière-plan.",
+  "@appLockSubtitle": {"description": "Settings: app lock switch explanation."},
+  "appLockReasonEnable": "Confirmez pour activer le verrouillage",
+  "@appLockReasonEnable": {"description": "System prompt text when turning app lock on."},
+  "appLockReasonDisable": "Confirmez pour désactiver le verrouillage",
+  "@appLockReasonDisable": {"description": "System prompt text when turning app lock off."},
+  "appLockReasonUnlock": "Déverrouillez Spendings",
+  "@appLockReasonUnlock": {"description": "System prompt text to unlock the app."},
+  "appLockLockedTitle": "Spendings est verrouillé",
+  "@appLockLockedTitle": {"description": "Lock screen title."},
+  "appLockUnlockButton": "Déverrouiller",
+  "@appLockUnlockButton": {"description": "Lock screen unlock button."},
+  "appLockUnavailable": "Configurez d'abord un écran de verrouillage (code, schéma ou empreinte) dans les réglages d'Android.",
+  "@appLockUnavailable": {"description": "Message when the device has no screen lock."},
   "trendTitle": "Évolution sur 6 mois",
   "@trendTitle": {
     "description": "Accueil : titre de la carte revenus vs dépenses sur 6 mois."

@@ -20,6 +20,9 @@ enum AuthOutcome {
 ///
 /// Interface mince pour remplacer le plugin par un faux dans les tests.
 abstract interface class AppAuthenticator {
+  /// Plateforme avec écran de verrouillage ; sinon la tuile est masquée.
+  bool get supported;
+
   /// L'appareil peut authentifier (biométrie ou identifiants de l'appareil).
   Future<bool> isAvailable();
 
@@ -31,6 +34,9 @@ abstract interface class AppAuthenticator {
 /// est alors indisponible.
 class UnsupportedAppAuthenticator implements AppAuthenticator {
   const UnsupportedAppAuthenticator();
+
+  @override
+  bool get supported => false;
 
   @override
   Future<bool> isAvailable() async => false;
@@ -47,6 +53,9 @@ class LocalAuthAuthenticator implements AppAuthenticator {
     : _plugin = plugin ?? LocalAuthentication();
 
   final LocalAuthentication _plugin;
+
+  @override
+  bool get supported => true;
 
   @override
   Future<bool> isAvailable() async {

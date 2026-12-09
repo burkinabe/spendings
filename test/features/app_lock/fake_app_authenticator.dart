@@ -6,6 +6,9 @@ class FakeAppAuthenticator implements AppAuthenticator {
 
   bool available;
 
+  @override
+  bool get supported => true;
+
   /// Résultat imposé ; par défaut : réussite si disponible, sinon
   /// indisponible.
   AuthOutcome? outcome;

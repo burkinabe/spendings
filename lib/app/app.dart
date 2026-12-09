@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../features/account/presentation/auto_sync_host.dart';
+import '../features/app_lock/presentation/app_lock_gate.dart';
 import '../features/mobile_money/presentation/mobile_money_sms_listener.dart';
 import '../features/reminders/presentation/due_reminders_host.dart';
 import '../l10n/app_localizations.dart';
@@ -39,10 +40,11 @@ class SpendingsApp extends ConsumerWidget {
       // Synchro automatique avec Drive, active seulement après une première
       // synchro manuelle (étape 6.7).
       // Rappels d'échéance programmés par le système (étape 7.2).
+      // Verrouillage de l'app, à l'intérieur des hôtes pour qu'ils restent actifs (étape 7.5).
       builder: (context, child) => AutoSyncHost(
         child: DueRemindersHost(
           child: MobileMoneySmsListener(
-            child: child ?? const SizedBox.shrink(),
+            child: AppLockGate(child: child ?? const SizedBox.shrink()),
           ),
         ),
       ),

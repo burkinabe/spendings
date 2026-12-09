@@ -10,6 +10,7 @@ class MainActivity : FlutterFragmentActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         // Enregistre aussi les plugins (GeneratedPluginRegistrant).
         super.configureFlutterEngine(flutterEngine)
+        SecureWindowChannel.register(this, flutterEngine.dartExecutor.binaryMessenger)
         unregisterSms = MobileMoneySmsChannel.register(
             applicationContext,
             flutterEngine.dartExecutor.binaryMessenger,
