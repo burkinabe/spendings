@@ -29,27 +29,27 @@ flutter test
 flutter build apk --debug
 ```
 
-- [ ] Formatage conforme, analyse sans aucun problème.
-- [ ] Tous les tests passent, y compris les existants.
+- [x] Formatage conforme, analyse sans aucun problème.
+- [x] Tous les tests passent, y compris les existants.
 - [ ] La CI GitHub Actions est verte sur la branche.
 
 ## 2. Réglage et état (tests)
 
-- [ ] Désactivé par défaut ; `app_lock_enabled` lu au démarrage.
-- [ ] Le réglage n'apparaît pas dans le snapshot de sauvegarde.
-- [ ] Verrouillé au lancement si activé ; non verrouillé sinon.
-- [ ] Retour avant 60 s : pas de verrou ; après 60 s : verrou.
-- [ ] Authentification en cours non comptée comme une sortie.
-- [ ] Activer / désactiver exigent une authentification réussie ; refus si
+- [x] Désactivé par défaut ; `app_lock_enabled` lu au démarrage.
+- [x] Le réglage n'apparaît pas dans le snapshot de sauvegarde.
+- [x] Verrouillé au lancement si activé ; non verrouillé sinon.
+- [x] Retour avant 60 s : pas de verrou ; après 60 s : verrou.
+- [x] Authentification en cours non comptée comme une sortie.
+- [x] Activer / désactiver exigent une authentification réussie ; refus si
       appareil non sécurisé.
 
 ## 3. Interface (tests de widgets)
 
-- [ ] Écran de verrou au-dessus de l'app ; contenu non construit tant que
+- [x] Écran de verrou au-dessus de l'app ; contenu non construit tant que
       verrouillé.
-- [ ] Invite automatique, bouton « Déverrouiller », annulation gérée.
-- [ ] Interrupteur dans Réglages et messages d'erreur.
-- [ ] Textes FR et EN.
+- [x] Invite automatique, bouton « Déverrouiller », annulation gérée.
+- [x] Interrupteur dans Réglages et messages d'erreur.
+- [x] Textes FR et EN.
 
 ## 4. Essai réel sur le Pixel
 
@@ -63,11 +63,11 @@ flutter build apk --debug
 
 ## 5. Confidentialité et périmètre
 
-- [ ] Aucune donnée journalisée ou envoyée ; aucune table ni migration ;
+- [x] Aucune donnée journalisée ou envoyée ; aucune table ni migration ;
       seule permission ajoutée : `USE_BIOMETRIC`.
-- [ ] `git grep -iE "client_secret|private_key"` ne renvoie aucun secret.
+- [x] `git grep -iE "client_secret|private_key"` ne renvoie aucun secret.
 
 ## 6. Finalisation
 
-- [ ] `specs/roadmap.md` : 7.5 cochée avec le lien vers `2026-12-14-app-lock`.
+- [x] `specs/roadmap.md` : 7.5 cochée avec le lien vers `2026-12-14-app-lock`.
 - [ ] Pull request ouverte, CI verte.

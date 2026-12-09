@@ -79,7 +79,7 @@ L'ordre suit le choix : **dépenses/revenus d'abord** (en local), puis **dettes/
 - **7.2 Rappels d'échéance** ✅ — notifications locales 3 jours avant et le jour de l'échéance d'une dette/créance. Spec : [2026-12-11-due-reminders](2026-12-11-due-reminders/).
 - **7.3 Export CSV** ✅ — export des transactions, dettes et remboursements en CSV (format Excel français), partage via le système. Spec : [2026-12-12-csv-export](2026-12-12-csv-export/).
 - **7.4 Multi-devises** ✅ — les graphiques de l’Accueil s’affichent dans une devise choisie, sans conversion ni addition entre devises. Spec : [2026-12-13-multi-currency](2026-12-13-multi-currency/).
-- **7.5 Verrouillage** — code ou biométrie à l'ouverture (optionnel).
+- **7.5 Verrouillage** ✅ — code ou biométrie à l'ouverture (optionnel), via l'écran de verrouillage d'Android. Spec : [2026-12-14-app-lock](2026-12-14-app-lock/).
 - **7.6 Thème sombre** — et respect du réglage système.
 - **7.7 Autres opérateurs et pays Mobile Money** — Wave, MTN MoMo, Orange et Moov hors Burkina ; un parseur par opérateur et pays, branché sur le point d'entrée, à faire quand des SMS réels sont disponibles.
 
