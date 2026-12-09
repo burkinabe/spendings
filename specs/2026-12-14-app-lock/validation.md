@@ -53,12 +53,12 @@ flutter build apk --debug
 
 ## 4. Essai réel sur le Pixel
 
-- [ ] Activation : invite biométrique ou code ; interrupteur actif.
-- [ ] Retour avant 1 minute : pas de verrou ; après 1 minute : verrou.
-- [ ] Redémarrage de l'app : verrou à l'ouverture, aucun flash du contenu.
-- [ ] Invite annulée : l'écran reste, « Déverrouiller » la relance.
-- [ ] Applications récentes : aperçu masqué ; pas de capture d'écran.
-- [ ] Désactivation (avec authentification) : plus de verrou ni de
+- [x] Activation : invite biométrique ou code ; interrupteur actif.
+- [x] Retour avant 1 minute : pas de verrou ; après 1 minute : verrou.
+- [x] Redémarrage de l'app : verrou à l'ouverture, aucun flash du contenu.
+- [x] Invite annulée : l'écran reste, « Déverrouiller » la relance.
+- [x] Applications récentes : aperçu masqué ; pas de capture d'écran.
+- [x] Désactivation (avec authentification) : plus de verrou ni de
       masquage.
 
 ## 5. Confidentialité et périmètre
