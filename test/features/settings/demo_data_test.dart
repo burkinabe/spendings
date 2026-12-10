@@ -9,6 +9,8 @@ import 'package:spendings/core/money/money.dart';
 import 'package:spendings/data/database/app_database.dart';
 import 'package:spendings/data/database/database_providers.dart';
 import 'package:spendings/features/account/data/google_account_providers.dart';
+import 'package:spendings/features/app_lock/data/app_authenticator.dart';
+import 'package:spendings/features/app_lock/data/secure_window.dart';
 import 'package:spendings/features/categories/data/default_categories.dart';
 import 'package:spendings/features/reminders/data/reminder_scheduler.dart';
 import 'package:spendings/features/settings/data/demo_data.dart';
@@ -179,6 +181,10 @@ void main() {
             clockProvider.overrideWithValue(() => testNow),
             appDatabaseProvider.overrideWithValue(db),
             isDebugBuildProvider.overrideWithValue(debug),
+            appAuthenticatorProvider.overrideWithValue(
+              const UnsupportedAppAuthenticator(),
+            ),
+            secureWindowProvider.overrideWithValue(const NoSecureWindow()),
             reminderSchedulerProvider.overrideWithValue(
               const UnsupportedReminderScheduler(),
             ),

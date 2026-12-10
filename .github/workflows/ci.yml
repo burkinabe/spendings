@@ -66,11 +66,12 @@ jobs:
       - name: Build APK (debug)
         run: flutter build apk --debug
 
-      # Tests unitaires JVM du code natif (file et filtre SMS, étape 4.7).
+      # Tests unitaires JVM du code natif de l'app (file et filtre SMS, étape 4.7),
+      # sans les tests internes des plugins (Robolectric échoue sur local_auth).
       # gradlew est généré par `flutter build apk` (non suivi par git).
       - name: Tests Kotlin
         working-directory: android
-        run: ./gradlew testDebugUnitTest --console=plain
+        run: ./gradlew :app:testDebugUnitTest --console=plain
 
   ios:
     name: Build iOS

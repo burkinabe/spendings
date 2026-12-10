@@ -7,6 +7,8 @@ import 'package:spendings/core/local_date.dart';
 import 'package:spendings/core/money/money.dart';
 import 'package:spendings/data/database/app_database.dart';
 import 'package:spendings/data/database/database_providers.dart';
+import 'package:spendings/features/app_lock/data/app_authenticator.dart';
+import 'package:spendings/features/app_lock/data/secure_window.dart';
 import 'package:spendings/features/debts/data/debt_repository.dart';
 import 'package:spendings/features/debts/data/repayment_repository.dart';
 import 'package:spendings/features/debts/domain/debt.dart';
@@ -78,6 +80,10 @@ Future<void> restart(WidgetTester tester, AppDatabase db) async {
       overrides: [
         clockProvider.overrideWithValue(() => testNow),
         appDatabaseProvider.overrideWithValue(db),
+        appAuthenticatorProvider.overrideWithValue(
+          const UnsupportedAppAuthenticator(),
+        ),
+        secureWindowProvider.overrideWithValue(const NoSecureWindow()),
         reminderSchedulerProvider.overrideWithValue(
           const UnsupportedReminderScheduler(),
         ),

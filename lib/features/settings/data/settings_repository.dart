@@ -73,6 +73,20 @@ class SettingsRepository {
   Future<void> setDueRemindersEnabled(bool enabled) =>
       _db.writeMeta(dueRemindersEnabledKey, enabled ? 'true' : 'false');
 
+  static const appLockEnabledKey = 'app_lock_enabled';
+
+  /// Verrouillage de l'app activé (D1 de l'étape 7.5), propre à
+  /// l'appareil : `app_meta` n'est jamais exporté dans le snapshot ;
+  /// `false` si le réglage est absent ou illisible.
+  Future<bool> appLockEnabled() async =>
+      await _db.readMeta(appLockEnabledKey) == 'true';
+
+  Stream<bool> watchAppLockEnabled() =>
+      _db.watchMeta(appLockEnabledKey).map((v) => v == 'true').distinct();
+
+  Future<void> setAppLockEnabled(bool enabled) =>
+      _db.writeMeta(appLockEnabledKey, enabled ? 'true' : 'false');
+
   static const googleAccountHintKey = 'google_account_was_connected';
 
   /// Un compte Google a déjà été connecté sur cet appareil (et pas
